@@ -9,3 +9,5 @@ data/samples/
 data/raw/
 node_modules/
 data/taxonomy/skills.json
+data/index/
+data/models/

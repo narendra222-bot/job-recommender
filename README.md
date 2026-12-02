@@ -20,7 +20,7 @@ Guvvala Venkata Narendra, Pramod Kashyap, Amminigari Harsha Vardhan, Devang Sing
 | 0 | Setup: FastAPI, database, tests | ✅ Done |
 | 1 | Resume parsing (PDF two-column fix, DOCX, TXT, sections, contact) | ✅ Done (OCR pending) |
 | 2 | Skill extraction: dictionary + aliases + context checks | ✅ Done (NER pass and ESCO pending) |
-| 3 | Job data, BM25 + embeddings search, ranking | ⏳ |
+| 3 | Job data (5,116 tech jobs), BM25 + MiniLM/FAISS search, hybrid ranking with explanations | ✅ Done (cross-encoder pending) |
 | 4 | Skill gaps, roadmap, checked catalogue, LLM | ⏳ |
 | 5 | Frontend (React) | ⏳ |
 | 6 | Evaluation (real numbers for the paper) | ⏳ |
@@ -40,6 +40,12 @@ Build the skill list (needed for skill extraction):
 
 Optional: ESCO skills CSV (`skills_en.csv`) in `data/raw/esco/` is merged in automatically.
 
+Load jobs and build the search indexes (needs the skill list first):
+1. Download both job datasets (CC BY 4.0) into `data/raw/jobs/`:
+   - https://huggingface.co/datasets/makenomistakesllc/tech-job-postings-9-ats (parquet) → `tech-job-postings-9-ats.parquet`
+   - https://huggingface.co/datasets/NextGig-Rocks/global-job-postings-multi-ats → `nextgig_jobs_2026-06.parquet`
+2. Run `uv run python scripts/build_jobs.py` (about 4 minutes on a laptop CPU; downloads the MiniLM model once)
+
 Start the API:
 ```bash
 uv run uvicorn app.main:app --reload --app-dir backend   # start API on :8000
@@ -57,6 +63,9 @@ Make sample resumes to upload: `uv run python scripts/make_samples.py` (files go
 | POST | `/api/skills/extract` | Find skills in any text: `{"text": "Python, R, K8s"}` |
 | GET | `/api/resumes/{id}` | Get a parsed resume |
 | GET | `/api/resumes/{id}/debug` | Every parsed line with page, column, position and font |
+| GET | `/api/resumes/{id}/recommendations` | Ranked jobs with reasons. Options: `k`, `family`, `remote_only`, `country` |
+| GET | `/api/families` | Role families and job counts |
+| GET | `/api/jobs`, `/api/jobs/{id}` | Browse jobs (`family`, `q` filters) / one job with its skills |
 
 ## Database
 SQLite (`data/app.db`) by default for local work. To use PostgreSQL, set
@@ -67,7 +76,7 @@ SQLite (`data/app.db`) by default for local work. To use PostgreSQL, set
 backend/app/
   main.py          FastAPI routes
   config.py        settings (env prefix JR_)
-  db.py            tables: resumes, resume_sections, resume_skills
+  db.py            tables: resumes, resume_sections, resume_skills, jobs, job_skills, ranking_runs
   parsing/
     pdf.py         PDF text + two-column fix
     docx_txt.py    DOCX (incl. layout tables) and TXT
@@ -78,6 +87,17 @@ backend/app/
     build.py       builds the skill list from O*NET + aliases.yaml (+ ESCO)
     taxonomy.py    skill list + phrase index, case/context rules
     extract.py     longest-match skill finder with context checks
+  jobs/
+    ingest.py      loads the two job datasets into one format
+    families.py    role family + seniority from title and "N years" text
+    clean.py       removes equal-opportunity / legal boilerplate
+  search/
+    bm25.py        keyword search (bm25s)
+    dense.py       meaning search (MiniLM via fastembed + FAISS)
+  ranking/
+    profile.py     resume -> skills, search text, level
+    recommender.py score = 0.45 meaning + 0.35 skill overlap + 0.15 level + 0.05 recency
+    store.py       save jobs, build/load indexes
 data/taxonomy/aliases.yaml   hand-written skills, short forms, blocked names (edit this!)
 backend/tests/     pytest tests + fake sample resumes
 scripts/           helper scripts
@@ -92,9 +112,32 @@ data/              database, uploads, samples (not committed)
 - One-word general skills ("Writing") only count in a Skills section.
 - Every match is saved with the exact text, section and line (evidence).
 
-To add a skill or short form, edit `data/taxonomy/aliases.yaml` and rebuild.
+To add a skill or short form, edit `  jobs/
+    ingest.py      loads the two job datasets into one format
+    families.py    role family + seniority from title and "N years" text
+    clean.py       removes equal-opportunity / legal boilerplate
+  search/
+    bm25.py        keyword search (bm25s)
+    dense.py       meaning search (MiniLM via fastembed + FAISS)
+  ranking/
+    profile.py     resume -> skills, search text, level
+    recommender.py score = 0.45 meaning + 0.35 skill overlap + 0.15 level + 0.05 recency
+    store.py       save jobs, build/load indexes
+data/taxonomy/aliases.yaml` and rebuild.
+
+## How ranking works
+1. Candidates: BM25 top 60 + meaning-search top 60, joined.
+2. Filters: family, remote only, country (remote jobs pass the country filter).
+3. Score each job: 0.45 × cosine similarity + 0.35 × IDF-weighted skill overlap
+   + 0.15 × seniority match (same level 1, one apart 0.5) + 0.05 × posted in the last 7 days.
+4. Each result shows matched skills, missing skills (rarest first) and a seniority note.
+   Every request is saved in `ranking_runs` with all score parts.
 
 ## Data credits
 This project uses O*NET 31.0 data from the U.S. Department of Labor, Employment and Training
 Administration (USDOL/ETA), licensed under CC BY 4.0 (https://www.onetcenter.org/license_db.html).
 O*NET® is a trademark of USDOL/ETA. The data was changed (filtered and given short names) for this project.
+
+Job postings: "Tech Job Postings - 9 ATS Platforms (Sep 2026)" by makenomistakesllc and
+"Multi-ATS Job Postings Snapshot (June 2026)" by NextGig (https://www.nextgig.rocks), both CC BY 4.0,
+from Hugging Face. We kept only tech roles, removed boilerplate and joined list fields into one text.

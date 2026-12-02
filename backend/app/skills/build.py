@@ -81,8 +81,9 @@ def is_generic(label: str) -> bool:
     first = words[0]
     if first.isupper():
         return False  # "SAP software"
-    # "Database software", "Budgeting software" vs "Jupyter software", "Ansible software"
-    return first.lower() in GENERIC_FIRST_WORDS or is_common_word(first, 3.0)
+    # "Database software", "Budgeting software", "Debugging software"
+    # vs "Jupyter software", "Ansible software"
+    return first.lower() in GENERIC_FIRST_WORDS or is_common_word(first, 3.0) or first.lower().endswith("ing")
 
 
 def _ok_alias(alias: str, label: str) -> bool:
@@ -124,8 +125,9 @@ def auto_aliases(label: str) -> list[str]:
             out.append(w)
         if long_form:
             out.append(long_form)
-            # "AWS SageMaker" -> "SageMaker", but not "CNC machine" -> "machine".
-            if rest and any(not x.islower() for x in rest):
+            # "AWS SageMaker" -> "SageMaker", but not "CNC machine" -> "machine"
+            # or "DOM Scripting" -> "Scripting" (normal words).
+            if rest and all(not x.islower() and not is_common_word(x, 2.5) for x in rest):
                 out += [" ".join(rest), f"{w} {' '.join(rest)}"]
     return [a for a in dict.fromkeys(out) if _ok_alias(a, label)]
 
@@ -139,9 +141,10 @@ def _long_form(before: list[str], letters: str) -> str | None:
     """Find the words an acronym stands for, e.g. "Structured query language" for SQL.
 
     Initials must be in the acronym in order and start with its first letter,
-    which allows "Hypertext markup language" (h, m, l) for HTML.
+    which allows "Hypertext markup language" (h, m, l) for HTML. It must cover most
+    letters, so "Information System" is not taken as the long form of ILWIS.
     """
-    for k in range(min(len(letters), len(before)), 1, -1):
+    for k in range(min(len(letters), len(before)), max(2, len(letters) - 1) - 1, -1):
         chunk = before[-k:]
         initials = "".join(x[0] for x in chunk).lower()
         if initials[0] == letters[0] and _is_subsequence(initials, letters):

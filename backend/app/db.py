@@ -4,9 +4,11 @@ Rule from the paper: save every middle result with where it came from,
 so a bad parse can be inspected later instead of silently reaching the user.
 """
 
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
+from pathlib import Path
 
-from sqlalchemy import JSON, DateTime, ForeignKey, Integer, String, Text, create_engine
+from sqlalchemy import (JSON, Boolean, Date, DateTime, ForeignKey, Integer, String, Text, UniqueConstraint,
+                        create_engine)
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship, sessionmaker
 
 
@@ -73,8 +75,59 @@ class ResumeSection(Base):
     resume: Mapped[Resume] = relationship(back_populates="sections")
 
 
+class Job(Base):
+    __tablename__ = "jobs"
+    __table_args__ = (UniqueConstraint("source", "source_id"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    source: Mapped[str] = mapped_column(String(20))
+    source_id: Mapped[str] = mapped_column(String(100))
+    title: Mapped[str] = mapped_column(String(300))
+    company: Mapped[str] = mapped_column(String(200), default="")
+    location: Mapped[str] = mapped_column(String(300), default="")
+    country: Mapped[str] = mapped_column(String(60), default="", index=True)
+    remote: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
+    employment_type: Mapped[str] = mapped_column(String(40), default="")
+    posted_at: Mapped[date | None] = mapped_column(Date, nullable=True)
+    url: Mapped[str] = mapped_column(String(600), default="")
+    family: Mapped[str] = mapped_column(String(40), index=True)
+    seniority: Mapped[str] = mapped_column(String(10))
+    min_years: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    text: Mapped[str] = mapped_column(Text)
+
+    skills: Mapped[list["JobSkill"]] = relationship(back_populates="job", cascade="all, delete-orphan")
+
+
+class JobSkill(Base):
+    __tablename__ = "job_skills"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    job_id: Mapped[int] = mapped_column(ForeignKey("jobs.id", ondelete="CASCADE"), index=True)
+    skill_id: Mapped[str] = mapped_column(String(200), index=True)
+    label: Mapped[str] = mapped_column(String(300))
+    count: Mapped[int] = mapped_column(Integer)
+
+    job: Mapped[Job] = relationship(back_populates="skills")
+
+
+class RankingRun(Base):
+    """Every recommendation request with all score parts, so results can be checked later."""
+
+    __tablename__ = "ranking_runs"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    resume_id: Mapped[int] = mapped_column(ForeignKey("resumes.id", ondelete="CASCADE"), index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    config: Mapped[dict] = mapped_column(JSON, default=dict)
+    results: Mapped[list] = mapped_column(JSON, default=list)
+
+
 def make_session_factory(database_url: str):
-    connect_args = {"check_same_thread": False} if database_url.startswith("sqlite") else {}
+    connect_args = {}
+    if database_url.startswith("sqlite"):
+        connect_args = {"check_same_thread": False}
+        if database_url.startswith("sqlite:///"):
+            Path(database_url.removeprefix("sqlite:///")).parent.mkdir(parents=True, exist_ok=True)
     engine = create_engine(database_url, connect_args=connect_args)
     Base.metadata.create_all(engine)
     return sessionmaker(bind=engine, expire_on_commit=False)

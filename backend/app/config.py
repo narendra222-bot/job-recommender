@@ -17,6 +17,10 @@ class Settings(BaseSettings):
     max_upload_mb: int = 5
     # Built by scripts/build_taxonomy.py
     taxonomy_path: Path = PROJECT_ROOT / "data" / "taxonomy" / "skills.json"
+    # Built by scripts/build_jobs.py
+    index_dir: Path = PROJECT_ROOT / "data" / "index"
+    # Downloaded embedding / reranker models
+    model_dir: Path = PROJECT_ROOT / "data" / "models"
 
 
 settings = Settings()

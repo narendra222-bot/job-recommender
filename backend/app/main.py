@@ -6,9 +6,16 @@ from contextlib import asynccontextmanager
 from fastapi import Depends, FastAPI, HTTPException, Request, UploadFile
 from pydantic import BaseModel
 
+from sqlalchemy import func, select
+
 from .config import Settings, settings as default_settings
-from .db import Resume, ResumeSection, ResumeSkill, make_session_factory
+from .db import Job, RankingRun, Resume, ResumeSection, ResumeSkill, make_session_factory
+from .jobs.families import FAMILY_NAMES
 from .parsing import file_type_of, parse_resume
+from .ranking.profile import build_profile
+from .ranking.recommender import Recommender
+from .ranking.store import indexes_exist, load_recommender
+from .search.dense import Encoder, default_encoder
 from .skills.extract import extract_skills, summarize
 from .skills.taxonomy import load_taxonomy
 
@@ -50,18 +57,29 @@ def _skill_out(row: dict) -> SkillOut:
     return SkillOut(**{k: row[k] for k in ("skill_id", "label", "type", "count", "sections")}, matched=matched)
 
 
-def create_app(settings: Settings = default_settings) -> FastAPI:
+def create_app(settings: Settings = default_settings, encoder: Encoder | None = None) -> FastAPI:
+    """encoder: sentence encoder for meaning search. Tests pass a small fake one."""
+
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         settings.upload_dir.mkdir(parents=True, exist_ok=True)
-        if settings.database_url.startswith("sqlite:///"):
-            from pathlib import Path
-
-            Path(settings.database_url.removeprefix("sqlite:///")).parent.mkdir(parents=True, exist_ok=True)
         app.state.Session = make_session_factory(settings.database_url)
+        app.state.recommender = None
         yield
 
     app = FastAPI(title="Job Recommender API", version="0.1.0", lifespan=lifespan)
+
+    def get_recommender(request: Request) -> Recommender:
+        """Loaded on first use (the embedding model takes a few seconds to load)."""
+        if request.app.state.recommender is None:
+            if not indexes_exist(settings.index_dir):
+                raise HTTPException(503, "Job indexes are not built. Run: uv run python scripts/build_jobs.py")
+            enc = encoder or default_encoder(str(settings.model_dir))
+            with request.app.state.Session() as s:
+                request.app.state.recommender = load_recommender(s, settings.index_dir, enc)
+            if request.app.state.recommender is None:
+                raise HTTPException(503, "No jobs in the database. Run: uv run python scripts/build_jobs.py")
+        return request.app.state.recommender
 
     def get_db(request: Request):
         db = request.app.state.Session()
@@ -170,6 +188,54 @@ def create_app(settings: Settings = default_settings) -> FastAPI:
         if resume is None:
             raise HTTPException(404, "Resume not found.")
         return {"id": resume.id, "raw_text": resume.raw_text, **(resume.parse_debug or {})}
+
+    # --- jobs ----------------------------------------------------------------
+
+    @app.get("/api/families")
+    def list_families(db=Depends(get_db)):
+        counts = dict(db.execute(select(Job.family, func.count()).group_by(Job.family)).all())
+        return [{"id": f, "name": name, "jobs": counts.get(f, 0)} for f, name in FAMILY_NAMES.items()]
+
+    @app.get("/api/jobs")
+    def list_jobs(family: str | None = None, q: str | None = None, limit: int = 20, offset: int = 0,
+                  db=Depends(get_db)):
+        stmt = select(Job).order_by(Job.posted_at.desc().nulls_last(), Job.id)
+        if family:
+            stmt = stmt.where(Job.family == family)
+        if q:
+            stmt = stmt.where(Job.title.ilike(f"%{q}%"))
+        jobs = db.scalars(stmt.limit(min(limit, 100)).offset(offset)).all()
+        return [{"id": j.id, "title": j.title, "company": j.company, "location": j.location, "family": j.family,
+                 "seniority": j.seniority, "posted_at": j.posted_at} for j in jobs]
+
+    @app.get("/api/jobs/{job_id}")
+    def get_job(job_id: int, db=Depends(get_db)):
+        j = db.get(Job, job_id)
+        if j is None:
+            raise HTTPException(404, "Job not found.")
+        return {"id": j.id, "title": j.title, "company": j.company, "location": j.location, "country": j.country,
+                "remote": j.remote, "employment_type": j.employment_type, "posted_at": j.posted_at, "url": j.url,
+                "family": j.family, "seniority": j.seniority, "min_years": j.min_years, "source": j.source,
+                "skills": sorted((s.label for s in j.skills), key=str.lower), "text": j.text}
+
+    # --- recommendations -------------------------------------------------------
+
+    @app.get("/api/resumes/{resume_id}/recommendations")
+    def recommend(resume_id: int, k: int = 10, family: str | None = None, remote_only: bool = False,
+                  country: str | None = None, db=Depends(get_db), rec: Recommender = Depends(get_recommender)):
+        resume = db.get(Resume, resume_id)
+        if resume is None:
+            raise HTTPException(404, "Resume not found.")
+        if family and family not in FAMILY_NAMES:
+            raise HTTPException(400, f"Unknown family. Use one of: {', '.join(FAMILY_NAMES)}")
+        profile = build_profile([(s.name, s.text) for s in resume.sections],
+                                {s.skill_id: s.label for s in resume.skills})
+        results = rec.recommend(profile, k=min(k, 50), family=family, remote_only=remote_only, country=country)
+        config = {"k": k, "family": family, "remote_only": remote_only, "country": country,
+                  "weights": rec.weights, "level": profile.level}
+        db.add(RankingRun(resume_id=resume.id, config=config, results=results))
+        db.commit()
+        return {"resume_id": resume.id, "your_level": profile.level, "notes": profile.notes, "results": results}
 
     return app
 

@@ -70,7 +70,8 @@ def extract_from_line(text: str, section: str, line_no: int, tax: Taxonomy) -> l
             i += 1
 
     in_skills = section == "skills"
-    strong = sum(1 for _, _, es in found if any(not e.gated and not e.skills_section_only for e in es))
+    # Token positions of safe (not gated) matches, used as "list context" for risky ones.
+    strong_at = [s for s, _, es in found if any(not e.gated and not e.skills_section_only for e in es)]
 
     def context_near(start: int, end: int) -> bool:
         # A helper word like "language" must be close (within 4 words), so
@@ -79,6 +80,15 @@ def extract_from_line(text: str, section: str, line_no: int, tax: Taxonomy) -> l
         b = tokens[min(len(tokens) - 1, end + 3)].end
         return bool(CONTEXT_WORDS.search(text[a:b]))
 
+    def in_a_list(start: int, end: int) -> bool:
+        # Next to another skill (within 5 words) AND written like a list item:
+        # followed by a comma, slash, "and"/"or", a bracket, or the end of the line.
+        # So "Python, Go, Java" counts, but "Contribute to our Python code" does not.
+        if not any(s != start and abs(s - start) <= 5 for s in strong_at):
+            return False
+        after = text[tokens[end - 1].end:].lstrip()
+        return after == "" or after[0] in ",;/|)]." or after.lower().startswith(("and ", "or ", "& "))
+
     mentions = []
     for start, end, entries in found:
         usable = []
@@ -86,10 +96,8 @@ def extract_from_line(text: str, section: str, line_no: int, tax: Taxonomy) -> l
             if e.skills_section_only and not in_skills:
                 continue
             if e.gated:
-                self_strong = any(not x.gated and not x.skills_section_only for x in entries)
-                others = strong - (1 if self_strong else 0)
                 near = e.context_words_ok and context_near(start, end)
-                if not (in_skills or others >= 1 or near):
+                if not (in_skills or in_a_list(start, end) or near):
                     continue
             usable.append(e)
         if not usable:

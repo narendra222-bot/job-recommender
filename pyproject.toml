@@ -3,7 +3,12 @@ name = "job-recommender"
 version = "0.1.0"
 requires-python = ">=3.12"
 dependencies = [
+    "bm25s>=0.3.17",
+    "faiss-cpu>=1.16.0",
     "fastapi>=0.165.0",
+    "fastembed>=0.9.1",
+    "pandas>=3.1.2",
+    "pyarrow>=26.0.1",
     "pydantic-settings>=2.16.3",
     "pymupdf>=2.2",
     "python-docx>=1.2.0",

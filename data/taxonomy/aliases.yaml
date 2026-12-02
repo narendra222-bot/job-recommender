@@ -17,6 +17,8 @@ custom_skills:
   - {label: Prompt Engineering}
   - {label: Retrieval-Augmented Generation, aliases: [RAG]}
   - {label: Data Analysis, aliases: [Data Analytics]}
+  - {label: Data Science}
+  - {label: Computer Science}
   - {label: Data Visualization, aliases: [Data Visualisation]}
   - {label: Exploratory Data Analysis, aliases: [EDA]}
   - {label: Data Cleaning, aliases: [Data Wrangling, Data Preprocessing]}
