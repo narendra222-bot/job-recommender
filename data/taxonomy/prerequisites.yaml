@@ -6,7 +6,6 @@ Python: [pandas, NumPy, Scikit-learn, PyTorch, TensorFlow, Django, Flask, FastAP
 NumPy: [pandas, Scikit-learn]
 pandas: [Data Cleaning, Exploratory Data Analysis]
 Statistics: [Machine Learning, A/B Testing, Exploratory Data Analysis]
-Probability: [Statistics]
 Linear Algebra: [Machine Learning]
 Machine Learning: [Deep Learning, Scikit-learn]
 Deep Learning: [PyTorch, TensorFlow, Natural Language Processing, Computer Vision]

@@ -22,7 +22,7 @@ Guvvala Venkata Narendra, Pramod Kashyap, Amminigari Harsha Vardhan, Devang Sing
 | 2 | Skill extraction: dictionary + aliases + context checks | ✅ Done (NER pass and ESCO pending) |
 | 3 | Job data (5,116 tech jobs), BM25 + MiniLM/FAISS search, hybrid ranking with explanations | ✅ Done |
 | 4 | Cross-encoder rerank, skill gaps, ordered roadmap, link-checked catalogue | ✅ Done (LLM explanations pending) |
-| 5 | Frontend (React) | ⏳ |
+| 5 | Frontend: React + Vite + Tailwind (upload, jobs, roadmap, market) | ✅ Done |
 | 6 | Evaluation (real numbers for the paper) | ⏳ |
 
 ## Setup
@@ -58,6 +58,15 @@ uv run uvicorn app.main:app --reload --app-dir backend   # start API on :8000
 
 Open http://localhost:8000/docs to try the API in the browser.
 
+Start the website (needs Node.js and pnpm), in a second terminal:
+```bash
+cd frontend
+pnpm install      # first time only
+pnpm dev          # http://localhost:5173 (calls the API on :8000)
+```
+Pages: Upload resume → Matching jobs → Skill roadmap → Market.
+A link like `http://localhost:5173/?resume=12#/jobs` opens a saved resume directly.
+
 Make sample resumes to upload: `uv run python scripts/make_samples.py` (files go to `data/samples/`).
 
 ## API so far
@@ -72,6 +81,7 @@ Make sample resumes to upload: `uv run python scripts/make_samples.py` (files go
 | GET | `/api/resumes/{id}/gaps?family=...` | In-demand skills you have / are missing for a role family |
 | GET | `/api/resumes/{id}/roadmap?family=...` | Ordered learning steps with checked resources (`max_steps`) |
 | GET | `/api/catalogue/stats` | How many catalogue links are verified |
+| GET | `/api/market` | Top skills per role family (`family` for one family) |
 | GET | `/api/families` | Role families and job counts |
 | GET | `/api/jobs`, `/api/jobs/{id}` | Browse jobs (`family`, `q` filters) / one job with its skills |
 
@@ -114,6 +124,7 @@ data/taxonomy/prerequisites.yaml   which skill comes before which (edit this!)
 data/catalogue/resources.yaml      free learning resources (edit this!)
 data/taxonomy/aliases.yaml   hand-written skills, short forms, blocked names (edit this!)
 backend/tests/     pytest tests + fake sample resumes
+frontend/src/       React app (App.jsx = sidebar + pages, api.js = backend calls)
 scripts/           helper scripts
 data/              database, uploads, samples (not committed)
 ```

@@ -160,6 +160,6 @@ class Recommender:
             "parts": {name: round(v, 4) for name, v in parts.items()},
             "found_by": found_by,
             "matched_skills": [job.skills[s] for s in matched[:10]],
-            "missing_skills": [job.skills[s] for s in missing[:6]],
+            "missing_skills": [job.skills[s] for s in missing[:15]],
             "seniority_note": level_note,
         }

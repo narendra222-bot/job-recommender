@@ -11,3 +11,4 @@ node_modules/
 data/taxonomy/skills.json
 data/index/
 data/models/
+frontend/dist/

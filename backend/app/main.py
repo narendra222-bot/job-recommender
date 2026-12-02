@@ -11,7 +11,7 @@ from sqlalchemy import func, select
 from .config import Settings, settings as default_settings
 from .db import Job, RankingRun, Resume, ResumeSection, ResumeSkill, Roadmap, make_session_factory
 from .gaps.catalogue import Catalogue
-from .gaps.planner import Planner, PrereqGraph, load_demand
+from .gaps.planner import TOO_BROAD, Planner, PrereqGraph, load_demand
 from .jobs.families import FAMILY_NAMES
 from .parsing import file_type_of, parse_resume
 from .ranking.profile import build_profile
@@ -95,6 +95,10 @@ def create_app(settings: Settings = default_settings, encoder: Encoder | None = 
 
     def taxonomy():
         return load_taxonomy(str(settings.taxonomy_path))
+
+    def soft_skill_names() -> set[str]:
+        tax = taxonomy()
+        return {s.name for s in tax.skills.values() if s.type == "soft"} if tax else set()
 
     def to_out(r: Resume) -> ResumeOut:
         return ResumeOut(
@@ -226,9 +230,9 @@ def create_app(settings: Settings = default_settings, encoder: Encoder | None = 
     # --- recommendations -------------------------------------------------------
 
     @app.get("/api/resumes/{resume_id}/recommendations")
-    def recommend(resume_id: int, k: int = 10, family: str | None = None, remote_only: bool = False,
-                  country: str | None = None, rerank: bool = True, db=Depends(get_db),
-                  rec: Recommender = Depends(get_recommender)):
+    def recommend(request: Request, resume_id: int, k: int = 10, family: str | None = None,
+                  remote_only: bool = False, country: str | None = None, rerank: bool = True,
+                  db=Depends(get_db), rec: Recommender = Depends(get_recommender)):
         resume = db.get(Resume, resume_id)
         if resume is None:
             raise HTTPException(404, "Resume not found.")
@@ -238,6 +242,13 @@ def create_app(settings: Settings = default_settings, encoder: Encoder | None = 
                                 {s.skill_id: s.label for s in resume.skills})
         results = rec.recommend(profile, k=min(k, 50), family=family, remote_only=remote_only, country=country,
                                 rerank=rerank)
+        # "Missing" should list learnable skills only, the same way the roadmap does:
+        # not soft skills, not very broad terms, and not basics implied by what you know.
+        planner = get_planner(request)
+        known = {planner.label(s) for s in planner.known(set(profile.skills))}
+        skip = known | soft_skill_names() | TOO_BROAD
+        for r in results:
+            r["missing_skills"] = [m for m in r["missing_skills"] if m not in skip][:6]
         config = {"k": k, "family": family, "remote_only": remote_only, "country": country,
                   "weights": rec.weights, "level": profile.level,
                   "reranked": rerank and rec.reranker is not None}
@@ -289,6 +300,23 @@ def create_app(settings: Settings = default_settings, encoder: Encoder | None = 
         db.add(Roadmap(resume_id=resume.id, family=family, content=content))
         db.commit()
         return content
+
+    @app.get("/api/market")
+    def market(family: str | None = None, top: int = 15, planner: Planner = Depends(get_planner)):
+        """Most asked-for skills per role family (share of that family's jobs)."""
+        def top_skills(fam: str, n: int) -> list[dict]:
+            d = planner.demand[fam]
+            ranked = sorted(d.counts, key=lambda s: -d.counts[s])[:n]
+            return [{"skill": d.labels[s], "type": d.types[s], "share": round(d.share(s), 3)} for s in ranked]
+
+        if family:
+            check_family(family)
+            if family not in planner.demand:
+                return {"family": family, "jobs": 0, "skills": []}
+            return {"family": family, "name": FAMILY_NAMES[family], "jobs": planner.demand[family].jobs,
+                    "skills": top_skills(family, min(top, 50))}
+        return [{"family": f, "name": FAMILY_NAMES[f], "jobs": planner.demand[f].jobs, "skills": top_skills(f, 5)}
+                for f in FAMILY_NAMES if f in planner.demand]
 
     @app.get("/api/catalogue/stats")
     def catalogue_stats(planner: Planner = Depends(get_planner)):
