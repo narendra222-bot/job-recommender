@@ -1,0 +1,126 @@
+# Hand-written skill list. Edit this file, then run:  uv run python scripts/build_taxonomy.py
+#
+# custom_skills: skills that O*NET does not have (or has under a strange name).
+#                If O*NET already has the same label, the aliases are just added to it.
+# aliases:       short form or other spelling  ->  exact skill label it means.
+# blocked_labels: O*NET names that cause wrong matches in resumes.
+
+custom_skills:
+  # Concepts and fields
+  - {label: Machine Learning, aliases: [ML]}
+  - {label: Deep Learning, aliases: [DL]}
+  - {label: Artificial Intelligence, aliases: [AI]}
+  - {label: Natural Language Processing, aliases: [NLP]}
+  - {label: Computer Vision}
+  - {label: Generative AI, aliases: [Gen AI, GenAI, Generative Artificial Intelligence]}
+  - {label: Large Language Models, aliases: [LLM, LLMs, Large Language Model]}
+  - {label: Prompt Engineering}
+  - {label: Retrieval-Augmented Generation, aliases: [RAG]}
+  - {label: Data Analysis, aliases: [Data Analytics]}
+  - {label: Data Visualization, aliases: [Data Visualisation]}
+  - {label: Exploratory Data Analysis, aliases: [EDA]}
+  - {label: Data Cleaning, aliases: [Data Wrangling, Data Preprocessing]}
+  - {label: ETL, aliases: [Extract Transform Load]}
+  - {label: Statistics, aliases: [Statistical Analysis]}
+  - {label: Probability}
+  - {label: Linear Algebra}
+  - {label: A/B Testing, aliases: [AB Testing]}
+  - {label: Data Structures and Algorithms, aliases: [DSA, Data Structures, Algorithms]}
+  - {label: Object-Oriented Programming, aliases: [OOP, OOPS, OOPs, Object Oriented Programming]}
+  - {label: Database Management Systems, aliases: [DBMS, RDBMS]}
+  - {label: Operating Systems, aliases: [OS]}
+  - {label: Computer Networks, aliases: [Computer Networking]}
+  - {label: Microservices}
+  - {label: CI/CD, aliases: [Continuous Integration, CICD]}
+  - {label: DevOps}
+  - {label: Cloud Computing}
+  - {label: Agile, aliases: [Agile Methodology]}
+  - {label: Scrum}
+  - {label: Software Testing, aliases: [Manual Testing]}
+  - {label: Test Automation, aliases: [Automation Testing]}
+  - {label: Unit Testing}
+  - {label: Web Development, aliases: [Full Stack Development, Full-Stack Development]}
+  - {label: Android Development, aliases: [Android App Development]}
+  - {label: UI/UX Design, aliases: [UI/UX, UX Design, UI Design]}
+  - {label: Shell Scripting, aliases: [Bash Scripting]}
+  # Tools missing from O*NET
+  - {label: Flutter, type: tool}
+  - {label: Next.js, type: tool, aliases: [NextJS, Next JS]}
+  - {label: FastAPI, type: tool}
+  - {label: Express.js, type: tool, aliases: [ExpressJS, Express JS]}
+  - {label: Vue.js, type: tool, aliases: [VueJS, Vue JS]}
+  - {label: Tailwind CSS, type: tool, aliases: [Tailwind, TailwindCSS]}
+  - {label: Visual Studio Code, type: tool, aliases: [VS Code, VSCode]}
+  - {label: Google Colab, type: tool, aliases: [Colab]}
+  - {label: .NET, type: tool, aliases: [dotnet, .NET Framework, .NET Core]}
+  - {label: dbt, type: tool, aliases: [data build tool]}
+  - {label: Streamlit, type: tool}
+  - {label: OpenCV, type: tool}
+  # Soft skills that students usually write
+  - {label: Communication, type: soft, aliases: [Communication Skills]}
+  - {label: Teamwork, type: soft, aliases: [Team Work, Team Player, Collaboration]}
+  - {label: Leadership, type: soft}
+  - {label: Public Speaking, type: soft}
+
+aliases:
+  # Office tools
+  MS Excel: Microsoft Excel
+  Advanced Excel: Microsoft Excel
+  MS Word: Microsoft Word
+  MS Office: Microsoft Office software
+  MS PowerPoint: Microsoft PowerPoint
+  PowerPoint: Microsoft PowerPoint
+  PPT: Microsoft PowerPoint
+  MS Access: Microsoft Access
+  PowerBI: Microsoft Power BI
+  # Programming languages
+  JS: JavaScript
+  TS: TypeScript
+  Python3: Python
+  Python 3: Python
+  Golang: Go
+  Rust: Rust programming language
+  C Sharp: C#
+  HTML5: Hypertext markup language HTML
+  CSS3: Cascading style sheets CSS
+  # Frameworks and libraries
+  Node: Node.js
+  NodeJS: Node.js
+  Node JS: Node.js
+  ReactJS: React
+  React.js: React
+  React JS: React
+  AngularJS: Google Angular
+  sklearn: Scikit-learn
+  scikit learn: Scikit-learn
+  TF: TensorFlow
+  Torch: PyTorch
+  HuggingFace: Hugging Face
+  Spring: Spring Framework
+  # Data and cloud
+  Postgres: PostgreSQL
+  Mongo: MongoDB
+  Oracle: Oracle Database
+  Oracle DB: Oracle Database
+  REST: RESTful API
+  REST API: RESTful API
+  REST APIs: RESTful API
+  RESTful APIs: RESTful API
+  MSSQL: Microsoft SQL Server
+  MS SQL: Microsoft SQL Server
+  K8s: Kubernetes
+  GCP: Google Cloud software
+  Google Cloud Platform: Google Cloud software
+  Jenkins: Jenkins CI
+  Jupyter: Jupyter Notebook
+  SPSS: IBM SPSS Statistics
+  ChatGPT: OpenAI ChatGPT
+  # General skills
+  Problem Solving: Complex Problem Solving
+  Problem-Solving: Complex Problem Solving
+  Decision Making: Judgment and Decision Making
+  Critical-Thinking: Critical Thinking
+
+blocked_labels:
+  # Appears in contact lines ("LinkedIn: ...") rather than as a skill.
+  - LinkedIn

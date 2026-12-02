@@ -1,0 +1,22 @@
+"""App settings. Override any value with an env var, e.g. JR_DATABASE_URL."""
+
+from pathlib import Path
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_prefix="JR_", env_file=PROJECT_ROOT / ".env", extra="ignore")
+
+    # SQLite for local dev. For Postgres use:
+    # JR_DATABASE_URL=postgresql+psycopg://user:pass@localhost:5432/jobrec
+    database_url: str = f"sqlite:///{PROJECT_ROOT / 'data' / 'app.db'}"
+    upload_dir: Path = PROJECT_ROOT / "data" / "uploads"
+    max_upload_mb: int = 5
+    # Built by scripts/build_taxonomy.py
+    taxonomy_path: Path = PROJECT_ROOT / "data" / "taxonomy" / "skills.json"
+
+
+settings = Settings()
