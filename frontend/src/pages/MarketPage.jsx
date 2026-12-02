@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { api } from "../api.js";
-import { Card, ErrorBox, ShareBar, Spinner } from "../components.jsx";
+import { Card, ErrorBox, PageHeader, ShareBar, Spinner } from "../components.jsx";
 
 export default function MarketPage() {
   const [overview, setOverview] = useState(null);
@@ -27,11 +27,8 @@ export default function MarketPage() {
   const maxJobs = Math.max(1, ...(overview || []).map((f) => f.jobs));
 
   return (
-    <div className="space-y-6">
-      <header>
-        <h1 className="text-2xl font-bold text-slate-900">Job market</h1>
-        <p className="mt-1 text-slate-500">What employers ask for, from the tech job postings in our data (2026 snapshots).</p>
-      </header>
+    <div>
+      <PageHeader eyebrow="Explore" title="Job market" subtitle="What employers ask for, from the tech job postings in our data (2026 snapshots)." />
       <ErrorBox error={error} />
       {!overview && !error && <Spinner />}
 
@@ -44,7 +41,7 @@ export default function MarketPage() {
                 <button
                   key={f.family}
                   onClick={() => setFamily(f.family)}
-                  className={`w-full rounded-lg p-2 text-left transition ${family === f.family ? "bg-brand-50" : "hover:bg-slate-50"}`}
+                  className={`w-full rounded-xl p-2 text-left transition ${family === f.family ? "bg-brand-50" : "hover:bg-slate-50"}`}
                 >
                   <div className="flex justify-between text-sm">
                     <span className="font-medium text-slate-700">{f.name}</span>

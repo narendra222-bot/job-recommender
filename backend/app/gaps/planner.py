@@ -157,6 +157,37 @@ class Planner:
         gaps.sort(key=lambda g: -g.weight)
         return {"family": family, "jobs": d.jobs, "have": have, "gaps": gaps[:top], "soft_skills": soft[:5]}
 
+    def learnable(self, family: str, top_n: int = 20) -> list[str]:
+        """The family's most asked-for skills that make sense to learn (no soft skills, no broad terms)."""
+        d = self.demand.get(family)
+        if d is None:
+            return []
+        ranked = sorted(d.counts, key=lambda s: -d.counts[s])
+        return [s for s in ranked if d.types[s] != "soft" and d.labels[s] not in TOO_BROAD][:top_n]
+
+    def readiness(self, resume: set[str], family: str, top_n: int = 20) -> dict:
+        """How ready the student is for a role: share-weighted coverage of its top skills (0-100)."""
+        d = self.demand.get(family)
+        top = self.learnable(family, top_n)
+        if not d or not top:
+            return {"family": family, "name": FAMILY_NAMES.get(family, family), "score": 0, "jobs": 0,
+                    "covered": [], "missing": []}
+        known = self.known(resume)
+        total = sum(d.share(s) for s in top)
+        got = sum(d.share(s) for s in top if s in known)
+        return {
+            "family": family,
+            "name": FAMILY_NAMES.get(family, family),
+            "score": round(100 * got / total) if total else 0,
+            "jobs": d.jobs,
+            "covered": [d.labels[s] for s in top if s in known],
+            "missing": [d.labels[s] for s in top if s not in known][:5],
+        }
+
+    def readiness_all(self, resume: set[str]) -> list[dict]:
+        rows = [self.readiness(resume, f) for f in FAMILY_NAMES if f in self.demand]
+        return sorted(rows, key=lambda r: (-r["score"], -r["jobs"]))
+
     def missing_prerequisites(self, sid: str, known: set[str]) -> set[str]:
         return {p for p in self.graph.all_before(sid) if p not in known and self.label(p) not in TOO_BROAD}
 

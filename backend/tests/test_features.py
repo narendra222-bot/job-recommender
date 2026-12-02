@@ -1,0 +1,174 @@
+"""Readiness, what-if, resume-vs-job checker, feedback, accounts and progress."""
+
+import pytest
+from fastapi.testclient import TestClient
+
+from app.auth import hash_password, make_token, read_token, verify_password
+from app.config import Settings
+from app.db import make_session_factory
+from app.gaps.resume_check import quality_checks, quality_score
+from app.main import create_app
+from app.ranking.store import build_indexes, save_jobs
+
+from . import samples
+from .test_jobs_ranking import FakeEncoder, _records
+
+
+@pytest.fixture
+def client(tmp_path, taxonomy_path, tax):
+    settings = Settings(database_url=f"sqlite:///{tmp_path / 't.db'}", upload_dir=tmp_path / "up",
+                        taxonomy_path=taxonomy_path, index_dir=tmp_path / "index",
+                        secret_file=tmp_path / "secret")
+    Session = make_session_factory(settings.database_url)
+    with Session() as s:
+        save_jobs(s, _records(), tax)
+        build_indexes(s, settings.index_dir, FakeEncoder())
+    with TestClient(create_app(settings, encoder=FakeEncoder(), reranker=None)) as c:
+        yield c
+
+
+def upload(client, headers=None):
+    files = {"file": ("ravi.pdf", samples.two_column_pdf(), "application/pdf")}
+    res = client.post("/api/resumes", files=files, headers=headers or {})
+    assert res.status_code == 201, res.text
+    return res.json()["id"]
+
+
+def register(client, email="ravi@example.com"):
+    res = client.post("/api/auth/register", json={"email": email, "name": "Ravi", "password": "secret-pass-1"})
+    assert res.status_code == 201, res.text
+    return {"Authorization": f"Bearer {res.json()['token']}"}
+
+
+# --- unit ----------------------------------------------------------------------
+
+def test_password_and_token():
+    h = hash_password("hello-world-1")
+    assert verify_password("hello-world-1", h) and not verify_password("wrong", h)
+    tok = make_token(7, b"k", now=1000)
+    assert read_token(tok, b"k", now=1000) == 7
+    assert read_token(tok, b"other", now=1000) is None  # wrong signature
+    assert read_token(tok, b"k", now=1000 + 31 * 86400) is None  # expired
+
+
+def test_quality_checks():
+    good = quality_checks(
+        {"skills": "Python", "projects": "Built a dashboard used by 200 students\nReduced load time by 30%",
+         "summary": "Data student"},
+        {"email": "a@b.co", "phone": "123", "links": ["github.com/a"]}, [1], 400)
+    assert quality_score(good) == 100
+    bad = quality_checks({}, {}, [2], 100)
+    statuses = {c["id"]: c["status"] for c in bad}
+    assert statuses["contact"] == "bad" and statuses["skills_section"] == "bad" and statuses["layout"] == "warn"
+
+
+# --- readiness and what-if -------------------------------------------------------
+
+def test_readiness(client):
+    rid = upload(client)
+    body = client.get(f"/api/resumes/{rid}/readiness").json()
+    roles = {r["family"]: r for r in body["roles"]}
+    assert body["best_fit"] == "data_analysis"
+    assert roles["data_analysis"]["score"] > roles["devops_cloud"]["score"]
+    assert 0 <= roles["data_analysis"]["score"] <= 100
+
+
+def test_whatif(client):
+    rid = upload(client)
+    body = client.get(f"/api/resumes/{rid}/whatif?family=devops_cloud&skills=Kubernetes,Docker,AWS").json()
+    assert body["good_matches_now"] == 0
+    gains = {r["skill"]: r["more_jobs"] for r in body["skills"]}
+    assert set(gains) == {"Kubernetes", "Docker", "AWS"}
+    assert all(v >= 0 for v in gains.values())
+    auto = client.get(f"/api/resumes/{rid}/whatif?family=data_analysis").json()
+    assert auto["skills"], "should suggest skills when none are given"
+
+
+def test_roadmap_steps_have_gain(client):
+    rid = upload(client)
+    body = client.get(f"/api/resumes/{rid}/roadmap?family=devops_cloud").json()
+    assert body["steps"]
+    assert all("more_jobs" in s and s["done"] is False for s in body["steps"])
+
+
+# --- resume vs job ---------------------------------------------------------------
+
+def test_match_check(client):
+    rid = upload(client)
+    jobs = client.get("/api/jobs?family=data_analysis").json()
+    junior = next(j for j in jobs if j["title"] == "Junior Data Analyst")
+    body = client.get(f"/api/resumes/{rid}/match/{junior['id']}").json()
+    assert body["skill_match"] >= 50 and body["good_match"]
+    assert "SQL" in body["have"]
+    assert body["level"]["yours"] == "entry"
+    assert {c["id"] for c in body["checks"]} >= {"contact", "skills_section", "numbers", "verbs", "length", "layout"}
+    assert 0 <= body["quality_score"] <= 100
+    assert client.get(f"/api/resumes/{rid}/match/99999").status_code == 404
+
+
+# --- feedback --------------------------------------------------------------------
+
+def test_feedback_thumbs_and_grades(client):
+    rid = upload(client)
+    job_id = client.get("/api/jobs").json()[0]["id"]
+    assert client.post("/api/feedback", json={"resume_id": rid, "job_id": job_id, "kind": "thumb", "value": 1}).is_success
+    # Changing the vote updates the same row.
+    client.post("/api/feedback", json={"resume_id": rid, "job_id": job_id, "kind": "thumb", "value": -1})
+    assert client.post("/api/feedback", json={"resume_id": rid, "job_id": job_id, "kind": "grade",
+                                              "value": 2, "grader": "Devang"}).is_success
+    fb = client.get(f"/api/resumes/{rid}/feedback?grader=Devang").json()
+    assert fb[str(job_id)] == {"thumb": -1, "grade": 2}
+    assert client.post("/api/feedback", json={"resume_id": rid, "job_id": job_id, "kind": "grade",
+                                              "value": 2}).status_code == 400  # grader name needed
+    assert client.post("/api/feedback", json={"resume_id": rid, "job_id": job_id, "kind": "grade",
+                                              "value": 5, "grader": "X"}).status_code == 400
+    export = client.get("/api/feedback/export?kind=grade").json()
+    assert export == [{**export[0], "resume_id": rid, "job_id": job_id, "value": 2, "grader": "Devang"}]
+
+
+# --- accounts and progress ---------------------------------------------------------
+
+def test_register_login_and_errors(client):
+    register(client)
+    assert client.post("/api/auth/register", json={"email": "RAVI@example.com", "name": "R",
+                                                   "password": "another-pass"}).status_code == 409
+    assert client.post("/api/auth/login", json={"email": "ravi@example.com", "password": "nope"}).status_code == 401
+    ok = client.post("/api/auth/login", json={"email": "Ravi@Example.com", "password": "secret-pass-1"})
+    assert ok.status_code == 200
+    me = client.get("/api/auth/me", headers={"Authorization": f"Bearer {ok.json()['token']}"}).json()
+    assert me["email"] == "ravi@example.com"
+    assert client.get("/api/auth/me").status_code == 401
+    assert client.get("/api/auth/me", headers={"Authorization": "Bearer junk"}).status_code == 401
+
+
+def test_private_resumes(client):
+    alice = register(client, "alice@example.com")
+    bob = register(client, "bob@example.com")
+    rid = upload(client, alice)
+    assert client.get(f"/api/resumes/{rid}", headers=alice).status_code == 200
+    assert client.get(f"/api/resumes/{rid}", headers=bob).status_code == 404
+    assert client.get(f"/api/resumes/{rid}").status_code == 404
+    assert [r["id"] for r in client.get("/api/me/resumes", headers=alice).json()] == [rid]
+    # An anonymous upload can be claimed later.
+    anon = upload(client)
+    assert client.post(f"/api/me/resumes/{anon}/claim", headers=bob).is_success
+    assert client.post(f"/api/me/resumes/{anon}/claim", headers=alice).status_code == 404
+
+
+def test_progress_raises_readiness(client):
+    h = register(client)
+    rid = upload(client, h)
+    before = client.get(f"/api/me/timeline?family=devops_cloud", headers=h).json()
+    for skill in ("Docker", "Kubernetes", "AWS"):
+        assert client.put("/api/me/progress", json={"skill": skill, "done": True, "family": "devops_cloud"},
+                          headers=h).is_success
+    after = client.get(f"/api/me/timeline?family=devops_cloud", headers=h).json()
+    assert after["learned"] == 3 and after["now"] > before["now"]
+    roles = {r["family"]: r for r in client.get(f"/api/resumes/{rid}/readiness", headers=h).json()["roles"]}
+    assert roles["devops_cloud"]["score_with_progress"] > roles["devops_cloud"]["score"]
+    steps = client.get(f"/api/resumes/{rid}/roadmap?family=devops_cloud", headers=h).json()["steps"]
+    assert any(s["done"] for s in steps)
+    # Un-mark one.
+    client.put("/api/me/progress", json={"skill": "Docker", "done": False}, headers=h)
+    assert len(client.get("/api/me/progress", headers=h).json()) == 2
+    assert client.put("/api/me/progress", json={"skill": "Not a skill", "done": True}, headers=h).status_code == 400

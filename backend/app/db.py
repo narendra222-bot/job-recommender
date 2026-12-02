@@ -8,7 +8,7 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 
 from sqlalchemy import (JSON, Boolean, Date, DateTime, ForeignKey, Integer, String, Text, UniqueConstraint,
-                        create_engine)
+                        create_engine, inspect, text)
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship, sessionmaker
 
 
@@ -20,10 +20,23 @@ def _now() -> datetime:
     return datetime.now(timezone.utc)
 
 
+class User(Base):
+    __tablename__ = "users"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    email: Mapped[str] = mapped_column(String(255), unique=True, index=True)
+    name: Mapped[str] = mapped_column(String(120))
+    password_hash: Mapped[str] = mapped_column(String(300))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+
 class Resume(Base):
     __tablename__ = "resumes"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    # Set when a logged-in student uploads (or claims) the resume.
+    user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), nullable=True,
+                                                index=True)
     filename: Mapped[str] = mapped_column(String(255))
     file_type: Mapped[str] = mapped_column(String(10))  # pdf / docx / txt
     stored_path: Mapped[str] = mapped_column(String(500))
@@ -134,6 +147,50 @@ class Roadmap(Base):
     content: Mapped[dict] = mapped_column(JSON, default=dict)
 
 
+class Feedback(Base):
+    """A student's thumbs up/down (kind="thumb", value -1/1) or a grader's
+    relevance grade (kind="grade", value 0-3) for one job and one resume."""
+
+    __tablename__ = "feedback"
+    __table_args__ = (UniqueConstraint("resume_id", "job_id", "kind", "grader"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    resume_id: Mapped[int] = mapped_column(ForeignKey("resumes.id", ondelete="CASCADE"), index=True)
+    job_id: Mapped[int] = mapped_column(ForeignKey("jobs.id", ondelete="CASCADE"), index=True)
+    kind: Mapped[str] = mapped_column(String(10))
+    value: Mapped[int] = mapped_column(Integer)
+    grader: Mapped[str] = mapped_column(String(80), default="")  # "" for normal students
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now, onupdate=_now)
+
+
+class ProgressItem(Base):
+    """A roadmap skill a student marked as learned."""
+
+    __tablename__ = "progress"
+    __table_args__ = (UniqueConstraint("user_id", "skill_id"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    skill_id: Mapped[str] = mapped_column(String(200))
+    label: Mapped[str] = mapped_column(String(300))
+    family: Mapped[str] = mapped_column(String(40), default="")  # role it was learned for
+    done_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+
+def _add_missing_columns(engine) -> None:
+    """Tiny migration for old local databases: add columns that newer code expects."""
+    wanted = {"resumes": {"user_id": "INTEGER REFERENCES users(id)"}}
+    insp = inspect(engine)
+    with engine.begin() as conn:
+        for table, cols in wanted.items():
+            if not insp.has_table(table):
+                continue
+            have = {c["name"] for c in insp.get_columns(table)}
+            for name, ddl in cols.items():
+                if name not in have:
+                    conn.execute(text(f"ALTER TABLE {table} ADD COLUMN {name} {ddl}"))
+
+
 def make_session_factory(database_url: str):
     connect_args = {}
     if database_url.startswith("sqlite"):
@@ -142,4 +199,5 @@ def make_session_factory(database_url: str):
             Path(database_url.removeprefix("sqlite:///")).parent.mkdir(parents=True, exist_ok=True)
     engine = create_engine(database_url, connect_args=connect_args)
     Base.metadata.create_all(engine)
+    _add_missing_columns(engine)
     return sessionmaker(bind=engine, expire_on_commit=False)

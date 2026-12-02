@@ -23,6 +23,7 @@ Guvvala Venkata Narendra, Pramod Kashyap, Amminigari Harsha Vardhan, Devang Sing
 | 3 | Job data (5,116 tech jobs), BM25 + MiniLM/FAISS search, hybrid ranking with explanations | ✅ Done |
 | 4 | Cross-encoder rerank, skill gaps, ordered roadmap, link-checked catalogue | ✅ Done (LLM explanations pending) |
 | 5 | Frontend: React + Vite + Tailwind (upload, jobs, roadmap, market) | ✅ Done |
+| 5b | Dashboard, readiness score, what-if simulator, resume-vs-job checker, feedback + grader mode, accounts + progress tracking | ✅ Done |
 | 6 | Evaluation (real numbers for the paper) | ⏳ |
 
 ## Setup
@@ -82,6 +83,15 @@ Make sample resumes to upload: `uv run python scripts/make_samples.py` (files go
 | GET | `/api/resumes/{id}/roadmap?family=...` | Ordered learning steps with checked resources (`max_steps`) |
 | GET | `/api/catalogue/stats` | How many catalogue links are verified |
 | GET | `/api/market` | Top skills per role family (`family` for one family) |
+| GET | `/api/resumes/{id}/readiness` | Readiness 0-100 for every role, best fit first |
+| GET | `/api/resumes/{id}/whatif?family=&skills=` | Good-match jobs now, and with each new skill (and all together) |
+| GET | `/api/resumes/{id}/match/{job_id}` | Resume vs one job: skill match, missing skills, resume checklist, tips |
+| POST | `/api/feedback` | Thumbs up/down (students) or grade 0-3 (graders) for a job |
+| GET | `/api/feedback/export` | All feedback rows for evaluation |
+| POST | `/api/auth/register`, `/api/auth/login` | Accounts (email + password) |
+| GET/PUT | `/api/me/progress` | Skills you marked as learned |
+| GET | `/api/me/timeline?family=` | Readiness across your resumes + learned skills |
+| GET | `/api/me/resumes`, POST `/api/me/resumes/{id}/claim` | Your saved resumes / save an anonymous one |
 | GET | `/api/families` | Role families and job counts |
 | GET | `/api/jobs`, `/api/jobs/{id}` | Browse jobs (`family`, `q` filters) / one job with its skills |
 
@@ -92,9 +102,12 @@ SQLite (`data/app.db`) by default for local work. To use PostgreSQL, set
 ## Folder layout
 ```
 backend/app/
-  main.py          FastAPI routes
+  main.py          creates the FastAPI app
+  routes/          API routes: resumes, jobs, insights, feedback, account
+  deps.py          shared dependencies (db session, models, current user)
+  auth.py          password hashing and login tokens
   config.py        settings (env prefix JR_)
-  db.py            tables: resumes, resume_sections, resume_skills, jobs, job_skills, ranking_runs, roadmaps
+  db.py            tables: users, resumes, resume_sections, resume_skills, jobs, job_skills, ranking_runs, roadmaps, feedback, progress
   parsing/
     pdf.py         PDF text + two-column fix
     docx_txt.py    DOCX (incl. layout tables) and TXT
@@ -120,6 +133,8 @@ backend/app/
   gaps/
     planner.py     skill demand per family, gaps, prerequisite order, roadmap
     catalogue.py   learning resources + link checker
+    insights.py    good-match counting and what-if
+    resume_check.py resume quality checklist
 data/taxonomy/prerequisites.yaml   which skill comes before which (edit this!)
 data/catalogue/resources.yaml      free learning resources (edit this!)
 data/taxonomy/aliases.yaml   hand-written skills, short forms, blocked names (edit this!)
@@ -149,6 +164,18 @@ To add a skill or short form, edit `data/taxonomy/aliases.yaml` and rebuild.
 5. Rerank (on by default): the cross-encoder rescores the top 50.
    Final score = 0.5 × first-stage score + 0.5 × cross-encoder score (sigmoid).
    We blend instead of replacing, so the seniority and skill checks still count.
+
+## Features in the website
+- **Dashboard:** best-fit role with a readiness ring, readiness for all 9 roles, top jobs, next steps, resume health.
+- **Readiness score:** share-weighted coverage of a role's top 20 learnable skills.
+- **What-if simulator:** a job is a *good match* when you have 50%+ of its skills (IDF-weighted) and its
+  level is at most one step from yours. We count good matches now and after learning each skill.
+- **Check my fit:** compares your resume with one job (skill match, missing skills, level) plus a
+  resume checklist (contact, links, sections, numbers in bullets, action verbs, length, layout).
+- **Feedback:** thumbs up/down on jobs. **Grader mode** (top bar) lets evaluators grade jobs 0-3 for a
+  resume; `/api/feedback/export` gives the data for NDCG.
+- **Accounts and progress:** email + password (scrypt hash, signed tokens). Resumes uploaded while logged
+  in are private to that account. Mark roadmap skills as learned and see readiness over time.
 
 ## How the roadmap works
 1. Demand: share of jobs in the chosen family that ask for each skill.

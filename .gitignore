@@ -12,3 +12,4 @@ data/taxonomy/skills.json
 data/index/
 data/models/
 frontend/dist/
+data/.app_secret
