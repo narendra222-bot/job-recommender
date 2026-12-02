@@ -16,7 +16,8 @@ from datetime import date, timedelta
 from ..jobs.families import LEVELS
 from ..search.bm25 import BM25Index
 from ..search.dense import DenseIndex, Encoder
-from .profile import Profile
+from .profile import Profile, first_words
+from .rerank import Reranker, sigmoid
 
 DEFAULT_WEIGHTS = {"semantic": 0.45, "skills": 0.35, "seniority": 0.15, "recency": 0.05}
 
@@ -62,12 +63,17 @@ def seniority_match(candidate: str, job: str) -> float:
 
 class Recommender:
     def __init__(self, jobs: list[JobMeta], bm25: BM25Index, dense: DenseIndex, encoder: Encoder,
-                 weights: dict[str, float] | None = None):
+                 weights: dict[str, float] | None = None, texts: dict[int, str] | None = None,
+                 reranker: Reranker | None = None):
         self.jobs = {j.id: j for j in jobs}
         self.bm25 = bm25
         self.dense = dense
         self.encoder = encoder
         self.weights = dict(weights or DEFAULT_WEIGHTS)
+        # Short job texts for the cross-encoder (title + first words).
+        self.texts = {jid: f"{self.jobs[jid].title}. " + first_words(t, 200)
+                      for jid, t in (texts or {}).items() if jid in self.jobs}
+        self.reranker = reranker
         self.idf = compute_idf(jobs)
         dates = [j.posted_at for j in jobs if j.posted_at]
         # The data is a snapshot, so "recent" means close to the newest posting.
@@ -85,7 +91,10 @@ class Recommender:
         return found
 
     def recommend(self, profile: Profile, k: int = 10, family: str | None = None, remote_only: bool = False,
-                  country: str | None = None, pool: int = 60, weights: dict[str, float] | None = None) -> list[dict]:
+                  country: str | None = None, pool: int = 60, weights: dict[str, float] | None = None,
+                  rerank: bool = True, rerank_top: int = 50, ce_weight: float = 0.5) -> list[dict]:
+        """rerank: rescore the top `rerank_top` jobs with the cross-encoder (if one is loaded).
+        Final score = (1 - ce_weight) * first-stage score + ce_weight * cross-encoder score."""
         w = dict(weights or self.weights)
         query_vec = self.encoder.encode([profile.embed_text])[0]
         filtered = bool(family or remote_only or country)
@@ -114,6 +123,16 @@ class Recommender:
             results.append((total, job, parts, sorted(found_by)))
 
         results.sort(key=lambda r: (-r[0], r[1].id))
+
+        if rerank and self.reranker is not None and results:
+            head, tail = results[:rerank_top], results[rerank_top:]
+            docs = [self.texts.get(job.id, job.title) for _, job, _, _ in head]
+            ce = [sigmoid(s) for s in self.reranker.score(profile.embed_text, docs)]
+            head = [((1 - ce_weight) * total + ce_weight * c, job, {**parts, "cross_encoder": c}, found_by)
+                    for (total, job, parts, found_by), c in zip(head, ce)]
+            head.sort(key=lambda r: (-r[0], r[1].id))
+            results = head + tail
+
         return [self.explain(rank + 1, total, job, parts, found_by, profile)
                 for rank, (total, job, parts, found_by) in enumerate(results[:k])]
 

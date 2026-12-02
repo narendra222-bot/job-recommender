@@ -32,6 +32,14 @@ class FakeEncoder:
         return normalize(out + 1e-6)
 
 
+class FakeReranker:
+    """Counts shared words between the resume and the job."""
+
+    def score(self, query, docs):
+        q = {t.norm for t in tokenize(query)}
+        return [len(q & {t.norm for t in tokenize(d)}) / 10 - 1 for d in docs]
+
+
 # --- job helpers ---------------------------------------------------------------
 
 def test_family_of():
@@ -106,7 +114,7 @@ def client(tmp_path, taxonomy_path, tax):
     with Session() as s:
         save_jobs(s, _records(), tax)
         build_indexes(s, settings.index_dir, FakeEncoder())
-    with TestClient(create_app(settings, encoder=FakeEncoder())) as c:
+    with TestClient(create_app(settings, encoder=FakeEncoder(), reranker=FakeReranker())) as c:
         yield c
 
 
@@ -117,8 +125,10 @@ def test_recommendations_for_data_resume(client):
     top = body["results"][0]
     assert top["family"] == "data_analysis"
     assert top["seniority"] == "entry"
-    assert "Structured query language SQL" in top["matched_skills"]
-    assert set(top["parts"]) == {"semantic", "skills", "seniority", "recency"}
+    assert "SQL" in top["matched_skills"]
+    assert set(top["parts"]) == {"semantic", "skills", "seniority", "recency", "cross_encoder"}
+    plain = client.get(f"/api/resumes/{rid}/recommendations?k=3&rerank=false").json()["results"]
+    assert "cross_encoder" not in plain[0]["parts"]
     scores = [r["score"] for r in body["results"]]
     assert scores == sorted(scores, reverse=True)
 
@@ -145,6 +155,6 @@ def test_jobs_endpoints(client):
 def test_recommendations_without_indexes(tmp_path, taxonomy_path):
     settings = Settings(database_url=f"sqlite:///{tmp_path / 't.db'}", upload_dir=tmp_path / "up",
                         taxonomy_path=taxonomy_path, index_dir=tmp_path / "missing")
-    with TestClient(create_app(settings, encoder=FakeEncoder())) as c:
+    with TestClient(create_app(settings, encoder=FakeEncoder(), reranker=None)) as c:
         rid = c.post("/api/resumes", files={"file": ("r.txt", samples.plain_text(), "text/plain")}).json()["id"]
         assert c.get(f"/api/resumes/{rid}/recommendations").status_code == 503

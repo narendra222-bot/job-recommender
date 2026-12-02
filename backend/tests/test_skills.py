@@ -46,7 +46,7 @@ def test_auto_aliases():
 def test_basic_skills_and_aliases(tax):
     found = labels(tax, "skills", "Python, MS Excel, Power BI, K8s, AWS, scikit-learn, TF")
     assert {"Python", "Microsoft Excel", "Microsoft Power BI", "Kubernetes",
-            "Amazon Web Services AWS software", "Scikit-learn", "TensorFlow"} <= found
+            "AWS", "Scikit-learn", "TensorFlow"} <= found
 
 
 def test_longest_match_wins(tax):

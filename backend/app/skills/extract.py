@@ -105,7 +105,7 @@ def extract_from_line(text: str, section: str, line_no: int, tax: Taxonomy) -> l
         best = max(usable, key=lambda e: _rank(e, tax))
         skill = tax.skills[best.skill_id]
         a, b = tokens[start].start, tokens[end - 1].end
-        mentions.append(Mention(skill.id, skill.label, skill.type, text[a:b], section, line_no, a, b))
+        mentions.append(Mention(skill.id, skill.name, skill.type, text[a:b], section, line_no, a, b))
     return mentions
 
 

@@ -1,0 +1,38 @@
+# Which skill should be learned before which. Hand-written, edit freely.
+# Format:  skill: [skills that need it first]   (names can be labels or short forms)
+# Used to put roadmap steps in order (basics first) and to rank basic skills higher.
+
+Python: [pandas, NumPy, Scikit-learn, PyTorch, TensorFlow, Django, Flask, FastAPI, Jupyter Notebook, PySpark, Streamlit]
+NumPy: [pandas, Scikit-learn]
+pandas: [Data Cleaning, Exploratory Data Analysis]
+Statistics: [Machine Learning, A/B Testing, Exploratory Data Analysis]
+Probability: [Statistics]
+Linear Algebra: [Machine Learning]
+Machine Learning: [Deep Learning, Scikit-learn]
+Deep Learning: [PyTorch, TensorFlow, Natural Language Processing, Computer Vision]
+Natural Language Processing: [Large Language Models]
+Large Language Models: [Retrieval-Augmented Generation, Generative AI, Prompt Engineering, LangChain]
+
+SQL: [PostgreSQL, MySQL, Microsoft SQL Server, Snowflake, dbt, ETL, Data Analysis]
+Microsoft Excel: [Microsoft Power BI, Tableau, Data Analysis]
+Data Analysis: [Data Visualization, Microsoft Power BI, Tableau]
+ETL: [Apache Airflow, dbt]
+Apache Spark: [PySpark]
+
+HTML: [CSS, JavaScript]
+CSS: [Tailwind CSS, Bootstrap]
+JavaScript: [TypeScript, React, Node.js, Google Angular, Vue.js]
+React: [Next.js]
+Node.js: [Express.js]
+RESTful API: [FastAPI, Express.js, Microservices]
+
+Java: [Spring Boot, Spring Framework]
+
+Linux: [Docker, Bash, Shell Scripting]
+Git: [GitHub, CI/CD]
+Docker: [Kubernetes]
+Cloud Computing: [Amazon Web Services AWS software, Microsoft Azure software, Google Cloud software]
+CI/CD: [Jenkins CI, DevOps]
+
+Software Testing: [Selenium, Test Automation, Postman]
+Agile: [Scrum, Atlassian JIRA]

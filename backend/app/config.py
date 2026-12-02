@@ -21,6 +21,10 @@ class Settings(BaseSettings):
     index_dir: Path = PROJECT_ROOT / "data" / "index"
     # Downloaded embedding / reranker models
     model_dir: Path = PROJECT_ROOT / "data" / "models"
+    # Roadmap inputs (hand-written, plus link check results from scripts/check_links.py)
+    prerequisites_path: Path = PROJECT_ROOT / "data" / "taxonomy" / "prerequisites.yaml"
+    catalogue_path: Path = PROJECT_ROOT / "data" / "catalogue" / "resources.yaml"
+    link_checks_path: Path = PROJECT_ROOT / "data" / "catalogue" / "link_checks.json"
 
 
 settings = Settings()

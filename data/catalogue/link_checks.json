@@ -1,0 +1,546 @@
+{
+ "https://docs.python.org/3/tutorial/": {
+  "url": "https://docs.python.org/3/tutorial/",
+  "ok": true,
+  "status": 200,
+  "final_url": "https://docs.python.org/3/tutorial/",
+  "reason": "",
+  "checked_at": "2026-12-02T11:08:18+00:00"
+ },
+ "https://www.kaggle.com/learn/python": {
+  "url": "https://www.kaggle.com/learn/python",
+  "ok": true,
+  "status": 200,
+  "final_url": "https://www.kaggle.com/learn/python",
+  "reason": "",
+  "checked_at": "2026-12-02T11:08:18+00:00"
+ },
+ "https://dev.java/learn/": {
+  "url": "https://dev.java/learn/",
+  "ok": true,
+  "status": 200,
+  "final_url": "https://dev.java/learn/",
+  "reason": "",
+  "checked_at": "2026-12-02T11:08:19+00:00"
+ },
+ "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide": {
+  "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide",
+  "ok": true,
+  "status": 200,
+  "final_url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide",
+  "reason": "",
+  "checked_at": "2026-12-02T11:08:19+00:00"
+ },
+ "https://www.typescriptlang.org/docs/handbook/intro.html": {
+  "url": "https://www.typescriptlang.org/docs/handbook/intro.html",
+  "ok": true,
+  "status": 200,
+  "final_url": "https://www.typescriptlang.org/docs/handbook/intro.html",
+  "reason": "",
+  "checked_at": "2026-12-02T11:08:20+00:00"
+ },
+ "https://www.learncpp.com/": {
+  "url": "https://www.learncpp.com/",
+  "ok": true,
+  "status": 200,
+  "final_url": "https://www.learncpp.com/",
+  "reason": "",
+  "checked_at": "2026-12-02T11:08:20+00:00"
+ },
+ "https://go.dev/tour/": {
+  "url": "https://go.dev/tour/",
+  "ok": true,
+  "status": 200,
+  "final_url": "https://go.dev/tour/",
+  "reason": "",
+  "checked_at": "2026-12-02T11:08:21+00:00"
+ },
+ "https://kotlinlang.org/docs/getting-started.html": {
+  "url": "https://kotlinlang.org/docs/getting-started.html",
+  "ok": true,
+  "status": 200,
+  "final_url": "https://kotlinlang.org/docs/getting-started.html",
+  "reason": "",
+  "checked_at": "2026-12-02T11:08:22+00:00"
+ },
+ "https://git-scm.com/book/en/v2": {
+  "url": "https://git-scm.com/book/en/v2",
+  "ok": true,
+  "status": 200,
+  "final_url": "https://git-scm.com/book/en/v2",
+  "reason": "",
+  "checked_at": "2026-12-02T11:08:23+00:00"
+ },
+ "https://docs.github.com/en/get-started": {
+  "url": "https://docs.github.com/en/get-started",
+  "ok": true,
+  "status": 200,
+  "final_url": "https://docs.github.com/en/get-started",
+  "reason": "",
+  "checked_at": "2026-12-02T11:08:23+00:00"
+ },
+ "https://ubuntu.com/tutorials/command-line-for-beginners": {
+  "url": "https://ubuntu.com/tutorials/command-line-for-beginners",
+  "ok": true,
+  "status": 200,
+  "final_url": "https://ubuntu.com/tutorials/command-line-for-beginners",
+  "reason": "",
+  "checked_at": "2026-12-02T11:08:23+00:00"
+ },
+ "https://www.gnu.org/software/bash/manual/bash.html": {
+  "url": "https://www.gnu.org/software/bash/manual/bash.html",
+  "ok": true,
+  "status": 200,
+  "final_url": "https://www.gnu.org/software/bash/manual/bash.html",
+  "reason": "",
+  "checked_at": "2026-12-02T11:08:25+00:00"
+ },
+ "https://developer.mozilla.org/en-US/docs/Web/HTML": {
+  "url": "https://developer.mozilla.org/en-US/docs/Web/HTML",
+  "ok": true,
+  "status": 200,
+  "final_url": "https://developer.mozilla.org/en-US/docs/Web/HTML",
+  "reason": "",
+  "checked_at": "2026-12-02T11:08:28+00:00"
+ },
+ "https://developer.mozilla.org/en-US/docs/Web/CSS": {
+  "url": "https://developer.mozilla.org/en-US/docs/Web/CSS",
+  "ok": true,
+  "status": 200,
+  "final_url": "https://developer.mozilla.org/en-US/docs/Web/CSS",
+  "reason": "",
+  "checked_at": "2026-12-02T11:08:28+00:00"
+ },
+ "https://react.dev/learn": {
+  "url": "https://react.dev/learn",
+  "ok": true,
+  "status": 200,
+  "final_url": "https://react.dev/learn",
+  "reason": "",
+  "checked_at": "2026-12-02T11:08:28+00:00"
+ },
+ "https://nextjs.org/learn": {
+  "url": "https://nextjs.org/learn",
+  "ok": true,
+  "status": 200,
+  "final_url": "https://nextjs.org/learn",
+  "reason": "",
+  "checked_at": "2026-12-02T11:08:29+00:00"
+ },
+ "https://nodejs.org/en/learn": {
+  "url": "https://nodejs.org/en/learn",
+  "ok": true,
+  "status": 200,
+  "final_url": "https://nodejs.org/learn",
+  "reason": "",
+  "checked_at": "2026-12-02T11:08:29+00:00"
+ },
+ "https://expressjs.com/en/starter/installing.html": {
+  "url": "https://expressjs.com/en/starter/installing.html",
+  "ok": true,
+  "status": 200,
+  "final_url": "https://expressjs.com/en/starter/installing/",
+  "reason": "",
+  "checked_at": "2026-12-02T11:08:30+00:00"
+ },
+ "https://angular.dev/tutorials": {
+  "url": "https://angular.dev/tutorials",
+  "ok": true,
+  "status": 200,
+  "final_url": "https://angular.dev/tutorials",
+  "reason": "",
+  "checked_at": "2026-12-02T11:08:31+00:00"
+ },
+ "https://vuejs.org/tutorial/": {
+  "url": "https://vuejs.org/tutorial/",
+  "ok": true,
+  "status": 200,
+  "final_url": "https://vuejs.org/tutorial/",
+  "reason": "",
+  "checked_at": "2026-12-02T11:08:31+00:00"
+ },
+ "https://tailwindcss.com/docs": {
+  "url": "https://tailwindcss.com/docs",
+  "ok": true,
+  "status": 200,
+  "final_url": "https://tailwindcss.com/docs/installation/using-vite",
+  "reason": "",
+  "checked_at": "2026-12-02T11:08:32+00:00"
+ },
+ "https://developer.mozilla.org/en-US/docs/Web/HTTP/Overview": {
+  "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Overview",
+  "ok": true,
+  "status": 200,
+  "final_url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview",
+  "reason": "",
+  "checked_at": "2026-12-02T11:08:32+00:00"
+ },
+ "https://fastapi.tiangolo.com/tutorial/": {
+  "url": "https://fastapi.tiangolo.com/tutorial/",
+  "ok": true,
+  "status": 200,
+  "final_url": "https://fastapi.tiangolo.com/tutorial/",
+  "reason": "",
+  "checked_at": "2026-12-02T11:08:33+00:00"
+ },
+ "https://docs.djangoproject.com/en/stable/intro/tutorial01/": {
+  "url": "https://docs.djangoproject.com/en/stable/intro/tutorial01/",
+  "ok": true,
+  "status": 200,
+  "final_url": "https://docs.djangoproject.com/en/6.1/intro/tutorial01/",
+  "reason": "",
+  "checked_at": "2026-12-02T11:08:33+00:00"
+ },
+ "https://flask.palletsprojects.com/en/stable/tutorial/": {
+  "url": "https://flask.palletsprojects.com/en/stable/tutorial/",
+  "ok": true,
+  "status": 200,
+  "final_url": "https://flask.palletsprojects.com/en/stable/tutorial/",
+  "reason": "",
+  "checked_at": "2026-12-02T11:08:33+00:00"
+ },
+ "https://spring.io/guides/gs/spring-boot/": {
+  "url": "https://spring.io/guides/gs/spring-boot/",
+  "ok": true,
+  "status": 200,
+  "final_url": "https://spring.io/guides/gs/spring-boot/",
+  "reason": "",
+  "checked_at": "2026-12-02T11:08:33+00:00"
+ },
+ "https://www.kaggle.com/learn/intro-to-sql": {
+  "url": "https://www.kaggle.com/learn/intro-to-sql",
+  "ok": true,
+  "status": 200,
+  "final_url": "https://www.kaggle.com/learn/intro-to-sql",
+  "reason": "",
+  "checked_at": "2026-12-02T11:08:34+00:00"
+ },
+ "https://sqlbolt.com/": {
+  "url": "https://sqlbolt.com/",
+  "ok": true,
+  "status": 200,
+  "final_url": "https://sqlbolt.com/",
+  "reason": "",
+  "checked_at": "2026-12-02T11:08:34+00:00"
+ },
+ "https://www.postgresql.org/docs/current/tutorial.html": {
+  "url": "https://www.postgresql.org/docs/current/tutorial.html",
+  "ok": true,
+  "status": 200,
+  "final_url": "https://www.postgresql.org/docs/current/tutorial.html",
+  "reason": "",
+  "checked_at": "2026-12-02T11:08:35+00:00"
+ },
+ "https://dev.mysql.com/doc/refman/8.4/en/tutorial.html": {
+  "url": "https://dev.mysql.com/doc/refman/8.4/en/tutorial.html",
+  "ok": false,
+  "status": 403,
+  "final_url": "https://dev.mysql.com/doc/refman/8.4/en/tutorial.html",
+  "reason": "HTTP 403",
+  "checked_at": "2026-12-02T11:08:36+00:00"
+ },
+ "https://learn.mongodb.com/": {
+  "url": "https://learn.mongodb.com/",
+  "ok": true,
+  "status": 200,
+  "final_url": "https://learn.mongodb.com/",
+  "reason": "",
+  "checked_at": "2026-12-02T11:08:37+00:00"
+ },
+ "https://www.kaggle.com/learn/pandas": {
+  "url": "https://www.kaggle.com/learn/pandas",
+  "ok": true,
+  "status": 200,
+  "final_url": "https://www.kaggle.com/learn/pandas",
+  "reason": "",
+  "checked_at": "2026-12-02T11:08:38+00:00"
+ },
+ "https://pandas.pydata.org/docs/getting_started/index.html": {
+  "url": "https://pandas.pydata.org/docs/getting_started/index.html",
+  "ok": true,
+  "status": 200,
+  "final_url": "https://pandas.pydata.org/docs/getting_started/index.html",
+  "reason": "",
+  "checked_at": "2026-12-02T11:08:38+00:00"
+ },
+ "https://numpy.org/learn/": {
+  "url": "https://numpy.org/learn/",
+  "ok": true,
+  "status": 200,
+  "final_url": "https://numpy.org/learn/",
+  "reason": "",
+  "checked_at": "2026-12-02T11:08:38+00:00"
+ },
+ "https://www.kaggle.com/learn/data-cleaning": {
+  "url": "https://www.kaggle.com/learn/data-cleaning",
+  "ok": true,
+  "status": 200,
+  "final_url": "https://www.kaggle.com/learn/data-cleaning",
+  "reason": "",
+  "checked_at": "2026-12-02T11:08:39+00:00"
+ },
+ "https://www.kaggle.com/learn/data-visualization": {
+  "url": "https://www.kaggle.com/learn/data-visualization",
+  "ok": true,
+  "status": 200,
+  "final_url": "https://www.kaggle.com/learn/data-visualization",
+  "reason": "",
+  "checked_at": "2026-12-02T11:08:39+00:00"
+ },
+ "https://support.microsoft.com/en-us/excel": {
+  "url": "https://support.microsoft.com/en-us/excel",
+  "ok": true,
+  "status": 200,
+  "final_url": "https://support.microsoft.com/en-us/excel/",
+  "reason": "",
+  "checked_at": "2026-12-02T11:08:40+00:00"
+ },
+ "https://learn.microsoft.com/en-us/training/powerplatform/power-bi": {
+  "url": "https://learn.microsoft.com/en-us/training/powerplatform/power-bi",
+  "ok": true,
+  "status": 200,
+  "final_url": "https://learn.microsoft.com/en-us/training/powerplatform/power-bi",
+  "reason": "",
+  "checked_at": "2026-12-02T11:08:40+00:00"
+ },
+ "https://help.tableau.com/current/guides/get-started-tutorial/en-us/get-started-tutorial-home.htm": {
+  "url": "https://help.tableau.com/current/guides/get-started-tutorial/en-us/get-started-tutorial-home.htm",
+  "ok": true,
+  "status": 200,
+  "final_url": "https://help.tableau.com/current/guides/get-started-tutorial/en-us/get-started-tutorial-home.htm",
+  "reason": "",
+  "checked_at": "2026-12-02T11:08:41+00:00"
+ },
+ "https://www.khanacademy.org/math/statistics-probability": {
+  "url": "https://www.khanacademy.org/math/statistics-probability",
+  "ok": true,
+  "status": 200,
+  "final_url": "https://www.khanacademy.org/math/statistics-probability",
+  "reason": "",
+  "checked_at": "2026-12-02T11:08:41+00:00"
+ },
+ "https://www.khanacademy.org/math/linear-algebra": {
+  "url": "https://www.khanacademy.org/math/linear-algebra",
+  "ok": true,
+  "status": 200,
+  "final_url": "https://www.khanacademy.org/math/linear-algebra",
+  "reason": "",
+  "checked_at": "2026-12-02T11:08:41+00:00"
+ },
+ "https://spark.apache.org/docs/latest/quick-start.html": {
+  "url": "https://spark.apache.org/docs/latest/quick-start.html",
+  "ok": true,
+  "status": 200,
+  "final_url": "https://spark.apache.org/docs/latest/quick-start.html",
+  "reason": "",
+  "checked_at": "2026-12-02T11:08:42+00:00"
+ },
+ "https://kafka.apache.org/quickstart": {
+  "url": "https://kafka.apache.org/quickstart",
+  "ok": true,
+  "status": 200,
+  "final_url": "https://kafka.apache.org/quickstart/",
+  "reason": "",
+  "checked_at": "2026-12-02T11:08:42+00:00"
+ },
+ "https://airflow.apache.org/docs/apache-airflow/stable/tutorial/index.html": {
+  "url": "https://airflow.apache.org/docs/apache-airflow/stable/tutorial/index.html",
+  "ok": true,
+  "status": 200,
+  "final_url": "https://airflow.apache.org/docs/apache-airflow/stable/tutorial/index.html",
+  "reason": "",
+  "checked_at": "2026-12-02T11:08:42+00:00"
+ },
+ "https://docs.getdbt.com/guides": {
+  "url": "https://docs.getdbt.com/guides",
+  "ok": true,
+  "status": 200,
+  "final_url": "https://docs.getdbt.com/guides",
+  "reason": "",
+  "checked_at": "2026-12-02T11:08:43+00:00"
+ },
+ "https://quickstarts.snowflake.com/": {
+  "url": "https://quickstarts.snowflake.com/",
+  "ok": true,
+  "status": 200,
+  "final_url": "https://www.snowflake.com/en/developers/guides/",
+  "reason": "",
+  "checked_at": "2026-12-02T11:08:43+00:00"
+ },
+ "https://developers.google.com/machine-learning/crash-course": {
+  "url": "https://developers.google.com/machine-learning/crash-course",
+  "ok": true,
+  "status": 200,
+  "final_url": "https://developers.google.com/machine-learning/crash-course",
+  "reason": "",
+  "checked_at": "2026-12-02T11:08:44+00:00"
+ },
+ "https://www.kaggle.com/learn/intro-to-machine-learning": {
+  "url": "https://www.kaggle.com/learn/intro-to-machine-learning",
+  "ok": true,
+  "status": 200,
+  "final_url": "https://www.kaggle.com/learn/intro-to-machine-learning",
+  "reason": "",
+  "checked_at": "2026-12-02T11:08:45+00:00"
+ },
+ "https://scikit-learn.org/stable/getting_started.html": {
+  "url": "https://scikit-learn.org/stable/getting_started.html",
+  "ok": true,
+  "status": 200,
+  "final_url": "https://scikit-learn.org/stable/getting_started.html",
+  "reason": "",
+  "checked_at": "2026-12-02T11:08:46+00:00"
+ },
+ "https://course.fast.ai/": {
+  "url": "https://course.fast.ai/",
+  "ok": true,
+  "status": 200,
+  "final_url": "https://course.fast.ai/",
+  "reason": "",
+  "checked_at": "2026-12-02T11:08:46+00:00"
+ },
+ "https://www.kaggle.com/learn/intro-to-deep-learning": {
+  "url": "https://www.kaggle.com/learn/intro-to-deep-learning",
+  "ok": true,
+  "status": 200,
+  "final_url": "https://www.kaggle.com/learn/intro-to-deep-learning",
+  "reason": "",
+  "checked_at": "2026-12-02T11:08:46+00:00"
+ },
+ "https://pytorch.org/tutorials/": {
+  "url": "https://pytorch.org/tutorials/",
+  "ok": true,
+  "status": 200,
+  "final_url": "https://docs.pytorch.org/tutorials/",
+  "reason": "",
+  "checked_at": "2026-12-02T11:08:47+00:00"
+ },
+ "https://www.tensorflow.org/tutorials": {
+  "url": "https://www.tensorflow.org/tutorials",
+  "ok": true,
+  "status": 200,
+  "final_url": "https://www.tensorflow.org/tutorials",
+  "reason": "",
+  "checked_at": "2026-12-02T11:08:47+00:00"
+ },
+ "https://huggingface.co/learn/llm-course": {
+  "url": "https://huggingface.co/learn/llm-course",
+  "ok": true,
+  "status": 200,
+  "final_url": "https://huggingface.co/learn/llm-course/chapter1/1",
+  "reason": "",
+  "checked_at": "2026-12-02T11:08:48+00:00"
+ },
+ "https://huggingface.co/learn": {
+  "url": "https://huggingface.co/learn",
+  "ok": true,
+  "status": 200,
+  "final_url": "https://huggingface.co/learn",
+  "reason": "",
+  "checked_at": "2026-12-02T11:08:49+00:00"
+ },
+ "https://www.kaggle.com/learn/feature-engineering": {
+  "url": "https://www.kaggle.com/learn/feature-engineering",
+  "ok": true,
+  "status": 200,
+  "final_url": "https://www.kaggle.com/learn/feature-engineering",
+  "reason": "",
+  "checked_at": "2026-12-02T11:08:50+00:00"
+ },
+ "https://docs.docker.com/get-started/": {
+  "url": "https://docs.docker.com/get-started/",
+  "ok": true,
+  "status": 200,
+  "final_url": "https://docs.docker.com/learn/",
+  "reason": "",
+  "checked_at": "2026-12-02T11:08:50+00:00"
+ },
+ "https://kubernetes.io/docs/tutorials/kubernetes-basics/": {
+  "url": "https://kubernetes.io/docs/tutorials/kubernetes-basics/",
+  "ok": true,
+  "status": 200,
+  "final_url": "https://kubernetes.io/docs/tutorials/kubernetes-basics/",
+  "reason": "",
+  "checked_at": "2026-12-02T11:08:50+00:00"
+ },
+ "https://docs.github.com/en/actions": {
+  "url": "https://docs.github.com/en/actions",
+  "ok": true,
+  "status": 200,
+  "final_url": "https://docs.github.com/en/actions",
+  "reason": "",
+  "checked_at": "2026-12-02T11:08:51+00:00"
+ },
+ "https://developer.hashicorp.com/terraform/tutorials": {
+  "url": "https://developer.hashicorp.com/terraform/tutorials",
+  "ok": true,
+  "status": 200,
+  "final_url": "https://developer.hashicorp.com/terraform/tutorials",
+  "reason": "",
+  "checked_at": "2026-12-02T11:08:51+00:00"
+ },
+ "https://skillbuilder.aws/": {
+  "url": "https://skillbuilder.aws/",
+  "ok": true,
+  "status": 200,
+  "final_url": "https://skillbuilder.aws/",
+  "reason": "",
+  "checked_at": "2026-12-02T11:08:52+00:00"
+ },
+ "https://learn.microsoft.com/en-us/training/azure/": {
+  "url": "https://learn.microsoft.com/en-us/training/azure/",
+  "ok": true,
+  "status": 200,
+  "final_url": "https://learn.microsoft.com/en-us/training/azure/",
+  "reason": "",
+  "checked_at": "2026-12-02T11:08:53+00:00"
+ },
+ "https://cloud.google.com/learn/training": {
+  "url": "https://cloud.google.com/learn/training",
+  "ok": true,
+  "status": 200,
+  "final_url": "https://cloud.google.com/learn/training",
+  "reason": "",
+  "checked_at": "2026-12-02T11:08:53+00:00"
+ },
+ "https://www.selenium.dev/documentation/": {
+  "url": "https://www.selenium.dev/documentation/",
+  "ok": true,
+  "status": 200,
+  "final_url": "https://www.selenium.dev/documentation/",
+  "reason": "",
+  "checked_at": "2026-12-02T11:08:54+00:00"
+ },
+ "https://learning.postman.com/docs/introduction/overview/": {
+  "url": "https://learning.postman.com/docs/introduction/overview/",
+  "ok": true,
+  "status": 200,
+  "final_url": "https://learning.postman.com/docs/getting-started/overview/",
+  "reason": "",
+  "checked_at": "2026-12-02T11:08:54+00:00"
+ },
+ "https://www.atlassian.com/agile": {
+  "url": "https://www.atlassian.com/agile",
+  "ok": true,
+  "status": 200,
+  "final_url": "https://www.atlassian.com/agile",
+  "reason": "",
+  "checked_at": "2026-12-02T11:08:55+00:00"
+ },
+ "https://scrumguides.org/scrum-guide.html": {
+  "url": "https://scrumguides.org/scrum-guide.html",
+  "ok": true,
+  "status": 200,
+  "final_url": "https://scrumguides.org/scrum-guide.html",
+  "reason": "",
+  "checked_at": "2026-12-02T11:08:56+00:00"
+ },
+ "https://www.atlassian.com/software/jira/guides": {
+  "url": "https://www.atlassian.com/software/jira/guides",
+  "ok": true,
+  "status": 200,
+  "final_url": "https://www.atlassian.com/software/jira/guides/getting-started/introduction",
+  "reason": "",
+  "checked_at": "2026-12-02T11:08:57+00:00"
+ }
+}

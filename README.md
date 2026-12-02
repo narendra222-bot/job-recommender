@@ -20,8 +20,8 @@ Guvvala Venkata Narendra, Pramod Kashyap, Amminigari Harsha Vardhan, Devang Sing
 | 0 | Setup: FastAPI, database, tests | ✅ Done |
 | 1 | Resume parsing (PDF two-column fix, DOCX, TXT, sections, contact) | ✅ Done (OCR pending) |
 | 2 | Skill extraction: dictionary + aliases + context checks | ✅ Done (NER pass and ESCO pending) |
-| 3 | Job data (5,116 tech jobs), BM25 + MiniLM/FAISS search, hybrid ranking with explanations | ✅ Done (cross-encoder pending) |
-| 4 | Skill gaps, roadmap, checked catalogue, LLM | ⏳ |
+| 3 | Job data (5,116 tech jobs), BM25 + MiniLM/FAISS search, hybrid ranking with explanations | ✅ Done |
+| 4 | Cross-encoder rerank, skill gaps, ordered roadmap, link-checked catalogue | ✅ Done (LLM explanations pending) |
 | 5 | Frontend (React) | ⏳ |
 | 6 | Evaluation (real numbers for the paper) | ⏳ |
 
@@ -46,6 +46,11 @@ Load jobs and build the search indexes (needs the skill list first):
    - https://huggingface.co/datasets/NextGig-Rocks/global-job-postings-multi-ats → `nextgig_jobs_2026-06.parquet`
 2. Run `uv run python scripts/build_jobs.py` (about 4 minutes on a laptop CPU; downloads the MiniLM model once)
 
+Check the learning links (only links that pass are shown in roadmaps):
+```bash
+uv run python scripts/check_links.py     # writes data/catalogue/link_checks.json
+```
+
 Start the API:
 ```bash
 uv run uvicorn app.main:app --reload --app-dir backend   # start API on :8000
@@ -63,7 +68,10 @@ Make sample resumes to upload: `uv run python scripts/make_samples.py` (files go
 | POST | `/api/skills/extract` | Find skills in any text: `{"text": "Python, R, K8s"}` |
 | GET | `/api/resumes/{id}` | Get a parsed resume |
 | GET | `/api/resumes/{id}/debug` | Every parsed line with page, column, position and font |
-| GET | `/api/resumes/{id}/recommendations` | Ranked jobs with reasons. Options: `k`, `family`, `remote_only`, `country` |
+| GET | `/api/resumes/{id}/recommendations` | Ranked jobs with reasons. Options: `k`, `family`, `remote_only`, `country`, `rerank` |
+| GET | `/api/resumes/{id}/gaps?family=...` | In-demand skills you have / are missing for a role family |
+| GET | `/api/resumes/{id}/roadmap?family=...` | Ordered learning steps with checked resources (`max_steps`) |
+| GET | `/api/catalogue/stats` | How many catalogue links are verified |
 | GET | `/api/families` | Role families and job counts |
 | GET | `/api/jobs`, `/api/jobs/{id}` | Browse jobs (`family`, `q` filters) / one job with its skills |
 
@@ -76,7 +84,7 @@ SQLite (`data/app.db`) by default for local work. To use PostgreSQL, set
 backend/app/
   main.py          FastAPI routes
   config.py        settings (env prefix JR_)
-  db.py            tables: resumes, resume_sections, resume_skills, jobs, job_skills, ranking_runs
+  db.py            tables: resumes, resume_sections, resume_skills, jobs, job_skills, ranking_runs, roadmaps
   parsing/
     pdf.py         PDF text + two-column fix
     docx_txt.py    DOCX (incl. layout tables) and TXT
@@ -97,7 +105,13 @@ backend/app/
   ranking/
     profile.py     resume -> skills, search text, level
     recommender.py score = 0.45 meaning + 0.35 skill overlap + 0.15 level + 0.05 recency
+    rerank.py      cross-encoder (ms-marco-MiniLM-L-6-v2) for the top 50
     store.py       save jobs, build/load indexes
+  gaps/
+    planner.py     skill demand per family, gaps, prerequisite order, roadmap
+    catalogue.py   learning resources + link checker
+data/taxonomy/prerequisites.yaml   which skill comes before which (edit this!)
+data/catalogue/resources.yaml      free learning resources (edit this!)
 data/taxonomy/aliases.yaml   hand-written skills, short forms, blocked names (edit this!)
 backend/tests/     pytest tests + fake sample resumes
 scripts/           helper scripts
@@ -112,18 +126,7 @@ data/              database, uploads, samples (not committed)
 - One-word general skills ("Writing") only count in a Skills section.
 - Every match is saved with the exact text, section and line (evidence).
 
-To add a skill or short form, edit `  jobs/
-    ingest.py      loads the two job datasets into one format
-    families.py    role family + seniority from title and "N years" text
-    clean.py       removes equal-opportunity / legal boilerplate
-  search/
-    bm25.py        keyword search (bm25s)
-    dense.py       meaning search (MiniLM via fastembed + FAISS)
-  ranking/
-    profile.py     resume -> skills, search text, level
-    recommender.py score = 0.45 meaning + 0.35 skill overlap + 0.15 level + 0.05 recency
-    store.py       save jobs, build/load indexes
-data/taxonomy/aliases.yaml` and rebuild.
+To add a skill or short form, edit `data/taxonomy/aliases.yaml` and rebuild.
 
 ## How ranking works
 1. Candidates: BM25 top 60 + meaning-search top 60, joined.
@@ -132,6 +135,20 @@ data/taxonomy/aliases.yaml` and rebuild.
    + 0.15 × seniority match (same level 1, one apart 0.5) + 0.05 × posted in the last 7 days.
 4. Each result shows matched skills, missing skills (rarest first) and a seniority note.
    Every request is saved in `ranking_runs` with all score parts.
+5. Rerank (on by default): the cross-encoder rescores the top 50.
+   Final score = 0.5 × first-stage score + 0.5 × cross-encoder score (sigmoid).
+   We blend instead of replacing, so the seniority and skill checks still count.
+
+## How the roadmap works
+1. Demand: share of jobs in the chosen family that ask for each skill.
+2. Gaps: in-demand skills you do not have. Skills implied by what you know count as known
+   (knowing React means you know JavaScript). Very broad terms ("Artificial Intelligence") are skipped.
+3. Weight = demand share × (1 + bonus if other missing skills build on it).
+4. Order: prerequisites first. A missing prerequisite is added as its own step.
+5. Each step gets a resource ONLY from `data/catalogue/resources.yaml`, and only if its link
+   passed `scripts/check_links.py`. Otherwise the step says "No checked resource yet".
+   The checker already caught a link that now redirects to another site, a 404 page, and
+   sites that block automatic checks.
 
 ## Data credits
 This project uses O*NET 31.0 data from the U.S. Department of Labor, Employment and Training

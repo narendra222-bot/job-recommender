@@ -132,6 +132,31 @@ def auto_aliases(label: str) -> list[str]:
     return [a for a in dict.fromkeys(out) if _ok_alias(a, label)]
 
 
+# Vendor names students usually leave out ("Oracle Java" -> "Java").
+SHORT_VENDORS = ("Oracle ", "Atlassian ", "Google ", "IBM ", "The MathWorks ", "OpenAI ")
+
+
+def display_name(label: str) -> str:
+    """Short, familiar name for a skill.
+
+    "Structured query language SQL" -> "SQL", "Amazon Web Services AWS software" -> "AWS",
+    "Oracle Java" -> "Java", "Microsoft Excel" stays as it is.
+    """
+    base = label[: -len(" software")] if label.endswith(" software") and len(label.split()) > 1 else label
+    words = base.split()
+    last = words[-1] if words else ""
+    if len(words) >= 3 and _ACRONYM.match(last) and _long_form(words[:-1], last.lower()):
+        return last
+    if len(words) >= 3 and _ACRONYM.match(words[-2]) and _long_form(words[:-2], words[-2].lower()):
+        return f"{words[-2]} {last}"  # "Amazon Web Services AWS SageMaker" -> "AWS SageMaker"
+    for v in SHORT_VENDORS:
+        rest = base[len(v):]
+        # "Google Cloud" and "Oracle Database" keep the vendor: "Cloud" alone means nothing.
+        if base.startswith(v) and rest and not is_common_word(rest, 4.2):
+            return rest
+    return base
+
+
 def _is_subsequence(small: str, big: str) -> bool:
     it = iter(big)
     return all(ch in it for ch in small)
@@ -271,4 +296,10 @@ def build_taxonomy(onet_dir: Path, aliases_file: Path, esco_csv: Path | None = N
     unique = {}
     for s in skills:
         unique.setdefault(s.id, s)
-    return Taxonomy(list(unique.values()))
+    final = list(unique.values())
+    labels = {s.label.lower() for s in final}
+    for s in final:
+        short = display_name(s.label) if s.source == "onet" else s.label
+        # Do not use a short name that is another skill's real name.
+        s.display = short if short == s.label or short.lower() not in labels else s.label
+    return Taxonomy(final)

@@ -26,6 +26,11 @@ class Skill:
     category: str = ""
     esco_uri: str = ""
     skills_section_only: bool = False  # single generic words like "Writing"
+    display: str = ""  # short name for students, e.g. "SQL" for "Structured query language SQL"
+
+    @property
+    def name(self) -> str:
+        return self.display or self.label
 
 
 @dataclass(frozen=True)
@@ -88,6 +93,18 @@ class Taxonomy:
             bucket.append(entry)
         elif all(e.phrase != entry.phrase for e in same):
             bucket.append(entry)
+
+    def lookup(self, name: str) -> str | None:
+        """Skill id for a label or alias, e.g. "K8s" -> Kubernetes. Exact label wins."""
+        entries = self.index.get(key_of(name), [])
+        if not entries:
+            return None
+        for e in entries:
+            if self.skills[e.skill_id].label.lower() == name.lower():
+                return e.skill_id
+        best = max(entries, key=lambda e: (self.skills[e.skill_id].source == "custom", self.skills[e.skill_id].hot,
+                                           self.skills[e.skill_id].occupations))
+        return best.skill_id
 
     def __len__(self) -> int:
         return len(self.skills)

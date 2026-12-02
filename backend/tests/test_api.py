@@ -41,7 +41,7 @@ def test_upload_and_fetch_resume(client):
     names = [s["name"] for s in body["sections"]]
     assert {"skills", "education", "experience", "projects"} <= set(names)
     skills = {s["label"] for s in body["skills"]}
-    assert {"Python", "Structured query language SQL", "pandas", "Microsoft Excel", "Microsoft Power BI"} <= skills
+    assert {"Python", "SQL", "pandas", "Microsoft Excel", "Microsoft Power BI"} <= skills
     # Email/GitHub link in the header is not counted as the GitHub skill.
     assert "GitHub" not in skills
 

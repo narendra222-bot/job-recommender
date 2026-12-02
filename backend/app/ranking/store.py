@@ -13,6 +13,7 @@ from ..skills.extract import extract_skills, summarize
 from ..skills.taxonomy import Taxonomy
 from .profile import job_embed_text
 from .recommender import JobMeta, Recommender
+from .rerank import Reranker
 
 
 def job_sections(text: str) -> list[tuple[str, list[str]]]:
@@ -66,10 +67,12 @@ def indexes_exist(index_dir: Path) -> bool:
     return (index_dir / "bm25" / "job_ids.npy").exists() and (index_dir / "dense" / "jobs.faiss").exists()
 
 
-def load_recommender(session: Session, index_dir: Path, encoder: Encoder) -> Recommender | None:
+def load_recommender(session: Session, index_dir: Path, encoder: Encoder,
+                     reranker: Reranker | None = None) -> Recommender | None:
     if not indexes_exist(index_dir):
         return None
-    metas, _ = load_job_metas(session)
+    metas, texts = load_job_metas(session)
     if not metas:
         return None
-    return Recommender(metas, BM25Index.load(index_dir / "bm25"), DenseIndex.load(index_dir / "dense"), encoder)
+    return Recommender(metas, BM25Index.load(index_dir / "bm25"), DenseIndex.load(index_dir / "dense"), encoder,
+                       texts=texts, reranker=reranker)

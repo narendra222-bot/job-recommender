@@ -9,11 +9,14 @@ from pydantic import BaseModel
 from sqlalchemy import func, select
 
 from .config import Settings, settings as default_settings
-from .db import Job, RankingRun, Resume, ResumeSection, ResumeSkill, make_session_factory
+from .db import Job, RankingRun, Resume, ResumeSection, ResumeSkill, Roadmap, make_session_factory
+from .gaps.catalogue import Catalogue
+from .gaps.planner import Planner, PrereqGraph, load_demand
 from .jobs.families import FAMILY_NAMES
 from .parsing import file_type_of, parse_resume
 from .ranking.profile import build_profile
 from .ranking.recommender import Recommender
+from .ranking.rerank import Reranker, default_reranker
 from .ranking.store import indexes_exist, load_recommender
 from .search.dense import Encoder, default_encoder
 from .skills.extract import extract_skills, summarize
@@ -57,8 +60,9 @@ def _skill_out(row: dict) -> SkillOut:
     return SkillOut(**{k: row[k] for k in ("skill_id", "label", "type", "count", "sections")}, matched=matched)
 
 
-def create_app(settings: Settings = default_settings, encoder: Encoder | None = None) -> FastAPI:
-    """encoder: sentence encoder for meaning search. Tests pass a small fake one."""
+def create_app(settings: Settings = default_settings, encoder: Encoder | None = None,
+               reranker: Reranker | None | str = "default") -> FastAPI:
+    """encoder / reranker: models for search. Tests pass small fake ones (or reranker=None)."""
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
@@ -75,8 +79,9 @@ def create_app(settings: Settings = default_settings, encoder: Encoder | None = 
             if not indexes_exist(settings.index_dir):
                 raise HTTPException(503, "Job indexes are not built. Run: uv run python scripts/build_jobs.py")
             enc = encoder or default_encoder(str(settings.model_dir))
+            rr = default_reranker(str(settings.model_dir)) if reranker == "default" else reranker
             with request.app.state.Session() as s:
-                request.app.state.recommender = load_recommender(s, settings.index_dir, enc)
+                request.app.state.recommender = load_recommender(s, settings.index_dir, enc, rr)
             if request.app.state.recommender is None:
                 raise HTTPException(503, "No jobs in the database. Run: uv run python scripts/build_jobs.py")
         return request.app.state.recommender
@@ -222,7 +227,8 @@ def create_app(settings: Settings = default_settings, encoder: Encoder | None = 
 
     @app.get("/api/resumes/{resume_id}/recommendations")
     def recommend(resume_id: int, k: int = 10, family: str | None = None, remote_only: bool = False,
-                  country: str | None = None, db=Depends(get_db), rec: Recommender = Depends(get_recommender)):
+                  country: str | None = None, rerank: bool = True, db=Depends(get_db),
+                  rec: Recommender = Depends(get_recommender)):
         resume = db.get(Resume, resume_id)
         if resume is None:
             raise HTTPException(404, "Resume not found.")
@@ -230,12 +236,63 @@ def create_app(settings: Settings = default_settings, encoder: Encoder | None = 
             raise HTTPException(400, f"Unknown family. Use one of: {', '.join(FAMILY_NAMES)}")
         profile = build_profile([(s.name, s.text) for s in resume.sections],
                                 {s.skill_id: s.label for s in resume.skills})
-        results = rec.recommend(profile, k=min(k, 50), family=family, remote_only=remote_only, country=country)
+        results = rec.recommend(profile, k=min(k, 50), family=family, remote_only=remote_only, country=country,
+                                rerank=rerank)
         config = {"k": k, "family": family, "remote_only": remote_only, "country": country,
-                  "weights": rec.weights, "level": profile.level}
+                  "weights": rec.weights, "level": profile.level,
+                  "reranked": rerank and rec.reranker is not None}
         db.add(RankingRun(resume_id=resume.id, config=config, results=results))
         db.commit()
         return {"resume_id": resume.id, "your_level": profile.level, "notes": profile.notes, "results": results}
+
+    # --- skill gaps and roadmap -----------------------------------------------
+
+    def get_planner(request: Request) -> Planner:
+        if getattr(request.app.state, "planner", None) is None:
+            tax = taxonomy()
+            if tax is None:
+                raise HTTPException(503, "Skill list is not built. Run: uv run python scripts/build_taxonomy.py")
+            with request.app.state.Session() as s:
+                demand = load_demand(s, tax)
+            if not demand:
+                raise HTTPException(503, "No jobs in the database. Run: uv run python scripts/build_jobs.py")
+            graph = PrereqGraph.load(settings.prerequisites_path, tax)
+            cat = Catalogue.load(settings.catalogue_path, settings.link_checks_path, tax)
+            request.app.state.planner = Planner(demand, graph, cat, tax)
+        return request.app.state.planner
+
+    def resume_or_404(db, resume_id: int) -> Resume:
+        resume = db.get(Resume, resume_id)
+        if resume is None:
+            raise HTTPException(404, "Resume not found.")
+        return resume
+
+    def check_family(family: str) -> None:
+        if family not in FAMILY_NAMES:
+            raise HTTPException(400, f"Unknown family. Use one of: {', '.join(FAMILY_NAMES)}")
+
+    @app.get("/api/resumes/{resume_id}/gaps")
+    def skill_gaps(resume_id: int, family: str, top: int = 8, db=Depends(get_db),
+                   planner: Planner = Depends(get_planner)):
+        check_family(family)
+        resume = resume_or_404(db, resume_id)
+        g = planner.gaps({s.skill_id for s in resume.skills}, family, top=min(top, 20))
+        g["gaps"] = [{"skill": x.label, "share": round(x.share, 3), "weight": round(x.weight, 3)} for x in g["gaps"]]
+        return g
+
+    @app.get("/api/resumes/{resume_id}/roadmap")
+    def roadmap(resume_id: int, family: str, max_steps: int = 8, db=Depends(get_db),
+                planner: Planner = Depends(get_planner)):
+        check_family(family)
+        resume = resume_or_404(db, resume_id)
+        content = planner.roadmap({s.skill_id for s in resume.skills}, family, max_steps=min(max_steps, 15))
+        db.add(Roadmap(resume_id=resume.id, family=family, content=content))
+        db.commit()
+        return content
+
+    @app.get("/api/catalogue/stats")
+    def catalogue_stats(planner: Planner = Depends(get_planner)):
+        return {**planner.catalogue.stats(), "prerequisite_problems": planner.graph.problems}
 
     return app
 

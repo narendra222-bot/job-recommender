@@ -1,0 +1,90 @@
+# Learning resources for the roadmap. Free resources only.
+# skill: label or short form from the skill list.
+# type: course / docs / tutorial / practice
+# Every link is checked by scripts/check_links.py. Only links that pass are shown to students.
+# After adding links, run the checker, and also open new links yourself once to confirm
+# they teach the skill (the checker can only see that the page loads).
+
+resources:
+  # --- Programming basics ---
+  - {skill: Python, title: The Python Tutorial, provider: Python.org, type: docs, url: "https://docs.python.org/3/tutorial/"}
+  - {skill: Python, title: Python (Kaggle Learn), provider: Kaggle, type: course, url: "https://www.kaggle.com/learn/python"}
+  - {skill: Java, title: Learn Java, provider: dev.java, type: tutorial, url: "https://dev.java/learn/"}
+  - {skill: JavaScript, title: JavaScript Guide, provider: MDN Web Docs, type: docs, url: "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide"}
+  - {skill: TypeScript, title: TypeScript Handbook, provider: typescriptlang.org, type: docs, url: "https://www.typescriptlang.org/docs/handbook/intro.html"}
+  - {skill: C++, title: Learn C++, provider: learncpp.com, type: tutorial, url: "https://www.learncpp.com/"}
+  - {skill: Go, title: A Tour of Go, provider: go.dev, type: tutorial, url: "https://go.dev/tour/"}
+  - {skill: Kotlin, title: Get started with Kotlin, provider: kotlinlang.org, type: docs, url: "https://kotlinlang.org/docs/getting-started.html"}
+  - {skill: Git, title: Pro Git book, provider: git-scm.com, type: docs, url: "https://git-scm.com/book/en/v2"}
+  - {skill: GitHub, title: Get started with GitHub, provider: GitHub Docs, type: docs, url: "https://docs.github.com/en/get-started"}
+  - {skill: Linux, title: The Linux command line for beginners, provider: Ubuntu, type: tutorial, url: "https://ubuntu.com/tutorials/command-line-for-beginners"}
+  - {skill: Bash, title: Bash Reference Manual, provider: GNU, type: docs, url: "https://www.gnu.org/software/bash/manual/bash.html"}
+
+  # --- Web ---
+  - {skill: HTML, title: HTML basics, provider: MDN Web Docs, type: docs, url: "https://developer.mozilla.org/en-US/docs/Web/HTML"}
+  - {skill: CSS, title: CSS, provider: MDN Web Docs, type: docs, url: "https://developer.mozilla.org/en-US/docs/Web/CSS"}
+  - {skill: React, title: Learn React, provider: react.dev, type: tutorial, url: "https://react.dev/learn"}
+  - {skill: Next.js, title: Learn Next.js, provider: nextjs.org, type: course, url: "https://nextjs.org/learn"}
+  - {skill: Node.js, title: Learn Node.js, provider: nodejs.org, type: docs, url: "https://nodejs.org/en/learn"}
+  - {skill: Express.js, title: Getting started, provider: expressjs.com, type: docs, url: "https://expressjs.com/en/starter/installing.html"}
+  - {skill: Google Angular, title: Angular tutorials, provider: angular.dev, type: tutorial, url: "https://angular.dev/tutorials"}
+  - {skill: Vue.js, title: Vue tutorial, provider: vuejs.org, type: tutorial, url: "https://vuejs.org/tutorial/"}
+  - {skill: Tailwind CSS, title: Tailwind CSS docs, provider: tailwindcss.com, type: docs, url: "https://tailwindcss.com/docs"}
+  - {skill: RESTful API, title: HTTP overview, provider: MDN Web Docs, type: docs, url: "https://developer.mozilla.org/en-US/docs/Web/HTTP/Overview"}
+  - {skill: FastAPI, title: FastAPI tutorial, provider: fastapi.tiangolo.com, type: tutorial, url: "https://fastapi.tiangolo.com/tutorial/"}
+  - {skill: Django, title: Writing your first Django app, provider: djangoproject.com, type: tutorial, url: "https://docs.djangoproject.com/en/stable/intro/tutorial01/"}
+  - {skill: Flask, title: Flask tutorial, provider: Pallets, type: tutorial, url: "https://flask.palletsprojects.com/en/stable/tutorial/"}
+  - {skill: Spring Boot, title: Building an application with Spring Boot, provider: spring.io, type: tutorial, url: "https://spring.io/guides/gs/spring-boot/"}
+
+  # --- Data ---
+  - {skill: SQL, title: Intro to SQL, provider: Kaggle, type: course, url: "https://www.kaggle.com/learn/intro-to-sql"}
+  - {skill: SQL, title: SQLBolt interactive lessons, provider: sqlbolt.com, type: practice, url: "https://sqlbolt.com/"}
+  - {skill: PostgreSQL, title: PostgreSQL tutorial, provider: postgresql.org, type: docs, url: "https://www.postgresql.org/docs/current/tutorial.html"}
+  - {skill: MySQL, title: MySQL tutorial, provider: dev.mysql.com, type: docs, url: "https://dev.mysql.com/doc/refman/8.4/en/tutorial.html"}
+  - {skill: MongoDB, title: MongoDB University, provider: MongoDB, type: course, url: "https://learn.mongodb.com/"}
+  - {skill: pandas, title: Pandas (Kaggle Learn), provider: Kaggle, type: course, url: "https://www.kaggle.com/learn/pandas"}
+  - {skill: pandas, title: Getting started, provider: pandas.pydata.org, type: docs, url: "https://pandas.pydata.org/docs/getting_started/index.html"}
+  - {skill: NumPy, title: Learn NumPy, provider: numpy.org, type: docs, url: "https://numpy.org/learn/"}
+  - {skill: Data Cleaning, title: Data Cleaning (Kaggle Learn), provider: Kaggle, type: course, url: "https://www.kaggle.com/learn/data-cleaning"}
+  - {skill: Data Visualization, title: Data Visualization (Kaggle Learn), provider: Kaggle, type: course, url: "https://www.kaggle.com/learn/data-visualization"}
+  - {skill: Microsoft Excel, title: Excel help and learning, provider: Microsoft, type: docs, url: "https://support.microsoft.com/en-us/excel"}
+  - {skill: Microsoft Power BI, title: Power BI training, provider: Microsoft Learn, type: course, url: "https://learn.microsoft.com/en-us/training/powerplatform/power-bi"}
+  - {skill: Tableau, title: Get started with Tableau, provider: Tableau Help, type: tutorial, url: "https://help.tableau.com/current/guides/get-started-tutorial/en-us/get-started-tutorial-home.htm"}
+  - {skill: Statistics, title: Statistics and probability, provider: Khan Academy, type: course, url: "https://www.khanacademy.org/math/statistics-probability"}
+  - {skill: Probability, title: Statistics and probability, provider: Khan Academy, type: course, url: "https://www.khanacademy.org/math/statistics-probability"}
+  - {skill: Linear Algebra, title: Linear algebra, provider: Khan Academy, type: course, url: "https://www.khanacademy.org/math/linear-algebra"}
+  - {skill: Apache Spark, title: Quick start, provider: spark.apache.org, type: docs, url: "https://spark.apache.org/docs/latest/quick-start.html"}
+  - {skill: Apache Kafka, title: Quickstart, provider: kafka.apache.org, type: docs, url: "https://kafka.apache.org/quickstart"}
+  - {skill: Apache Airflow, title: Airflow tutorial, provider: airflow.apache.org, type: tutorial, url: "https://airflow.apache.org/docs/apache-airflow/stable/tutorial/index.html"}
+  - {skill: dbt, title: dbt guides, provider: dbt Labs, type: tutorial, url: "https://docs.getdbt.com/guides"}
+  - {skill: Snowflake, title: Snowflake quickstarts, provider: Snowflake, type: tutorial, url: "https://quickstarts.snowflake.com/"}
+
+  # --- ML and AI ---
+  - {skill: Machine Learning, title: Machine Learning Crash Course, provider: Google, type: course, url: "https://developers.google.com/machine-learning/crash-course"}
+  - {skill: Machine Learning, title: Intro to Machine Learning, provider: Kaggle, type: course, url: "https://www.kaggle.com/learn/intro-to-machine-learning"}
+  - {skill: Scikit-learn, title: Getting started, provider: scikit-learn.org, type: docs, url: "https://scikit-learn.org/stable/getting_started.html"}
+  - {skill: Deep Learning, title: Practical Deep Learning for Coders, provider: fast.ai, type: course, url: "https://course.fast.ai/"}
+  - {skill: Deep Learning, title: Intro to Deep Learning, provider: Kaggle, type: course, url: "https://www.kaggle.com/learn/intro-to-deep-learning"}
+  - {skill: PyTorch, title: PyTorch tutorials, provider: pytorch.org, type: tutorial, url: "https://pytorch.org/tutorials/"}
+  - {skill: TensorFlow, title: TensorFlow tutorials, provider: tensorflow.org, type: tutorial, url: "https://www.tensorflow.org/tutorials"}
+  - {skill: Natural Language Processing, title: LLM course (NLP basics included), provider: Hugging Face, type: course, url: "https://huggingface.co/learn/llm-course"}
+  - {skill: Large Language Models, title: LLM course, provider: Hugging Face, type: course, url: "https://huggingface.co/learn/llm-course"}
+  - {skill: Hugging Face, title: Hugging Face Learn, provider: Hugging Face, type: course, url: "https://huggingface.co/learn"}
+  - {skill: Exploratory Data Analysis, title: Feature Engineering (Kaggle Learn), provider: Kaggle, type: course, url: "https://www.kaggle.com/learn/feature-engineering"}
+
+  # --- DevOps and cloud ---
+  - {skill: Docker, title: Get started with Docker, provider: Docker Docs, type: tutorial, url: "https://docs.docker.com/get-started/"}
+  - {skill: Kubernetes, title: Kubernetes basics, provider: kubernetes.io, type: tutorial, url: "https://kubernetes.io/docs/tutorials/kubernetes-basics/"}
+  - {skill: CI/CD, title: GitHub Actions docs, provider: GitHub Docs, type: docs, url: "https://docs.github.com/en/actions"}
+  - {skill: IBM Terraform, title: Terraform tutorials, provider: HashiCorp, type: tutorial, url: "https://developer.hashicorp.com/terraform/tutorials"}
+  - {skill: Amazon Web Services AWS software, title: AWS Skill Builder, provider: Amazon, type: course, url: "https://skillbuilder.aws/"}
+  - {skill: Microsoft Azure software, title: Azure training, provider: Microsoft Learn, type: course, url: "https://learn.microsoft.com/en-us/training/azure/"}
+  - {skill: Google Cloud software, title: Google Cloud training, provider: Google Cloud, type: course, url: "https://cloud.google.com/learn/training"}
+  - {skill: Cloud Computing, title: Azure fundamentals path, provider: Microsoft Learn, type: course, url: "https://learn.microsoft.com/en-us/training/azure/"}
+
+  # --- Testing and process ---
+  - {skill: Selenium, title: Selenium documentation, provider: selenium.dev, type: docs, url: "https://www.selenium.dev/documentation/"}
+  - {skill: Postman, title: Postman learning center, provider: Postman, type: docs, url: "https://learning.postman.com/docs/introduction/overview/"}
+  - {skill: Agile, title: Agile coach, provider: Atlassian, type: docs, url: "https://www.atlassian.com/agile"}
+  - {skill: Scrum, title: The Scrum Guide, provider: scrumguides.org, type: docs, url: "https://scrumguides.org/scrum-guide.html"}
+  - {skill: Atlassian JIRA, title: Jira guides, provider: Atlassian, type: docs, url: "https://www.atlassian.com/software/jira/guides"}

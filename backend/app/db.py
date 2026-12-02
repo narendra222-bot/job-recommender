@@ -122,6 +122,18 @@ class RankingRun(Base):
     results: Mapped[list] = mapped_column(JSON, default=list)
 
 
+class Roadmap(Base):
+    """A generated learning roadmap, saved as shown to the student."""
+
+    __tablename__ = "roadmaps"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    resume_id: Mapped[int] = mapped_column(ForeignKey("resumes.id", ondelete="CASCADE"), index=True)
+    family: Mapped[str] = mapped_column(String(40))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    content: Mapped[dict] = mapped_column(JSON, default=dict)
+
+
 def make_session_factory(database_url: str):
     connect_args = {}
     if database_url.startswith("sqlite"):
