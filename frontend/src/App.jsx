@@ -9,6 +9,7 @@ import JobsPage from "./pages/JobsPage.jsx";
 import RoadmapPage from "./pages/RoadmapPage.jsx";
 import ProgressPage from "./pages/ProgressPage.jsx";
 import MarketPage from "./pages/MarketPage.jsx";
+import EvaluationPage from "./pages/EvaluationPage.jsx";
 
 const NAV = [
   { group: "Your career", items: [
@@ -21,8 +22,11 @@ const NAV = [
     { id: "market", label: "Job market", icon: BarChart3 },
     { id: "upload", label: "Upload resume", icon: FileUp },
   ] },
+  { group: "Team tools", items: [
+    { id: "evaluation", label: "Evaluation", icon: ClipboardCheck },
+  ] },
 ];
-const PAGES = { dashboard: DashboardPage, upload: UploadPage, jobs: JobsPage, roadmap: RoadmapPage, progress: ProgressPage, market: MarketPage };
+const PAGES = { dashboard: DashboardPage, upload: UploadPage, jobs: JobsPage, roadmap: RoadmapPage, progress: ProgressPage, market: MarketPage, evaluation: EvaluationPage };
 
 function pageFromHash() {
   const id = window.location.hash.replace("#/", "");
@@ -36,10 +40,10 @@ function GraderModal({ onClose }) {
     <Modal onClose={onClose}>
       <h2 className="text-lg font-semibold text-slate-900">Grader mode</h2>
       <p className="mt-1 text-sm text-slate-500">
-        For the evaluation team. On the jobs page you will grade each job for this resume:
+        For the evaluation team. You will grade jobs for each evaluation resume:
         0 unrelated, 1 nearby field, 2 possible match, 3 strong match.
       </p>
-      <form className="mt-4 space-y-3" onSubmit={(e) => { e.preventDefault(); if (name.trim()) { setGrader(name.trim()); onClose(); go("jobs"); } }}>
+      <form className="mt-4 space-y-3" onSubmit={(e) => { e.preventDefault(); if (name.trim()) { setGrader(name.trim()); onClose(); go("evaluation"); } }}>
         <input autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder="Your name"
           className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100" />
         <div className="flex justify-end gap-2">

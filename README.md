@@ -24,7 +24,7 @@ Guvvala Venkata Narendra, Pramod Kashyap, Amminigari Harsha Vardhan, Devang Sing
 | 4 | Cross-encoder rerank, skill gaps, ordered roadmap, link-checked catalogue | ✅ Done (LLM explanations pending) |
 | 5 | Frontend: React + Vite + Tailwind (upload, jobs, roadmap, market) | ✅ Done |
 | 5b | Dashboard, readiness score, what-if simulator, resume-vs-job checker, feedback + grader mode, accounts + progress tracking | ✅ Done |
-| 6 | Evaluation (real numbers for the paper) | ⏳ |
+| 6 | Evaluation tools: grading pools, skill labelling, metrics script | ✅ Tools done (grading by the team pending) |
 
 ## Setup
 Needs [uv](https://docs.astral.sh/uv/). Python 3.12 is picked automatically.
@@ -107,7 +107,7 @@ backend/app/
   deps.py          shared dependencies (db session, models, current user)
   auth.py          password hashing and login tokens
   config.py        settings (env prefix JR_)
-  db.py            tables: users, resumes, resume_sections, resume_skills, jobs, job_skills, ranking_runs, roadmaps, feedback, progress
+  db.py            tables: users, resumes, resume_sections, resume_skills, jobs, job_skills, ranking_runs, roadmaps, feedback, progress, eval_profiles, eval_pool, skill_labels
   parsing/
     pdf.py         PDF text + two-column fix
     docx_txt.py    DOCX (incl. layout tables) and TXT
@@ -135,6 +135,10 @@ backend/app/
     catalogue.py   learning resources + link checker
     insights.py    good-match counting and what-if
     resume_check.py resume quality checklist
+  evaluation/
+    rankers.py     the 6 ranking setups + grading pool builder
+    metrics.py     P@K, recall, MRR, NDCG, bootstrap, McNemar, kappa, Wilson
+    report.py      builds the report from grades and skill labels
 data/taxonomy/prerequisites.yaml   which skill comes before which (edit this!)
 data/catalogue/resources.yaml      free learning resources (edit this!)
 data/taxonomy/aliases.yaml   hand-written skills, short forms, blocked names (edit this!)
@@ -176,6 +180,35 @@ To add a skill or short form, edit `data/taxonomy/aliases.yaml` and rebuild.
   resume; `/api/feedback/export` gives the data for NDCG.
 - **Accounts and progress:** email + password (scrypt hash, signed tokens). Resumes uploaded while logged
   in are private to that account. Mark roadmap skills as learned and see readiness over time.
+
+## Evaluation (for the paper)
+The paper's numbers must come from this process. Nobody should type numbers into the paper by hand.
+
+**1. Collect resumes.** About 45 real student resumes (with permission). Remove phone numbers if
+people prefer; names are fine. Cover all role families if possible.
+
+**2. Add them to the evaluation set.** In the website, stay **logged out** (logged-in uploads are
+private), upload a resume, then open *Team tools → Evaluation* and click **Add current resume**.
+This builds a pool of up to 60 jobs: BM25 top 20 + meaning-search top 20 + 20 random jobs of the
+resume's best-fit role. The pool is shuffled and shows no system scores, so graders are not biased.
+
+**3. Grade.** Each grader clicks **Grader mode** in the top bar and enters their name. For every
+resume, grade every job 0-3 (0 unrelated, 1 nearby field, 2 possible match, 3 strong match).
+At least two people should grade the same resumes (for agreement / Cohen's κ).
+
+**4. Label skills.** In the *Label skills* tab, mark each extracted skill Correct or Wrong, and add
+skills the system missed. Again, two people on some resumes.
+
+**5. Compute.**
+```bash
+uv run python scripts/evaluate.py      # writes data/eval/report.md and report.json
+```
+The report has the ranking table (Keyword, BM25, MiniLM, Hybrid, Hybrid + skills, + rerank:
+P@5, R@10, MRR, NDCG@10, Top-1), paired bootstrap and McNemar tests, grader agreement, skill
+extraction precision / recall / F1, and the catalogue link-check result.
+
+Rules used: relevant = grade ≥ 2; jobs nobody graded count as 0; with several graders the final
+grade is the median (for two, the lower one). Skill F1 is skill-level per resume (not span-level).
 
 ## How the roadmap works
 1. Demand: share of jobs in the chosen family that ask for each skill.

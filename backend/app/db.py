@@ -177,6 +177,46 @@ class ProgressItem(Base):
     done_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
 
 
+class EvalProfile(Base):
+    """A resume in the evaluation set, with the role family used for its random jobs."""
+
+    __tablename__ = "eval_profiles"
+
+    resume_id: Mapped[int] = mapped_column(ForeignKey("resumes.id", ondelete="CASCADE"), primary_key=True)
+    family: Mapped[str] = mapped_column(String(40))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+
+class EvalPoolItem(Base):
+    """One job in a profile's grading pool, and which method put it there."""
+
+    __tablename__ = "eval_pool"
+    __table_args__ = (UniqueConstraint("resume_id", "job_id"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    resume_id: Mapped[int] = mapped_column(ForeignKey("eval_profiles.resume_id", ondelete="CASCADE"), index=True)
+    job_id: Mapped[int] = mapped_column(ForeignKey("jobs.id", ondelete="CASCADE"))
+    source: Mapped[str] = mapped_column(String(20))  # bm25 / dense / random
+    position: Mapped[int] = mapped_column(Integer)  # shuffled order shown to graders
+
+
+class SkillLabel(Base):
+    """An annotator's verdict on one skill of a resume, for extraction F1.
+    verdict: correct (extracted and right), wrong (extracted but not a skill there),
+    missed (in the resume but not extracted)."""
+
+    __tablename__ = "skill_labels"
+    __table_args__ = (UniqueConstraint("resume_id", "annotator", "skill_id"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    resume_id: Mapped[int] = mapped_column(ForeignKey("resumes.id", ondelete="CASCADE"), index=True)
+    annotator: Mapped[str] = mapped_column(String(80))
+    skill_id: Mapped[str] = mapped_column(String(200))
+    label: Mapped[str] = mapped_column(String(300))
+    verdict: Mapped[str] = mapped_column(String(10))
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now, onupdate=_now)
+
+
 def _add_missing_columns(engine) -> None:
     """Tiny migration for old local databases: add columns that newer code expects."""
     wanted = {"resumes": {"user_id": "INTEGER REFERENCES users(id)"}}

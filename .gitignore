@@ -13,3 +13,4 @@ data/index/
 data/models/
 frontend/dist/
 data/.app_secret
+data/eval/

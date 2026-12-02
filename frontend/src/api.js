@@ -85,4 +85,11 @@ export const api = {
   progress: () => request("/api/me/progress"),
   setProgress: (skill, done, family) => request("/api/me/progress", { method: "PUT", body: { skill, done, family } }),
   timeline: (family) => request(`/api/me/timeline?${qs({ family })}`),
+  evalProfiles: (grader) => request(`/api/eval/profiles?${qs({ grader })}`),
+  addEvalProfile: (id) => request(`/api/eval/profiles/${id}`, { method: "POST" }),
+  removeEvalProfile: (id) => request(`/api/eval/profiles/${id}`, { method: "DELETE" }),
+  evalPool: (id, grader) => request(`/api/eval/profiles/${id}/pool?${qs({ grader })}`),
+  evalSkills: (id, annotator) => request(`/api/eval/profiles/${id}/skills?${qs({ annotator })}`),
+  setSkillLabel: (body) => request("/api/eval/skill-labels", { method: "PUT", body }),
+  searchSkills: (q) => request(`/api/skills/search?${qs({ q })}`),
 };
