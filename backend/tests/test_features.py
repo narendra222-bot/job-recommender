@@ -227,3 +227,29 @@ def test_llm_text_returns_none_when_ollama_is_down():
     m = {"job": {"title": "t", "company": "c", "seniority": "entry", "family_name": "f"}, "skill_match": 50,
          "have": [], "implied": [], "missing": [], "level": {"note": "ok"}}
     assert llm_text(m, "http://127.0.0.1:9", "x", 0.5) is None
+
+
+def test_study_plan_splits_into_weeks():
+    from datetime import date
+    from app.gaps.study_plan import build_plan, hours_for
+    steps = [{"skill": "Python", "skill_id": "a", "more_jobs": 5, "resource": {"title": "T", "provider": "P", "type": "course"}},
+             {"skill": "Git", "skill_id": "b", "more_jobs": 1, "done": True},
+             {"skill": "Tableau", "skill_id": "c", "more_jobs": 3}]
+    assert hours_for("Python") == 24 and hours_for("Git") == 6 and hours_for("Tableau") == 12
+    plan = build_plan(steps, 10, start=date(2026, 12, 3))  # a Thursday
+    assert plan["weeks"][0]["starts"] == "2026-11-30"      # plans start on Monday
+    assert plan["skills"] == 2 and plan["done_skills"] == 1 and plan["total_hours"] == 36
+    assert [w["hours"] for w in plan["weeks"]] == [10, 10, 10, 6]
+    py = [i for w in plan["weeks"] for i in w["items"] if i["skill"] == "Python"]
+    assert [i["part"] for i in py] == [1, 2, 3] and all(i["parts"] == 3 for i in py) and py[-1]["finishes"]
+    assert "Work through" in py[0]["tasks"][0]
+    assert all(i["skill"] != "Git" for w in plan["weeks"] for i in w["items"])  # done skills are skipped
+    assert build_plan([], 6)["weeks"] == []
+
+
+def test_plan_endpoint(client):
+    rid = upload(client)
+    fam = client.get(f"/api/resumes/{rid}/readiness").json()["roles"][0]["family"]
+    out = client.get(f"/api/resumes/{rid}/plan", params={"family": fam, "hours": 8}).json()
+    assert out["hours_per_week"] == 8 and out["family"] == fam
+    assert all(w["hours"] <= 8 for w in out["weeks"])

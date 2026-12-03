@@ -7,6 +7,7 @@ from ..db import Job, ProgressItem, Resume, Roadmap, User
 from ..deps import (check_family, current_user_optional, get_db, get_job_index, get_planner, resume_or_404)
 from ..explain import explain
 from ..gaps.insights import GOOD_MATCH, what_if
+from ..gaps.study_plan import build_plan
 from ..gaps.resume_check import quality_checks, quality_score
 from ..jobs.families import FAMILY_NAMES, LEVELS
 from ..ranking.profile import resume_level
@@ -67,6 +68,15 @@ def roadmap(resume_id: int, family: str, max_steps: int = 8, db=Depends(get_db),
     db.add(Roadmap(resume_id=resume.id, family=family, content=content))
     db.commit()
     return content
+
+
+@router.get("/resumes/{resume_id}/plan")
+def study_plan(resume_id: int, family: str, hours: int = 6, max_steps: int = 8, db=Depends(get_db),
+               planner=Depends(get_planner), index=Depends(get_job_index), user=Depends(current_user_optional)):
+    """The roadmap as a week-by-week plan for `hours` hours of study a week."""
+    road = roadmap(resume_id, family, max_steps=max_steps, db=db, planner=planner, index=index, user=user)
+    plan = build_plan(road.get("steps", []), hours)
+    return {"family": family, "family_name": road.get("family_name", family), **plan}
 
 
 @router.get("/resumes/{resume_id}/readiness")

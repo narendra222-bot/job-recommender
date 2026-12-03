@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { BarChart3, Briefcase, KanbanSquare, ClipboardCheck, FileUp, LayoutDashboard, LogIn, LogOut, Map, MoreHorizontal, PanelLeftClose, PanelLeftOpen, TrendingUp, X } from "lucide-react";
+import { BarChart3, CalendarDays, Briefcase, KanbanSquare, ClipboardCheck, FileUp, LayoutDashboard, LogIn, LogOut, Map, MoreHorizontal, PanelLeftClose, PanelLeftOpen, TrendingUp, X } from "lucide-react";
 import { ThemeToggle } from "./theme.jsx";
 import AuthModal from "./AuthModal.jsx";
 import { Button, Modal } from "./components.jsx";
@@ -12,6 +12,7 @@ import ProgressPage from "./pages/ProgressPage.jsx";
 import MarketPage from "./pages/MarketPage.jsx";
 import EvaluationPage from "./pages/EvaluationPage.jsx";
 import ApplicationsPage from "./pages/ApplicationsPage.jsx";
+import PlanPage from "./pages/PlanPage.jsx";
 import Landing from "./landing/Landing.jsx";
 import LoginPage from "./LoginPage.jsx";
 import sample from "./landing/sample.json";
@@ -21,6 +22,7 @@ const NAV = [
     { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
     { id: "jobs", label: "Matching jobs", icon: Briefcase },
     { id: "roadmap", label: "Skill roadmap", icon: Map },
+    { id: "plan", label: "Study plan", icon: CalendarDays },
     { id: "progress", label: "Progress", icon: TrendingUp },
     { id: "applications", label: "Applications", icon: KanbanSquare },
   ] },
@@ -32,7 +34,7 @@ const NAV = [
     { id: "evaluation", label: "Evaluation", icon: ClipboardCheck },
   ] },
 ];
-const PAGES = { dashboard: DashboardPage, upload: UploadPage, jobs: JobsPage, roadmap: RoadmapPage, progress: ProgressPage, market: MarketPage, evaluation: EvaluationPage, applications: ApplicationsPage };
+const PAGES = { dashboard: DashboardPage, upload: UploadPage, jobs: JobsPage, roadmap: RoadmapPage, progress: ProgressPage, market: MarketPage, evaluation: EvaluationPage, applications: ApplicationsPage, plan: PlanPage };
 
 function GraderModal({ onClose }) {
   const { setGrader } = useApp();
