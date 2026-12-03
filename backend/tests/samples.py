@@ -99,6 +99,22 @@ def scanned_pdf() -> bytes:
     return doc.tobytes()
 
 
+def scanned_resume_pdf() -> bytes:
+    """The two-column resume as a page image only (no text layer), like a real scan."""
+    src = pymupdf.open(stream=two_column_pdf(), filetype="pdf")
+    jpg = src[0].get_pixmap(dpi=200).tobytes("jpg", jpg_quality=80)
+    doc = pymupdf.open()
+    page = doc.new_page(width=W, height=H)
+    page.insert_image(page.rect, stream=jpg)
+    return doc.tobytes(deflate=True)
+
+
+def resume_photo_jpg() -> bytes:
+    """A photo-like JPG of the two-column resume."""
+    src = pymupdf.open(stream=two_column_pdf(), filetype="pdf")
+    return src[0].get_pixmap(dpi=170).tobytes("jpg")
+
+
 def remember_key(client, res):
     """Uploads without an account need their key on later calls (X-Resume-Key)."""
     data = res.json()

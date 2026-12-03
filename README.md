@@ -18,10 +18,10 @@ Guvvala Venkata Narendra, Pramod Kashyap, Amminigari Harsha Vardhan, Devang Sing
 | Phase | Module | Status |
 |---|---|---|
 | 0 | Setup: FastAPI, database, tests | ✅ Done |
-| 1 | Resume parsing (PDF two-column fix, DOCX, TXT, sections, contact) | ✅ Done (OCR pending) |
+| 1 | Resume parsing (PDF two-column fix, DOCX, TXT, scans and photos with OCR, sections, contact) | ✅ Done |
 | 2 | Skill extraction: dictionary + aliases + context checks | ✅ Done (NER pass and ESCO pending) |
-| 3 | Job data (5,116 tech jobs), BM25 + MiniLM/FAISS search, hybrid ranking with explanations | ✅ Done |
-| 4 | Cross-encoder rerank, skill gaps, ordered roadmap, link-checked catalogue | ✅ Done (LLM explanations pending) |
+| 3 | Job data (11,116 tech jobs incl. 6,000 Indian posts), BM25 + MiniLM/FAISS search, hybrid ranking with explanations | ✅ Done |
+| 4 | Cross-encoder rerank, skill gaps, ordered roadmap, link-checked catalogue | ✅ Done (local LLM "why this job" via Ollama, template fallback) |
 | 5 | Frontend: React + Vite + Tailwind (upload, jobs, roadmap, market) | ✅ Done |
 | 5b | Dashboard, readiness score, what-if simulator, resume-vs-job checker, feedback + grader mode, accounts + progress tracking | ✅ Done |
 | 6 | Evaluation tools: grading pools, skill labelling, metrics script | ✅ Tools done (grading by the team pending) |
@@ -40,6 +40,18 @@ Build the skill list (needed for skill extraction):
 3. Run `uv run python scripts/build_taxonomy.py` (writes `data/taxonomy/skills.json`)
 
 Optional: ESCO skills CSV (`skills_en.csv`) in `data/raw/esco/` is merged in automatically.
+
+After changing `data/taxonomy/aliases.yaml` (new aliases, blocked names), rebuild the skill list and run
+`uv run python scripts/reextract_skills.py` to update the skills of stored jobs and resumes (ids unchanged)
+and rebuild the indexes (~7 minutes).
+
+Optional system tools (the app works without them):
+- **OCR** for scanned PDFs and photos (JPG/PNG): install Tesseract, e.g. `sudo pacman -S tesseract tesseract-data-eng`
+  or `sudo apt install tesseract-ocr`. Two-column scans are split into columns before reading.
+- **Local AI explanations** ("Why this job"): install [Ollama](https://ollama.com), run it, and
+  `ollama pull qwen2.5:3b`. Settings: `JR_LLM_URL` (default `http://localhost:11434`), `JR_LLM_MODEL`.
+  The model only gets facts the system computed (skills you have, missing skills, level, score). Without
+  Ollama a template explanation is shown. On a laptop CPU the first answer takes ~10–15 s, then it is cached.
 
 Load jobs and build the search indexes (needs the skill list first):
 1. Download both job datasets (CC BY 4.0) into `data/raw/jobs/`:

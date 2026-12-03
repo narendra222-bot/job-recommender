@@ -126,3 +126,44 @@ aliases:
 blocked_labels:
   # Appears in contact lines ("LinkedIn: ...") rather than as a skill.
   - LinkedIn
+  # O*NET software whose name is an everyday word or a company, so it matched
+  # ordinary text in job posts ("must multitask", "adapt it", "route", "Google").
+  - Multitask software
+  - Adapt It
+  - Analyze
+  - Route
+  - Square
+  - J
+  - Act!
+  - Front Desk
+  - Google
+  - Google Checkout
+  - Google Translate Client
+  - Facebook
+  - Twitter
+  - Instagram
+  - YouTube
+  - Zoom
+  - Constant Contact
+  - Oracle Clinical
+  - Teknik Segala OSI Plant Information PI System
+  - AdTrack Customer Acquisition Management CAM
+  - ChemSW Chemical Inventory System CIS
+  - Design of experiments DOE software
+  - Component object model COM software
+
+# Short names that must never stand for a skill on their own. The full name
+# still matches ("Google Analytics", "Oracle Reports"), these words alone do not.
+blocked_aliases:
+  - Inventory
+  - Reports
+  - Analytics
+  - Digital Analytics
+  - Clinical
+  - Designer
+  - Maintenance
+  - Rational
+  - Checkout
+  - Multitask
+  - PI
+  - Plant Information

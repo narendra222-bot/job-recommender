@@ -193,6 +193,9 @@ def explain_match(resume_id: int, job_id: int, request: Request, db=Depends(get_
                   index=Depends(get_job_index), user=Depends(current_user_optional)):
     """Plain-English explanation of one match (local LLM if running, else a template)."""
     m = match_check(resume_id, job_id, db=db, planner=planner, index=index, user=user)
+    # Advice is about learnable skills: leave soft skills ("Multitask") out of "what to add".
+    soft = {s.name for s in planner.tax.skills.values() if s.type == "soft"} if planner.tax else set()
+    m = {**m, "missing": [x for x in m["missing"] if x not in soft]}
     return explain(m, request.app.state.settings, _EXPLAIN_CACHE, (resume_id, job_id))
 
 

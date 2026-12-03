@@ -132,6 +132,14 @@ ok("upload finishes with skills", wait("document.body.innerText.includes('Skills
 ok("resume kept with secret key", js("return !!JSON.parse(localStorage.getItem('careerai.resume')||'{}').access_key"))
 shot("02-upload")
 
+# a phone photo of a resume goes through OCR
+nav("upload")
+upload("data/samples/resume_photo.jpg")
+ok("photo resume read with OCR", wait("document.body.innerText.includes('Read with OCR') && document.body.innerText.includes('Skills we found')", 30))
+ok("photo resume skills found", js("return ['Python','SQL'].every(s=>document.querySelector('main').innerText.includes(s))"))
+upload("data/samples/two_column.pdf")
+wait("!document.body.innerText.includes('Read with OCR')", 30)
+
 nav("dashboard")
 ok("dashboard hero", wait("document.querySelector('h1')?.textContent.includes('ready for')", 20), h1())
 ok("dashboard stats", wait("document.body.innerText.includes('Resume health')"))
@@ -147,7 +155,7 @@ ok("jobs: list view", js("return !document.querySelector('main .grid.md\\\\:grid
 js("document.querySelector('[title=Grid]').click()"); time.sleep(0.5)
 click("Check my fit", "main");
 ok("fit drawer opens", wait("document.body.innerText.includes('Resume check')", 15))
-ok("fit drawer: why-this-job text", wait("document.body.innerText.toLowerCase().includes('why this job') && /(good|partial) match/.test(document.body.innerText)", 20))
+ok("fit drawer: why-this-job text (AI or summary)", wait("document.body.innerText.toLowerCase().includes('why this job') && /AI · |SUMMARY|Summary/.test(document.body.innerText) && !document.body.innerText.includes('Writing your explanation')", 60))
 js("document.querySelector('[aria-label=Close]').click()"); time.sleep(0.6)
 js("document.querySelector('main .grid > div.flex-col button.text-left').click()")
 ok("job drawer opens", wait("document.body.innerText.includes('Source dataset')", 15))

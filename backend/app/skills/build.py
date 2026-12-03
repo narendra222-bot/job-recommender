@@ -298,8 +298,11 @@ def build_taxonomy(onet_dir: Path, aliases_file: Path, esco_csv: Path | None = N
         unique.setdefault(s.id, s)
     final = list(unique.values())
     labels = {s.label.lower() for s in final}
+    banned = {a.lower() for a in custom.get("blocked_aliases", [])}
     for s in final:
         short = display_name(s.label) if s.source == "onet" else s.label
-        # Do not use a short name that is another skill's real name.
-        s.display = short if short == s.label or short.lower() not in labels else s.label
+        # Do not use a short name that is another skill's real name, or a banned one.
+        ok = short == s.label or (short.lower() not in labels and short.lower() not in banned)
+        s.display = short if ok else s.label
+        s.aliases = [a for a in s.aliases if a.lower() not in banned]
     return Taxonomy(final)

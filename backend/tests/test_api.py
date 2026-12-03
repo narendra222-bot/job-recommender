@@ -54,8 +54,11 @@ def test_upload_and_fetch_resume(client):
 
 
 def test_rejects_unsupported_file(client):
-    res = client.post("/api/resumes", files={"file": ("photo.png", b"123", "image/png")})
+    res = client.post("/api/resumes", files={"file": ("anim.gif", b"GIF89a", "image/gif")})
     assert res.status_code == 400
+    # a "photo" that is not really an image cannot be read
+    res = client.post("/api/resumes", files={"file": ("photo.png", b"123", "image/png")})
+    assert res.status_code == 422
 
 
 def test_rejects_broken_pdf(client):

@@ -16,6 +16,8 @@ files = {
     "layout_table.docx": samples.layout_table_docx(),
     "numbered_headings.txt": samples.plain_text(),
     "scanned.pdf": samples.scanned_pdf(),
+    "scanned_resume.pdf": samples.scanned_resume_pdf(),
+    "resume_photo.jpg": samples.resume_photo_jpg(),
 }
 for name, data in files.items():
     (out / name).write_bytes(data)

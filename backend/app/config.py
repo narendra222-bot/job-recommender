@@ -14,7 +14,7 @@ class Settings(BaseSettings):
     # JR_DATABASE_URL=postgresql+psycopg://user:pass@localhost:5432/jobrec
     database_url: str = f"sqlite:///{PROJECT_ROOT / 'data' / 'app.db'}"
     upload_dir: Path = PROJECT_ROOT / "data" / "uploads"
-    max_upload_mb: int = 5
+    max_upload_mb: int = 10  # phone scans of a 2-page resume can be 5-8 MB
     # Built by scripts/build_taxonomy.py
     taxonomy_path: Path = PROJECT_ROOT / "data" / "taxonomy" / "skills.json"
     # Built by scripts/build_jobs.py

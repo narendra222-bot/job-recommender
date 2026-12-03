@@ -13,9 +13,9 @@ const TEAM = [["GN", "Guvvala Venkata Narendra"], ["PK", "Pramod Kashyap"], ["HV
 const SKILLS = ["Python", "SQL", "React", "Power BI", "Docker", "AWS", "Figma", "Java", "Tableau", "Kubernetes", "TypeScript", "Excel", "pandas", "Node.js"];
 const STEPS = [
   { icon: FileUp, title: "Upload", text: "Drop your resume once. That is the only input we need.", img: "feat-desk",
-    points: ["PDF, DOCX or TXT, up to 5 MB", "Two-column layouts are read in the right order", "Saved privately to your account"] },
+    points: ["PDF, DOCX, TXT or a photo (JPG/PNG), up to 10 MB", "Two-column layouts are read in the right order", "Saved privately to your account"] },
   { icon: ScanSearch, title: "Read skills", text: "We read every section and pick out the skills you have, the way you wrote them.", img: "login",
-    points: ["7,636 known skills with their other names", "Common words are filtered out, so \"Excel\" in a sentence is not a skill", "Finds skills in projects and experience, not only the Skills list"] },
+    points: ["7,613 known skills with their other names", "Common words are filtered out, so \"Excel\" in a sentence is not a skill", "Finds skills in projects and experience, not only the Skills list"] },
   { icon: Trophy, title: "Rank jobs", text: "11,116 real tech jobs from India, the US and Europe are scored against your profile, and every score shows its reasons.", img: "feat-dashboard",
     points: ["Meaning 45% · Skills 35% · Level 15% · Date 5%", "An AI model re-checks the top jobs", "Fresher-friendly jobs are not pushed down"] },
   { icon: Route, title: "Plan", text: "The skills you are missing, in the order you should learn them, with free links.", img: "cta-mountains",
@@ -192,7 +192,7 @@ function Hero({ stats }) {
       </div>
 
       <div className="keep-light mx-auto mt-6 grid max-w-[90rem] grid-cols-2 rounded-t-[2rem] bg-ink px-6 py-8 text-surface md:grid-cols-4">
-        {[[stats.jobs, "Real tech jobs ranked"], [stats.roles, "Career paths"], [7636, "Skills it can read"], [stats.links, "Checked learning links"]].map(([v, l], i) => (
+        {[[stats.jobs, "Real tech jobs ranked"], [stats.roles, "Career paths"], [7613, "Skills it can read"], [stats.links, "Checked learning links"]].map(([v, l], i) => (
           <div key={l} className={`flex flex-col items-center gap-1 px-4 py-3 text-center ${i ? "md:border-l md:border-white/15" : ""}`}>
             <strong className="text-[clamp(2rem,3.6vw,3.2rem)] font-bold leading-none tracking-[-0.05em] text-accent">{fmt(v)}</strong>
             <span className="text-sm text-surface/80">{l}</span>

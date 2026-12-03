@@ -383,3 +383,17 @@ def test_explanation_skips_repeated_skill_names():
          "level": {"note": "Your level matches this job."}}
     t = template_text(m)
     assert "followed by Tableau." in t and ", SAP." not in t
+
+
+def test_explain_leaves_soft_skills_out(client, monkeypatch):
+    from app import explain as ex
+    from app.routes import insights
+    rid = upload(client)
+    job_id = client.get("/api/jobs", params={"limit": 1}).json()[0]["id"]
+    insights._EXPLAIN_CACHE.clear()
+    seen = {}
+    monkeypatch.setattr(ex, "llm_text", lambda m, *a: seen.setdefault("m", m) and None)
+    client.get(f"/api/resumes/{rid}/explain/{job_id}")
+    planner = client.app.state.planner
+    soft = {s.name for s in planner.tax.skills.values() if s.type == "soft"}
+    assert not soft & set(seen["m"]["missing"])

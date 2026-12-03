@@ -1,14 +1,15 @@
 """Resume parsing entry point: file bytes in, structured result out."""
 
 import re
-import shutil
 
+from . import ocr
 from .docx_txt import extract_docx, extract_txt
 from .pdf import extract_pdf
 from .sections import split_sections
 from .types import ParseResult
 
-SUPPORTED = {"pdf", "docx", "txt"}
+SUPPORTED = {"pdf", "docx", "txt", "png", "jpg"}
+ALIASES = {"jpeg": "jpg"}
 
 # Sections we expect in most student resumes. Missing ones produce a warning.
 TARGET_SECTIONS = ["summary", "education", "skills", "projects", "experience", "certifications"]
@@ -20,11 +21,16 @@ LINK = re.compile(r"(?:https?://)?(?:www\.)?(?:linkedin\.com|github\.com)/[\w\-/
 
 def file_type_of(filename: str) -> str | None:
     ext = filename.rsplit(".", 1)[-1].lower() if "." in filename else ""
+    ext = ALIASES.get(ext, ext)
     return ext if ext in SUPPORTED else None
 
 
 def ocr_available() -> bool:
-    return shutil.which("tesseract") is not None
+    return ocr.available()
+
+
+OCR_NOTE = "Read with OCR (the file is a scan or photo). Please check the skills we found."
+NO_OCR = "This looks like a scan or photo, but OCR (Tesseract) is not installed on the server."
 
 
 def _contact(text: str) -> dict:
@@ -46,9 +52,19 @@ def parse_resume(data: bytes, file_type: str) -> ParseResult:
         lines, pages, looks_scanned = extract_pdf(data)
         if looks_scanned:
             if ocr_available():
-                warnings.append("Scanned resume detected. OCR step is not built yet.")
+                lines = ocr.ocr_pdf(data)
+                warnings.append(OCR_NOTE)
             else:
-                warnings.append("Scanned resume detected, but OCR (Tesseract) is not installed.")
+                warnings.append(NO_OCR)
+    elif file_type in ("png", "jpg"):
+        if not ocr.is_image(data):
+            raise ValueError("this is not a PNG or JPG image")
+        if ocr_available():
+            lines = ocr.ocr_image(data)
+            warnings.append(OCR_NOTE)
+        else:
+            lines = []
+            warnings.append(NO_OCR)
     elif file_type == "docx":
         lines = extract_docx(data)
     elif file_type == "txt":

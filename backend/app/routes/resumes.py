@@ -88,7 +88,7 @@ async def upload_resume(file: UploadFile, db=Depends(get_db), settings=Depends(g
                         tax=Depends(get_taxonomy_or_none), user: User | None = Depends(current_user_optional)):
     file_type = file_type_of(file.filename or "")
     if file_type is None:
-        raise HTTPException(400, "Only PDF, DOCX or TXT files are supported.")
+        raise HTTPException(400, "Please upload a PDF, DOCX or TXT file, or a photo of your resume (JPG or PNG).")
     data = await file.read()
     if not data:
         raise HTTPException(400, "The file is empty.")

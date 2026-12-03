@@ -17,7 +17,8 @@ function WhyCard({ resumeId, jobId }) {
         {data && <span className="rounded-full bg-white/10 px-2 py-0.5 text-[10px] tracking-normal text-surface/70">{data.source === "llm" ? `AI · ${data.model} (on this computer)` : "Summary"}</span>}
       </p>
       {data ? <p className="relative text-[15px] leading-relaxed text-surface/90">{data.text}</p>
-        : <div className="relative space-y-2"><div className="h-3 w-full animate-pulse rounded bg-white/10" /><div className="h-3 w-4/5 animate-pulse rounded bg-white/10" /><div className="h-3 w-3/5 animate-pulse rounded bg-white/10" /></div>}
+        : <div className="relative space-y-2"><div className="h-3 w-full animate-pulse rounded bg-white/10" /><div className="h-3 w-4/5 animate-pulse rounded bg-white/10" /><div className="h-3 w-3/5 animate-pulse rounded bg-white/10" />
+            <p className="pt-1 text-xs text-surface/50">Writing your explanation… the AI runs on this computer, so the first one can take about 15 seconds.</p></div>}
     </div>
   );
 }

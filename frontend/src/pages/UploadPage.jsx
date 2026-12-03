@@ -5,7 +5,7 @@ import { Button, Card, Chip, ErrorBox, PageHeader, SectionTitle, Spinner } from 
 import { go, useApp } from "../store.jsx";
 
 const TYPE_LABEL = { tool: "Tools & languages", concept: "Concepts", soft: "Soft skills" };
-const STEPS = ["Reading the file", "Finding the columns and sections", "Matching skills to 7,636 known skills", "Saving your profile"];
+const STEPS = ["Reading the file", "Finding the columns and sections", "Matching skills to 7,600+ known skills", "Saving your profile"];
 
 // Step list shown while the resume is being read. The server does it in one
 // call, so steps move on a timer and the last one waits for the answer.
@@ -65,7 +65,7 @@ export default function UploadPage() {
   return (
     <div className="space-y-6">
       <PageHeader eyebrow="Step 1" title="Upload your resume"
-        subtitle="PDF, DOCX or TXT. Two-column resumes are fine. We find your skills and match you with real tech jobs." />
+        subtitle="PDF, DOCX or TXT, or a clear photo of your resume (JPG/PNG). Two-column resumes are fine. We find your skills and match you with real tech jobs." />
 
       <div
         onDragOver={(e) => { e.preventDefault(); setDrag(true); }}
@@ -75,12 +75,12 @@ export default function UploadPage() {
         className={`cursor-pointer rounded-2xl border-2 border-dashed px-6 py-12 text-center transition ${
           drag ? "border-brand-500 bg-brand-50" : "border-slate-300 bg-surface hover:border-brand-400 hover:bg-slate-50/60"}`}
       >
-        <input ref={input} type="file" accept=".pdf,.docx,.txt" className="hidden" onChange={(e) => upload(e.target.files[0])} />
+        <input ref={input} type="file" accept=".pdf,.docx,.txt,.jpg,.jpeg,.png" className="hidden" onChange={(e) => upload(e.target.files[0])} />
         <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-50">
           <UploadCloud className={`h-7 w-7 text-brand-600 ${busy ? "animate-bounce" : ""}`} />
         </div>
         <p className="font-semibold text-slate-800">Drop your resume here, or click to choose a file</p>
-        <p className="mt-1 text-sm text-slate-500">Max 5 MB · {user ? "Saved privately to your account" : "Log in to save it to your account"}</p>
+        <p className="mt-1 text-sm text-slate-500">Max 10 MB · {user ? "Saved privately to your account" : "Log in to save it to your account"}</p>
         {busy && <ReadingSteps />}
       </div>
       <ErrorBox error={error} />
