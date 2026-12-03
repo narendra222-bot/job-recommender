@@ -34,11 +34,20 @@ export function AppProvider({ children }) {
     });
   }, []);
 
-  const loginWith = useCallback((data) => {
+  const loginWith = useCallback(async (data) => {
     saved.setToken(data.token);
+    // With no resume open on this device, open the newest one saved to the account.
+    if (!saved.resume()) {
+      try {
+        const mine = await api.myResumes();
+        if (mine.length) setResume(await api.resume(mine[0].id));
+      } catch {
+        // no saved resumes: the user lands on Upload
+      }
+    }
     setUser(data.user);
     setAuthOpen(false);
-  }, []);
+  }, [setResume]);
 
   // Restore the session, and open "?resume=12" links.
   useEffect(() => {

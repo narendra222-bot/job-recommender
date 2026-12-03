@@ -66,7 +66,7 @@ export default function ProgressPage() {
     <div className="space-y-6">
       <PageHeader eyebrow="Progress" title="Your progress" subtitle="Readiness for a role across your resumes, plus the skills you marked as learned."
         actions={
-          <select value={fam || ""} onChange={(e) => setFamily(e.target.value)} className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm">
+          <select value={fam || ""} onChange={(e) => setFamily(e.target.value)} className="rounded-xl border border-slate-300 bg-surface px-3 py-2 text-sm">
             {families.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}
           </select>
         } />

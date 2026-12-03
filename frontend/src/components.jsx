@@ -2,7 +2,7 @@ import { AlertCircle, Loader2, X } from "lucide-react";
 
 export function Card({ className = "", children, ...rest }) {
   return (
-    <div className={`rounded-2xl border border-slate-200/80 bg-white p-5 shadow-[0_1px_2px_rgba(16,24,40,0.04)] ${className}`} {...rest}>
+    <div className={`rounded-2xl border border-ink/[.08] bg-surface p-5 transition-shadow hover:shadow-[0_24px_50px_-36px_rgba(22,22,22,.45)] ${className}`} {...rest}>
       {children}
     </div>
   );
@@ -10,11 +10,11 @@ export function Card({ className = "", children, ...rest }) {
 
 export function PageHeader({ title, subtitle, actions, eyebrow }) {
   return (
-    <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
+    <header className="mb-8 flex flex-wrap items-end justify-between gap-4">
       <div>
-        {eyebrow && <p className="mb-1 text-xs font-semibold uppercase tracking-wider text-brand-600">{eyebrow}</p>}
-        <h1 className="text-[26px] font-semibold tracking-tight text-slate-900">{title}</h1>
-        {subtitle && <p className="mt-1 max-w-2xl text-[15px] text-slate-500">{subtitle}</p>}
+        {eyebrow && <p className="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-accent-d">{eyebrow}</p>}
+        <h1 className="text-[clamp(2rem,3.6vw,3.2rem)] font-bold leading-[0.98] tracking-[-0.055em] text-ink">{title}</h1>
+        {subtitle && <p className="mt-3 max-w-2xl text-base text-slate-500">{subtitle}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </header>
@@ -25,7 +25,7 @@ export function SectionTitle({ children, hint, right }) {
   return (
     <div className="mb-3 flex items-end justify-between gap-3">
       <div>
-        <h2 className="text-[15px] font-semibold text-slate-900">{children}</h2>
+        <h2 className="text-lg font-bold tracking-[-0.03em] text-ink">{children}</h2>
         {hint && <p className="text-xs text-slate-500">{hint}</p>}
       </div>
       {right}
@@ -106,15 +106,15 @@ export function Empty({ icon: Icon, title, text, action }) {
 
 export function Button({ variant = "primary", size = "md", className = "", ...props }) {
   const styles = {
-    primary: "bg-brand-600 text-white shadow-sm hover:bg-brand-700 disabled:bg-slate-300",
-    ghost: "bg-white text-slate-700 ring-1 ring-inset ring-slate-300 hover:bg-slate-50 disabled:opacity-50",
-    subtle: "bg-slate-100 text-slate-700 hover:bg-slate-200",
-    link: "text-brand-600 hover:text-brand-700 hover:underline px-0",
+    primary: "bg-ink text-surface shadow-[0_12px_26px_-14px_rgba(22,22,22,.7)] hover:-translate-y-0.5 disabled:bg-slate-300 disabled:shadow-none disabled:translate-y-0",
+    ghost: "bg-transparent text-ink ring-1 ring-inset ring-ink/15 hover:ring-accent disabled:opacity-50",
+    subtle: "bg-dim text-ink hover:bg-dim2",
+    link: "text-accent-d hover:underline px-0",
   };
-  const sizes = { sm: "px-3 py-1.5 text-xs", md: "px-4 py-2 text-sm" };
+  const sizes = { sm: "px-3.5 py-1.5 text-xs", md: "px-5 py-2.5 text-sm" };
   return (
     <button
-      className={`inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition disabled:cursor-not-allowed ${sizes[size]} ${styles[variant]} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 rounded-full font-bold transition disabled:cursor-not-allowed ${sizes[size]} ${styles[variant]} ${className}`}
       {...props}
     />
   );
@@ -134,9 +134,9 @@ export function ShareBar({ value, width = "w-24", color = "bg-brand-500" }) {
 }
 
 export function scoreColor(score) {
-  if (score >= 70) return { stroke: "#059669", text: "text-emerald-600", bg: "bg-emerald-500" };
-  if (score >= 40) return { stroke: "#2753e0", text: "text-brand-600", bg: "bg-brand-500" };
-  return { stroke: "#d97706", text: "text-amber-600", bg: "bg-amber-500" };
+  if (score >= 70) return { stroke: "#657a4a", text: "text-emerald-700", bg: "bg-emerald-600" };
+  if (score >= 40) return { stroke: "#b98b6e", text: "text-accent-d", bg: "bg-brand-500" };
+  return { stroke: "#c79d80", text: "text-accent-d", bg: "bg-brand-300" };
 }
 
 // Circular score (0-100).
@@ -147,12 +147,12 @@ export function Ring({ score, size = 120, label = "ready" }) {
   return (
     <div className="relative" style={{ width: size, height: size }}>
       <svg width={size} height={size} className="-rotate-90">
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#eef2f7" strokeWidth="10" />
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#ebe5dc" strokeWidth="10" />
         <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={col.stroke} strokeWidth="10" strokeLinecap="round"
-          strokeDasharray={c} strokeDashoffset={c * (1 - Math.min(score, 100) / 100)} style={{ transition: "stroke-dashoffset .6s" }} />
+          strokeDasharray={c} strokeDashoffset={c * (1 - Math.min(score, 100) / 100)} style={{ transition: "stroke-dashoffset 1.2s cubic-bezier(.2,.7,.2,1)" }} />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className={`${size < 100 ? "text-base" : "text-2xl"} font-bold tabular-nums ${col.text}`}>{score}%</span>
+        <span className={`${size < 100 ? "text-base" : "text-2xl"} font-bold tracking-[-0.04em] tabular-nums ${col.text}`}>{score}%</span>
         <span className={`${size < 100 ? "text-[10px]" : "text-[11px]"} text-slate-500`}>{label}</span>
       </div>
     </div>
@@ -166,7 +166,7 @@ export function Stat({ label, value, hint, icon: Icon }) {
         <p className="text-xs font-medium text-slate-500">{label}</p>
         {Icon && <Icon className="h-4 w-4 text-slate-400" />}
       </div>
-      <p className="mt-1 text-2xl font-semibold tabular-nums text-slate-900">{value}</p>
+      <p className="mt-1 text-3xl font-bold tracking-[-0.04em] tabular-nums text-ink">{value}</p>
       {hint && <p className="text-xs text-slate-500">{hint}</p>}
     </Card>
   );
@@ -174,8 +174,8 @@ export function Stat({ label, value, hint, icon: Icon }) {
 
 export function Drawer({ onClose, children, width = "max-w-2xl" }) {
   return (
-    <div className="fixed inset-0 z-40 flex justify-end bg-slate-900/30 backdrop-blur-[1px]" onClick={onClose}>
-      <div className={`h-full w-full ${width} overflow-y-auto bg-white p-6 shadow-2xl`} onClick={(e) => e.stopPropagation()}>
+    <div className="fixed inset-0 z-40 flex justify-end bg-ink/40 backdrop-blur-[2px]" onClick={onClose}>
+      <div className={`h-full w-full ${width} overflow-y-auto rounded-l-[2rem] bg-surface p-7 shadow-2xl animate-[drawer_.4s_cubic-bezier(.2,.7,.2,1)]`} onClick={(e) => e.stopPropagation()}>
         <button onClick={onClose} className="float-right rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700" aria-label="Close">
           <X className="h-5 w-5" />
         </button>
@@ -188,7 +188,7 @@ export function Drawer({ onClose, children, width = "max-w-2xl" }) {
 export function Modal({ onClose, children }) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4" onClick={onClose}>
-      <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+      <div className="w-full max-w-md rounded-3xl bg-surface p-7 shadow-2xl animate-rise" onClick={(e) => e.stopPropagation()}>
         {children}
       </div>
     </div>

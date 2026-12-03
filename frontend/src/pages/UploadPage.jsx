@@ -41,7 +41,7 @@ export default function UploadPage() {
         onDrop={(e) => { e.preventDefault(); setDrag(false); upload(e.dataTransfer.files[0]); }}
         onClick={() => !busy && input.current?.click()}
         className={`cursor-pointer rounded-2xl border-2 border-dashed px-6 py-12 text-center transition ${
-          drag ? "border-brand-500 bg-brand-50" : "border-slate-300 bg-white hover:border-brand-400 hover:bg-slate-50/60"}`}
+          drag ? "border-brand-500 bg-brand-50" : "border-slate-300 bg-surface hover:border-brand-400 hover:bg-slate-50/60"}`}
       >
         <input ref={input} type="file" accept=".pdf,.docx,.txt" className="hidden" onChange={(e) => upload(e.target.files[0])} />
         <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-50">

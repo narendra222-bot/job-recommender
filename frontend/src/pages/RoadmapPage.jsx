@@ -34,7 +34,7 @@ function Step({ step, last, onToggle, canTrack }) {
         <div className="mt-3 flex flex-wrap items-stretch gap-3">
           {r ? (
             <a href={r.url} target="_blank" rel="noreferrer"
-              className="flex min-w-0 flex-1 items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 transition hover:border-brand-400 hover:bg-brand-50/40">
+              className="flex min-w-0 flex-1 items-center gap-3 rounded-xl border border-slate-200 bg-surface p-3 transition hover:border-brand-400 hover:bg-brand-50/40">
               <BookOpen className="h-5 w-5 shrink-0 text-brand-600" />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-semibold text-slate-800">{r.title}</p>
@@ -47,7 +47,7 @@ function Step({ step, last, onToggle, canTrack }) {
           )}
           <button onClick={onToggle} title={canTrack ? "" : "Log in to track your progress"}
             className={`flex items-center gap-1.5 rounded-xl px-3 text-sm font-medium ring-1 ring-inset transition ${
-              step.done ? "bg-emerald-500 text-white ring-emerald-500" : "bg-white text-slate-600 ring-slate-300 hover:ring-emerald-400"}`}>
+              step.done ? "bg-emerald-500 text-white ring-emerald-500" : "bg-surface text-slate-600 ring-slate-300 hover:ring-emerald-400"}`}>
             {step.done ? <CheckCircle2 className="h-4 w-4" /> : <Circle className="h-4 w-4" />}
             {step.done ? "Learned" : "Mark as learned"}
           </button>
@@ -135,7 +135,7 @@ export default function RoadmapPage() {
     <div className="space-y-6">
       <PageHeader eyebrow="Roadmap" title="Your skill roadmap" subtitle="What to learn next for a role, in order, with free resources we have checked."
         actions={
-          <select value={family} onChange={(e) => setFamily(e.target.value)} className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm">
+          <select value={family} onChange={(e) => setFamily(e.target.value)} className="rounded-xl border border-slate-300 bg-surface px-3 py-2 text-sm">
             {!family && <option value="">Choosing a role...</option>}
             {families.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}
           </select>

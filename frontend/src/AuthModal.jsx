@@ -40,7 +40,7 @@ export default function AuthModal() {
       </div>
       <div className="mb-5 grid grid-cols-2 rounded-xl bg-slate-100 p-1 text-sm font-medium">
         {["login", "register"].map((m) => (
-          <button key={m} onClick={() => setMode(m)} className={`rounded-lg py-1.5 ${mode === m ? "bg-white text-slate-900 shadow-sm" : "text-slate-500"}`}>
+          <button key={m} onClick={() => setMode(m)} className={`rounded-lg py-1.5 ${mode === m ? "bg-surface text-slate-900 shadow-sm" : "text-slate-500"}`}>
             {m === "login" ? "Log in" : "Sign up"}
           </button>
         ))}

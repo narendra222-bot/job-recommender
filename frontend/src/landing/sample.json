@@ -1,0 +1,836 @@
+{
+ "stats": {
+  "jobs": 5116,
+  "skills": 7636,
+  "links_ok": 67,
+  "links": 68
+ },
+ "families": [
+  {
+   "id": "web_development",
+   "name": "Web Development",
+   "jobs": 377,
+   "top": [
+    {
+     "skill": "React",
+     "pct": 65
+    },
+    {
+     "skill": "TypeScript",
+     "pct": 53
+    },
+    {
+     "skill": "Artificial Intelligence",
+     "pct": 45
+    },
+    {
+     "skill": "CI/CD",
+     "pct": 34
+    }
+   ]
+  },
+  {
+   "id": "software_engineering",
+   "name": "Software Engineering",
+   "jobs": 1869,
+   "top": [
+    {
+     "skill": "Artificial Intelligence",
+     "pct": 43
+    },
+    {
+     "skill": "Python",
+     "pct": 35
+    },
+    {
+     "skill": "CI/CD",
+     "pct": 31
+    },
+    {
+     "skill": "Java",
+     "pct": 28
+    }
+   ]
+  },
+  {
+   "id": "data_analysis",
+   "name": "Data Analysis",
+   "jobs": 388,
+   "top": [
+    {
+     "skill": "SQL",
+     "pct": 51
+    },
+    {
+     "skill": "Data Analysis",
+     "pct": 45
+    },
+    {
+     "skill": "Microsoft Power BI",
+     "pct": 29
+    },
+    {
+     "skill": "Python",
+     "pct": 29
+    }
+   ]
+  },
+  {
+   "id": "data_science_ml",
+   "name": "Data Science & ML",
+   "jobs": 494,
+   "top": [
+    {
+     "skill": "Python",
+     "pct": 80
+    },
+    {
+     "skill": "Machine Learning",
+     "pct": 77
+    },
+    {
+     "skill": "Artificial Intelligence",
+     "pct": 74
+    },
+    {
+     "skill": "Data Science",
+     "pct": 39
+    }
+   ]
+  },
+  {
+   "id": "data_engineering",
+   "name": "Data Engineering",
+   "jobs": 240,
+   "top": [
+    {
+     "skill": "SQL",
+     "pct": 81
+    },
+    {
+     "skill": "Python",
+     "pct": 78
+    },
+    {
+     "skill": "ETL",
+     "pct": 48
+    },
+    {
+     "skill": "AWS",
+     "pct": 45
+    }
+   ]
+  },
+  {
+   "id": "devops_cloud",
+   "name": "DevOps & Cloud",
+   "jobs": 409,
+   "top": [
+    {
+     "skill": "CI/CD",
+     "pct": 59
+    },
+    {
+     "skill": "Python",
+     "pct": 57
+    },
+    {
+     "skill": "AWS",
+     "pct": 54
+    },
+    {
+     "skill": "Kubernetes",
+     "pct": 52
+    }
+   ]
+  },
+  {
+   "id": "security",
+   "name": "Cybersecurity",
+   "jobs": 270,
+   "top": [
+    {
+     "skill": "Python",
+     "pct": 35
+    },
+    {
+     "skill": "Artificial Intelligence",
+     "pct": 30
+    },
+    {
+     "skill": "AWS",
+     "pct": 30
+    },
+    {
+     "skill": "Microsoft Azure",
+     "pct": 19
+    }
+   ]
+  },
+  {
+   "id": "qa_testing",
+   "name": "QA & Testing",
+   "jobs": 387,
+   "top": [
+    {
+     "skill": "Test Automation",
+     "pct": 28
+    },
+    {
+     "skill": "Python",
+     "pct": 24
+    },
+    {
+     "skill": "CI/CD",
+     "pct": 22
+    },
+    {
+     "skill": "Agile",
+     "pct": 17
+    }
+   ]
+  },
+  {
+   "id": "product_design",
+   "name": "Product & Design",
+   "jobs": 682,
+   "top": [
+    {
+     "skill": "Artificial Intelligence",
+     "pct": 54
+    },
+    {
+     "skill": "Agile",
+     "pct": 28
+    },
+    {
+     "skill": "Data Analysis",
+     "pct": 20
+    },
+    {
+     "skill": "Figma",
+     "pct": 13
+    }
+   ]
+  }
+ ],
+ "readiness": {
+  "role": "Data Analysis",
+  "jobs": 388,
+  "score": 53,
+  "covered": [
+   "SQL",
+   "Data Analysis",
+   "Microsoft Power BI",
+   "Python",
+   "Microsoft Excel"
+  ],
+  "missing": [
+   {
+    "skill": "Tableau",
+    "gain": 5
+   },
+   {
+    "skill": "Agile",
+    "gain": 4
+   },
+   {
+    "skill": "Data Visualization",
+    "gain": 4
+   },
+   {
+    "skill": "Statistics",
+    "gain": 3
+   },
+   {
+    "skill": "SAP Business Intelligence",
+    "gain": 3
+   }
+  ]
+ },
+ "roles": [
+  {
+   "family": "data_analysis",
+   "name": "Data Analysis",
+   "score": 53,
+   "jobs": 388
+  },
+  {
+   "family": "data_engineering",
+   "name": "Data Engineering",
+   "score": 32,
+   "jobs": 240
+  },
+  {
+   "family": "product_design",
+   "name": "Product & Design",
+   "score": 24,
+   "jobs": 682
+  },
+  {
+   "family": "data_science_ml",
+   "name": "Data Science & ML",
+   "score": 23,
+   "jobs": 494
+  },
+  {
+   "family": "qa_testing",
+   "name": "QA & Testing",
+   "score": 22,
+   "jobs": 387
+  },
+  {
+   "family": "software_engineering",
+   "name": "Software Engineering",
+   "score": 15,
+   "jobs": 1869
+  },
+  {
+   "family": "security",
+   "name": "Cybersecurity",
+   "score": 14,
+   "jobs": 270
+  },
+  {
+   "family": "devops_cloud",
+   "name": "DevOps & Cloud",
+   "score": 10,
+   "jobs": 409
+  },
+  {
+   "family": "web_development",
+   "name": "Web Development",
+   "score": 10,
+   "jobs": 377
+  }
+ ],
+ "jobs": [
+  {
+   "title": "Jr Data Engineer",
+   "company": "tires-easy.com",
+   "location": "Argentina",
+   "remote": true,
+   "family": "data_engineering",
+   "seniority": "entry",
+   "score": 60,
+   "matched": [
+    "Microsoft Power BI",
+    "SQL",
+    "Python"
+   ],
+   "missing": [
+    "ETL"
+   ],
+   "note": "Job level is entry (asks for 1+ years); your level looks entry. Good fit."
+  },
+  {
+   "title": "Junior Data Analyst",
+   "company": "merkurcasinouk",
+   "location": "Milton Keynes,United Kingdom",
+   "remote": null,
+   "family": "data_analysis",
+   "seniority": "entry",
+   "score": 58,
+   "matched": [
+    "Microsoft Excel",
+    "Microsoft Power BI",
+    "SQL"
+   ],
+   "missing": [
+    "SAP",
+    "Data Visualization"
+   ],
+   "note": "Job level is entry; your level looks entry. Good fit."
+  },
+  {
+   "title": "Data Analyst",
+   "company": "Navigant",
+   "location": "Trivandrum,IN,India",
+   "remote": null,
+   "family": "data_analysis",
+   "seniority": "entry",
+   "score": 57,
+   "matched": [
+    "Microsoft Excel",
+    "Microsoft Power BI",
+    "SQL",
+    "Python"
+   ],
+   "missing": [
+    "Microsoft Power Platform",
+    "Microsoft Power Automate",
+    "ETL"
+   ],
+   "note": "Job level is entry (asks for 1+ years); your level looks entry. Good fit."
+  },
+  {
+   "title": "Data Analyst",
+   "company": "Columbia Helicopters",
+   "location": "Aurora,OR,USA",
+   "remote": null,
+   "family": "data_analysis",
+   "seniority": "mid",
+   "score": 57,
+   "matched": [
+    "Microsoft Excel",
+    "Microsoft Power BI",
+    "SQL",
+    "Python"
+   ],
+   "missing": [
+    "Tableau"
+   ],
+   "note": "Job level is mid (asks for 2+ years); your level looks entry."
+  },
+  {
+   "title": "Associate Strategy Insights Analyst",
+   "company": "Blue Cross and Blue Shield of Nebraska",
+   "location": "Omaha, Nebraska, United States",
+   "remote": null,
+   "family": "data_analysis",
+   "seniority": "entry",
+   "score": 54,
+   "matched": [
+    "Microsoft Excel",
+    "Microsoft Power BI",
+    "SQL",
+    "Python"
+   ],
+   "missing": [],
+   "note": "Job level is entry (asks for 1+ years); your level looks entry. Good fit."
+  },
+  {
+   "title": "Associate Managing Consultant, Advisors & Consulting Services, Performance Analytics/ Data Scientist",
+   "company": "Mastercard",
+   "location": "Singapore",
+   "remote": null,
+   "family": "data_science_ml",
+   "seniority": "entry",
+   "score": 54,
+   "matched": [
+    "Microsoft Excel",
+    "Microsoft Power BI",
+    "SQL",
+    "Python"
+   ],
+   "missing": [
+    "Microsoft PowerPoint",
+    "R",
+    "Tableau",
+    "Data Visualization"
+   ],
+   "note": "Job level is entry (asks for 5+ years); your level looks entry. Good fit."
+  },
+  {
+   "title": "Data Engineer / Data Analyst | SQL, Power BI & Data Warehousing",
+   "company": "Synechron",
+   "location": "Pune,India",
+   "remote": null,
+   "family": "data_engineering",
+   "seniority": "mid",
+   "score": 52,
+   "matched": [
+    "pandas",
+    "Microsoft Power BI",
+    "SQL",
+    "Python"
+   ],
+   "missing": [
+    "Snowflake",
+    "ETL",
+    "Microsoft Azure"
+   ],
+   "note": "Job level is mid; your level looks entry."
+  },
+  {
+   "title": "Data Analyst Intern",
+   "company": "Thermo Fisher Scientific",
+   "location": "Morrisville,NC,USA",
+   "remote": null,
+   "family": "data_analysis",
+   "seniority": "entry",
+   "score": 52,
+   "matched": [
+    "Microsoft Power BI",
+    "SQL"
+   ],
+   "missing": [
+    "Microsoft Power Automate"
+   ],
+   "note": "Job level is entry (asks for 1+ years); your level looks entry. Good fit."
+  },
+  {
+   "title": "Data Analyst Intern - Competency Management",
+   "company": "GE Vernova",
+   "location": "Stafford,GB,United Kingdom",
+   "remote": null,
+   "family": "data_analysis",
+   "seniority": "entry",
+   "score": 51,
+   "matched": [
+    "Microsoft Excel",
+    "Python"
+   ],
+   "missing": [
+    "Microsoft PowerPoint",
+    "Tableau",
+    "Statistics"
+   ],
+   "note": "Job level is entry; your level looks entry. Good fit."
+  },
+  {
+   "title": "Analyst Business Intelligence Analytics",
+   "company": "Empower Retirement",
+   "location": "KA Bangalore, India",
+   "remote": null,
+   "family": "data_analysis",
+   "seniority": "entry",
+   "score": 50,
+   "matched": [
+    "SQL",
+    "Python"
+   ],
+   "missing": [
+    "Data Cleaning",
+    "SAP Business Intelligence",
+    "Tableau",
+    "Statistics",
+    "AWS"
+   ],
+   "note": "Job level is entry (asks for 1+ years); your level looks entry. Good fit."
+  },
+  {
+   "title": "Data Analyst",
+   "company": "Woodcraft Rangers",
+   "location": "Los Angeles,CA,USA",
+   "remote": null,
+   "family": "data_analysis",
+   "seniority": "mid",
+   "score": 50,
+   "matched": [
+    "Microsoft Excel",
+    "Microsoft Power BI",
+    "SQL"
+   ],
+   "missing": [],
+   "note": "Job level is mid (asks for 3+ years); your level looks entry."
+  },
+  {
+   "title": "Data Scientist Intern",
+   "company": "Revance",
+   "location": "Remote",
+   "remote": null,
+   "family": "data_science_ml",
+   "seniority": "entry",
+   "score": 49,
+   "matched": [
+    "pandas",
+    "SQL",
+    "Python"
+   ],
+   "missing": [
+    "Exploratory Data Analysis",
+    "Microsoft Azure Data Factory",
+    "Scikit-learn",
+    "R",
+    "A/B Testing",
+    "Salesforce"
+   ],
+   "note": "Job level is entry; your level looks entry. Good fit."
+  },
+  {
+   "title": "Business Intelligence, Analyst",
+   "company": "AIA Group",
+   "location": "Singapore, Singapore",
+   "remote": null,
+   "family": "data_analysis",
+   "seniority": "mid",
+   "score": 49,
+   "matched": [
+    "Microsoft Excel",
+    "Microsoft Power BI",
+    "SQL",
+    "Python"
+   ],
+   "missing": [
+    "SAP Business Intelligence",
+    "Tableau",
+    "Data Visualization",
+    "Statistics"
+   ],
+   "note": "Job level is mid (asks for 3+ years); your level looks entry."
+  },
+  {
+   "title": "Technical Data Analyst (Border Security)",
+   "company": "Navigant",
+   "location": "Washington,DC,US",
+   "remote": null,
+   "family": "data_analysis",
+   "seniority": "mid",
+   "score": 48,
+   "matched": [
+    "Microsoft Power BI",
+    "SQL",
+    "Python"
+   ],
+   "missing": [
+    "Tableau",
+    "Data Visualization",
+    "TypeScript"
+   ],
+   "note": "Job level is mid; your level looks entry."
+  }
+ ],
+ "whatif": {
+  "web_development": {
+   "now": 0,
+   "after": 111,
+   "scope": 160,
+   "skills": [
+    {
+     "skill": "Next.js",
+     "more": 3
+    },
+    {
+     "skill": "React",
+     "more": 2
+    },
+    {
+     "skill": "TypeScript",
+     "more": 2
+    },
+    {
+     "skill": "Agile",
+     "more": 1
+    },
+    {
+     "skill": "Large Language Models",
+     "more": 1
+    }
+   ]
+  },
+  "software_engineering": {
+   "now": 10,
+   "after": 377,
+   "scope": 786,
+   "skills": [
+    {
+     "skill": "Retrieval-Augmented Generation",
+     "more": 12
+    },
+    {
+     "skill": "CI/CD",
+     "more": 7
+    },
+    {
+     "skill": "Large Language Models",
+     "more": 7
+    },
+    {
+     "skill": "Agile",
+     "more": 6
+    },
+    {
+     "skill": "TypeScript",
+     "more": 6
+    }
+   ]
+  },
+  "data_analysis": {
+   "now": 40,
+   "after": 170,
+   "scope": 207,
+   "skills": [
+    {
+     "skill": "Scrum",
+     "more": 22
+    },
+    {
+     "skill": "JIRA",
+     "more": 20
+    },
+    {
+     "skill": "Tableau",
+     "more": 20
+    },
+    {
+     "skill": "Agile",
+     "more": 14
+    },
+    {
+     "skill": "Data Visualization",
+     "more": 13
+    }
+   ]
+  },
+  "data_science_ml": {
+   "now": 6,
+   "after": 168,
+   "scope": 202,
+   "skills": [
+    {
+     "skill": "Generative AI",
+     "more": 48
+    },
+    {
+     "skill": "Prompt Engineering",
+     "more": 43
+    },
+    {
+     "skill": "Retrieval-Augmented Generation",
+     "more": 40
+    },
+    {
+     "skill": "LangChain",
+     "more": 39
+    },
+    {
+     "skill": "Large Language Models",
+     "more": 38
+    }
+   ]
+  },
+  "data_engineering": {
+   "now": 8,
+   "after": 70,
+   "scope": 86,
+   "skills": [
+    {
+     "skill": "dbt",
+     "more": 9
+    },
+    {
+     "skill": "Apache Airflow",
+     "more": 6
+    },
+    {
+     "skill": "ETL",
+     "more": 4
+    },
+    {
+     "skill": "BigQuery",
+     "more": 2
+    },
+    {
+     "skill": "Machine Learning",
+     "more": 2
+    }
+   ]
+  },
+  "devops_cloud": {
+   "now": 1,
+   "after": 124,
+   "scope": 158,
+   "skills": [
+    {
+     "skill": "Bash",
+     "more": 4
+    },
+    {
+     "skill": "Jenkins CI",
+     "more": 3
+    },
+    {
+     "skill": "CI/CD",
+     "more": 2
+    },
+    {
+     "skill": "Kubernetes",
+     "more": 2
+    },
+    {
+     "skill": "Shell Scripting",
+     "more": 2
+    }
+   ]
+  },
+  "security": {
+   "now": 2,
+   "after": 64,
+   "scope": 112,
+   "skills": [
+    {
+     "skill": "Generative AI",
+     "more": 4
+    },
+    {
+     "skill": "Large Language Models",
+     "more": 4
+    },
+    {
+     "skill": "DNS",
+     "more": 3
+    },
+    {
+     "skill": "Microsoft Azure",
+     "more": 3
+    },
+    {
+     "skill": "Agile",
+     "more": 2
+    }
+   ]
+  },
+  "qa_testing": {
+   "now": 10,
+   "after": 101,
+   "scope": 183,
+   "skills": [
+    {
+     "skill": "Microsoft Office",
+     "more": 18
+    },
+    {
+     "skill": "JIRA",
+     "more": 3
+    },
+    {
+     "skill": "Scrum",
+     "more": 3
+    },
+    {
+     "skill": "Test Automation",
+     "more": 3
+    },
+    {
+     "skill": "Traceability",
+     "more": 3
+    }
+   ]
+  },
+  "product_design": {
+   "now": 2,
+   "after": 66,
+   "scope": 100,
+   "skills": [
+    {
+     "skill": "Scrum",
+     "more": 22
+    },
+    {
+     "skill": "JIRA",
+     "more": 13
+    },
+    {
+     "skill": "Figma",
+     "more": 9
+    },
+    {
+     "skill": "Agile",
+     "more": 8
+    },
+    {
+     "skill": "UI/UX Design",
+     "more": 4
+    }
+   ]
+  }
+ },
+ "resumeSkills": [
+  "pandas",
+  "Microsoft Excel",
+  "Microsoft Power BI",
+  "Python",
+  "SQL"
+ ]
+}

@@ -86,7 +86,7 @@ function GradeJobs({ resumeId, grader, onChange }) {
                   {GRADES.map((g) => (
                     <button key={g.v} title={g.title} onClick={() => grade(j.job_id, g.v)}
                       className={`h-9 w-9 rounded-xl text-sm font-semibold transition ${
-                        value === g.v ? `${g.style} text-white shadow-sm` : "bg-white text-slate-600 ring-1 ring-inset ring-slate-300 hover:ring-slate-500"}`}>
+                        value === g.v ? `${g.style} text-white shadow-sm` : "bg-surface text-slate-600 ring-1 ring-inset ring-slate-300 hover:ring-slate-500"}`}>
                       {g.v}
                     </button>
                   ))}
@@ -120,7 +120,7 @@ function SkillSearch({ onPick }) {
           className="w-full text-sm outline-none" />
       </div>
       {hits.length > 0 && (
-        <div className="absolute z-20 mt-1 w-full overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg">
+        <div className="absolute z-20 mt-1 w-full overflow-hidden rounded-xl border border-slate-200 bg-surface shadow-lg">
           {hits.map((h) => (
             <button key={h.skill_id} onClick={() => { onPick(h); setQ(""); setHits([]); }}
               className="block w-full px-3 py-2 text-left text-sm hover:bg-slate-50">{h.name}</button>
@@ -265,9 +265,9 @@ export default function EvaluationPage() {
       {selected && (
         <div className="space-y-4">
           <div className="inline-grid grid-cols-2 rounded-xl bg-slate-100 p-1 text-sm font-medium">
-            <button onClick={() => setTab("grade")} className={`flex items-center gap-1.5 rounded-lg px-4 py-1.5 ${tab === "grade" ? "bg-white shadow-sm" : "text-slate-500"}`}>
+            <button onClick={() => setTab("grade")} className={`flex items-center gap-1.5 rounded-lg px-4 py-1.5 ${tab === "grade" ? "bg-surface shadow-sm" : "text-slate-500"}`}>
               <ClipboardCheck className="h-4 w-4" /> Grade jobs</button>
-            <button onClick={() => setTab("skills")} className={`flex items-center gap-1.5 rounded-lg px-4 py-1.5 ${tab === "skills" ? "bg-white shadow-sm" : "text-slate-500"}`}>
+            <button onClick={() => setTab("skills")} className={`flex items-center gap-1.5 rounded-lg px-4 py-1.5 ${tab === "skills" ? "bg-surface shadow-sm" : "text-slate-500"}`}>
               <Tags className="h-4 w-4" /> Label skills</button>
           </div>
           {tab === "grade" ? <GradeJobs resumeId={selected} grader={grader} onChange={profiles.reload} />

@@ -31,7 +31,7 @@ function Feedback({ resumeId, jobId, value, onChange, grader }) {
         {GRADES.map((g) => (
           <button key={g.v} title={g.title} onClick={() => send("grade", g.v)}
             className={`h-7 w-7 rounded-lg text-xs font-semibold ring-1 ring-inset transition ${
-              value?.grade === g.v ? "bg-amber-500 text-white ring-amber-500" : "bg-white text-slate-600 ring-slate-300 hover:ring-amber-400"}`}>
+              value?.grade === g.v ? "bg-amber-500 text-white ring-amber-500" : "bg-surface text-slate-600 ring-slate-300 hover:ring-amber-400"}`}>
             {g.label}
           </button>
         ))}
@@ -122,7 +122,7 @@ export default function JobsPage() {
       action={<Button onClick={() => go("upload")}>Upload resume</Button>} />;
   }
 
-  const select = "rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-brand-500";
+  const select = "rounded-xl border border-slate-300 bg-surface px-3 py-2 text-sm outline-none focus:border-brand-500";
   return (
     <div className="space-y-5">
       <PageHeader eyebrow="Jobs" title="Matching jobs"
