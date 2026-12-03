@@ -53,7 +53,7 @@ function GradeJobs({ resumeId, grader, onChange }) {
   const done = Object.values(grades).filter((g) => g !== null && g !== undefined).length;
   const total = pool.data.jobs.length;
   return (
-    <div className="grid gap-5 lg:grid-cols-[1fr_1.4fr]">
+    <div className="grid gap-5 [&>*]:min-w-0 lg:grid-cols-[1fr_1.4fr]">
       <ResumeText sections={pool.data.sections} />
       <div className="space-y-3">
         <Card className="sticky top-16 z-10 p-4">
@@ -151,7 +151,7 @@ function LabelSkills({ resumeId, annotator, onChange }) {
   const d = data.data;
   const done = d.extracted.filter((s) => s.verdict).length;
   return (
-    <div className="grid gap-5 lg:grid-cols-[1fr_1.2fr]">
+    <div className="grid gap-5 [&>*]:min-w-0 lg:grid-cols-[1fr_1.2fr]">
       <ResumeText sections={d.sections} />
       <div className="space-y-4">
         <Card>

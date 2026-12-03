@@ -142,7 +142,7 @@ export default function RoadmapPage() {
         } />
       <ErrorBox error={road.error} />
 
-      <div className="grid gap-5 lg:grid-cols-[1fr_1.2fr]">
+      <div className="grid gap-5 [&>*]:min-w-0 lg:grid-cols-[1fr_1.2fr]">
         <Card className="flex items-center gap-6">
           {role ? <Ring score={role.score_with_progress} size={128} /> : <Skeleton className="h-32 w-32 rounded-full" />}
           <div className="min-w-0 flex-1">
@@ -157,7 +157,7 @@ export default function RoadmapPage() {
       </div>
 
       {d && (
-        <div className="grid gap-5 md:grid-cols-2">
+        <div className="grid gap-5 [&>*]:min-w-0 md:grid-cols-2">
           <Card>
             <SectionTitle hint="* = we guessed it from a related skill you listed.">
               <span className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-emerald-600" /> You already have</span>

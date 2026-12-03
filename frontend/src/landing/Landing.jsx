@@ -2,10 +2,11 @@
 // numbers come live from the API; the hero cards, what-if demo and sample
 // matches use a saved result for one sample resume (sample.json).
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, ArrowUpRight, Check, FileUp, Gauge, Map, Menu, Minus, Plus, Route, ScanSearch, SlidersHorizontal, Trophy, X } from "lucide-react";
+import { ArrowLeftRight, ArrowRight, ArrowUpRight, Check, FileUp, Gauge, Map, Menu, Minus, Plus, Route, ScanSearch, SlidersHorizontal, Trophy, X } from "lucide-react";
 import { api } from "../api.js";
 import { go, useApp } from "../store.jsx";
 import sample from "./sample.json";
+import { ThemeToggle } from "../theme.jsx";
 
 const IMG = "/img/";
 const TEAM = [["GN", "Guvvala Venkata Narendra"], ["PK", "Pramod Kashyap"], ["HV", "Amminigari Harsha Vardhan"], ["DS", "Devang Singh"], ["RJ", "Rajveer Jain"]];
@@ -110,6 +111,7 @@ function Nav({ user }) {
           {links.map(([l, id]) => <button key={id} onClick={() => jump(id)} className="transition hover:text-ink">{l}</button>)}
         </nav>
         <div className="flex items-center gap-2">
+          <ThemeToggle />
           <button onClick={() => go(user ? "dashboard" : "login")} className="rounded-full bg-ink px-5 py-2.5 text-sm font-bold text-surface shadow-[0_14px_30px_-14px_rgba(22,22,22,.7)] transition hover:-translate-y-0.5">
             {user ? "Open app" : "Log in"}
           </button>
@@ -188,7 +190,7 @@ function Hero({ stats }) {
         </div>
       </div>
 
-      <div className="mx-auto mt-6 grid max-w-[90rem] grid-cols-2 rounded-t-[2rem] bg-ink px-6 py-8 text-surface md:grid-cols-4">
+      <div className="keep-light mx-auto mt-6 grid max-w-[90rem] grid-cols-2 rounded-t-[2rem] bg-ink px-6 py-8 text-surface md:grid-cols-4">
         {[[stats.jobs, "Real tech jobs ranked"], [stats.roles, "Career paths"], [7636, "Skills it can read"], [stats.links, "Checked learning links"]].map(([v, l], i) => (
           <div key={l} className={`flex flex-col items-center gap-1 px-4 py-3 text-center ${i ? "md:border-l md:border-white/15" : ""}`}>
             <strong className="text-[clamp(2rem,3.6vw,3.2rem)] font-bold leading-none tracking-[-0.05em] text-accent">{fmt(v)}</strong>
@@ -277,7 +279,7 @@ function ScrollRing({ id, eyebrow, title, items, side = "right", center, action 
     <div className="relative">
       {/* the centre sits on the outer edge, so only half the ring shows */}
       <div className={`absolute top-1/2 [--R:clamp(15rem,30vw,25rem)] ${right ? "left-full" : "left-0"}`}>
-        <div className="absolute size-[calc(var(--R)*1.3)] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-full bg-ink">
+        <div className="keep-light absolute size-[calc(var(--R)*1.3)] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-full bg-ink">
           {center(active)}
         </div>
         <svg className="absolute -translate-x-1/2 -translate-y-1/2 overflow-visible" style={{ width: "calc(var(--R)*2)", height: "calc(var(--R)*2)" }} viewBox="0 0 200 200">
@@ -390,7 +392,7 @@ function Roles({ roles }) {
             <div className="flex w-max gap-5 animate-marquee group-hover:[animation-play-state:paused]" style={{ animationDuration: r ? "52s" : "46s", animationDirection: r ? "reverse" : "normal" }}>
               {[0, 1].map((c) => row.map((f) => (
                 <button key={c + f.id} aria-hidden={c > 0} tabIndex={c > 0 ? -1 : 0} onClick={() => go("upload")}
-                  className="group/card relative h-[19rem] w-[20rem] shrink-0 overflow-hidden rounded-[1.5rem] bg-ink text-left text-surface">
+                  className="keep-light group/card relative h-[19rem] w-[20rem] shrink-0 overflow-hidden rounded-[1.5rem] bg-ink text-left text-surface">
                   <img src={`${IMG}role-${f.id}@640.webp`} alt="" loading="lazy" className="absolute inset-0 size-full object-cover opacity-80 transition duration-700 group-hover/card:scale-105" />
                   <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/50 to-transparent" />
                   <span className="absolute right-4 top-4 rounded-full bg-surface/90 px-3 py-1 text-xs font-bold text-ink">{fmt(f.jobs)} jobs</span>
@@ -564,6 +566,66 @@ function Matches() {
   );
 }
 
+// Before / after: drag the handle (or watch it move) to compare job hunting
+// without and with CareerAI. Numbers on the right are the sample resume's.
+function BeforeAfter() {
+  const [x, setX] = useState(50);
+  const [auto, setAuto] = useState(true);
+  const box = useRef(null);
+  useEffect(() => {
+    if (!auto || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let raf, t0 = performance.now();
+    const step = (t) => { setX(50 + 28 * Math.sin((t - t0) / 1400)); raf = requestAnimationFrame(step); };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [auto]);
+  const move = (clientX) => {
+    const r = box.current.getBoundingClientRect();
+    setAuto(false);
+    setX(Math.min(96, Math.max(4, ((clientX - r.left) / r.width) * 100)));
+  };
+  const r = sample.readiness, w = sample.whatif?.data_analysis;
+  const before = [["5,000+ job posts", "to scroll through, one by one"], ["No idea", "which posts you actually fit"], ["Random tutorials", "with no order and broken links"], ["Guessing", "what to put on your resume"]];
+  const after = [[`${sample.jobs.length} matches`, "ranked for you, each with reasons"], [`${r.score}% ready`, `for ${r.role}, from ${r.jobs} real jobs`], [`${r.missing.length} skills, in order`, "with free, checked learning links"], [w ? `${w.now} → ${w.after}` : "More matches", "good-match jobs after your roadmap"]];
+  const Panel = ({ dark, title, rows }) => (
+    <div className={`absolute inset-0 flex flex-col justify-center gap-5 p-[clamp(1.25rem,4vw,3.5rem)] ${dark ? "keep-light bg-ink text-surface items-end text-right" : "bg-dim2 text-ink"}`}>
+      <p className={`text-xs font-bold uppercase tracking-[0.18em] ${dark ? "text-accent" : "text-slate-500"}`}>{title}</p>
+      {rows.map(([big, small]) => (
+        <div key={big}>
+          <p className={`text-[clamp(1.4rem,2.6vw,2.3rem)] font-bold leading-none tracking-[-0.05em] ${dark ? "" : "text-slate-500 line-through decoration-accent/60 decoration-2"}`}>{big}</p>
+          <p className={`mt-1 text-sm ${dark ? "text-surface/65" : "text-slate-500"}`}>{small}</p>
+        </div>
+      ))}
+    </div>
+  );
+  return (
+    <section className="bg-surface py-[clamp(4rem,9vw,7rem)]">
+      <div className="mx-auto max-w-[90rem] px-[clamp(1.25rem,5vw,5rem)]">
+        <Reveal className="mb-10 flex flex-col justify-between gap-4 md:flex-row md:items-end">
+          <div><Eyebrow>Before and after</Eyebrow><H2>Job hunting, without and with CareerAI</H2></div>
+          <p className="max-w-md text-slate-500">Drag the handle to compare. The numbers on the right are real results for our sample resume.</p>
+        </Reveal>
+        <Reveal>
+          <div ref={box} className="relative h-[clamp(26rem,42vw,32rem)] cursor-ew-resize select-none overflow-hidden rounded-[2rem] touch-none"
+            onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); move(e.clientX); }}
+            onPointerMove={(e) => e.buttons && move(e.clientX)}>
+            <Panel title="Without CareerAI" rows={before} />
+            <div className="absolute inset-0" style={{ clipPath: `inset(0 0 0 ${x}%)` }}>
+              <img src="/img/feat-dashboard@1080.webp" alt="" className="absolute inset-0 size-full object-cover opacity-20" />
+              <Panel dark title="With CareerAI" rows={after} />
+            </div>
+            <div className="pointer-events-none absolute inset-y-0 w-0.5 bg-accent" style={{ left: `${x}%` }}>
+              <span className="absolute left-1/2 top-1/2 grid size-12 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-accent text-ink shadow-[0_0_0_8px_rgba(185,139,110,.25)]">
+                <ArrowLeftRight className="size-5" />
+              </span>
+            </div>
+          </div>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
 function Team() {
   return (
     <section className="bg-surface py-[clamp(4rem,9vw,7rem)]">
@@ -613,7 +675,7 @@ function Faq() {
 
 function Footer() {
   return (
-    <footer className="relative overflow-hidden rounded-t-[2rem] bg-ink text-surface">
+    <footer className="keep-light relative overflow-hidden rounded-t-[2rem] bg-ink text-surface">
       <img src={`${IMG}cta-mountains.webp`} alt="" className="absolute inset-0 size-full object-cover animate-kb" />
       <div className="absolute inset-0 bg-ink/60" />
       <div className="relative mx-auto grid max-w-[80rem] gap-10 px-5 pb-8 pt-20">
@@ -661,6 +723,7 @@ export default function Landing() {
       <Features />
       <WhatIf />
       <Matches />
+      <BeforeAfter />
       <Team />
       <Faq />
       <Footer />

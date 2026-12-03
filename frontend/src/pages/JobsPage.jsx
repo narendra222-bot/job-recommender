@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Briefcase, FileSearch, MapPin, SlidersHorizontal, ThumbsDown, ThumbsUp } from "lucide-react";
+import { Briefcase, FileSearch, LayoutGrid, List, MapPin, SlidersHorizontal, ThumbsDown, ThumbsUp } from "lucide-react";
 import { api } from "../api.js";
 import SaveJob from "../SaveJob.jsx";
 import { Badge, Button, Card, Chip, Empty, ErrorBox, LEVEL_STYLE, PageHeader, Skeleton } from "../components.jsx";
@@ -54,48 +54,75 @@ function Feedback({ resumeId, jobId, value, onChange, grader }) {
   );
 }
 
-function JobCard({ job, resumeId, feedback, setFeedback, grader, onOpen, onCheck }) {
+// Placeholder card shaped like a job card while jobs load.
+function JobSkeleton() {
   return (
-    <Card className="transition hover:border-brand-200 hover:shadow-md">
-      <div className="flex flex-wrap items-start justify-between gap-4">
+    <div className="rounded-2xl border border-ink/[.06] bg-surface p-5">
+      <div className="flex items-start gap-3"><div className="shimmer size-11 rounded-2xl" /><div className="flex-1 space-y-2"><div className="shimmer h-4 w-3/4 rounded" /><div className="shimmer h-3 w-1/2 rounded" /></div><div className="shimmer size-14 rounded-full" /></div>
+      <div className="mt-5 flex gap-1.5"><div className="shimmer h-6 w-16 rounded-full" /><div className="shimmer h-6 w-20 rounded-full" /><div className="shimmer h-6 w-14 rounded-full" /></div>
+      <div className="shimmer mt-4 h-3 w-full rounded" /><div className="shimmer mt-2 h-3 w-2/3 rounded" />
+      <div className="mt-6 flex justify-end gap-2"><div className="shimmer h-7 w-16 rounded-full" /><div className="shimmer h-7 w-28 rounded-full" /></div>
+    </div>
+  );
+}
+
+// Company "logo": initials on a colour picked from the company name.
+const LOGO_COLORS = ["#b98b6e", "#657a4a", "#8a6248", "#5d5751", "#c79d6a", "#a9523b", "#4f6239", "#6c4b37"];
+export function CompanyLogo({ name = "", size = 44 }) {
+  const words = name.replace(/[^\p{L}\p{N} ]/gu, " ").trim().split(/\s+/).filter(Boolean);
+  const initials = (words.length > 1 ? words[0][0] + words[1][0] : (words[0] || "?").slice(0, 2)).toUpperCase();
+  let h = 0;
+  for (const c of name) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return (
+    <span className="grid shrink-0 place-items-center rounded-2xl font-bold text-white shadow-[inset_0_-8px_16px_rgba(0,0,0,.15)]"
+      style={{ width: size, height: size, background: LOGO_COLORS[h % LOGO_COLORS.length], fontSize: size * 0.36 }}>{initials}</span>
+  );
+}
+
+function JobCard({ job, resumeId, feedback, setFeedback, grader, onOpen, onCheck, index }) {
+  const score = Math.round(job.score * 100);
+  return (
+    <Card className="group flex h-full flex-col animate-rise hover:-translate-y-1" style={{ animationDelay: `${Math.min(index, 8) * 50}ms` }}>
+      <div className="flex items-start gap-3">
+        <CompanyLogo name={job.company} />
         <div className="min-w-0 flex-1">
-          <div className="flex items-start gap-3">
-            <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-xs font-semibold text-slate-500">{job.rank}</span>
-            <div className="min-w-0">
-              <button onClick={onOpen} className="text-left text-[17px] font-semibold text-slate-900 hover:text-brand-700">{job.title}</button>
-              <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-slate-500">
-                <span className="font-medium text-slate-600">{job.company}</span>
-                {job.location && <span className="flex items-center gap-1"><MapPin className="h-3.5 w-3.5" />{job.location}</span>}
-                {job.remote && <Badge className="bg-brand-50 text-brand-700">Remote</Badge>}
-                <Badge className={LEVEL_STYLE[job.seniority]}>{job.seniority}</Badge>
-              </div>
-            </div>
-          </div>
+          <button onClick={onOpen} className="block text-left text-[17px] font-bold leading-snug tracking-[-0.02em] text-ink hover:text-accent-d">{job.title}</button>
+          <p className="mt-0.5 truncate text-sm font-medium text-slate-600">{job.company}</p>
         </div>
-        <div className="text-right">
-          <p className="text-[28px] font-semibold leading-none tabular-nums text-brand-700">{Math.round(job.score * 100)}</p>
-          <p className="mt-1 text-[11px] text-slate-400">match score</p>
+        <div className="relative grid size-14 shrink-0 place-items-center" title="Match score">
+          <svg viewBox="0 0 36 36" className="absolute inset-0 -rotate-90"><circle cx="18" cy="18" r="15.5" fill="none" stroke="currentColor" strokeWidth="3" className="text-dim2" />
+            <circle cx="18" cy="18" r="15.5" fill="none" stroke="#b98b6e" strokeWidth="3" strokeLinecap="round" pathLength="100" strokeDasharray={`${score} 100`} /></svg>
+          <span className="text-sm font-bold tabular-nums text-ink">{score}</span>
         </div>
       </div>
-
-      <div className="mt-4 space-y-2 pl-10">
-        <div className="flex flex-wrap gap-1.5">
-          {job.matched_skills.map((s) => <Chip key={s} kind="have">{s}</Chip>)}
-          {job.missing_skills.map((s) => <Chip key={s} kind="missing">{s}</Chip>)}
-        </div>
-        <p className="text-sm text-slate-600">{job.seniority_note}</p>
+      <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500">
+        <span className="rounded-full bg-dim px-2 py-0.5 font-bold text-slate-500">#{job.rank}</span>
+        {job.location && <span className="flex items-center gap-1"><MapPin className="h-3.5 w-3.5" />{job.location}</span>}
+        {job.remote && <Badge className="bg-brand-50 text-brand-700">Remote</Badge>}
+        <Badge className={LEVEL_STYLE[job.seniority]}>{job.seniority}</Badge>
       </div>
 
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pl-10 pt-3">
-        <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-500">
+      <div className="mt-4 flex flex-wrap gap-1.5">
+        {job.matched_skills.map((s) => <Chip key={s} kind="have">{s}</Chip>)}
+        {job.missing_skills.map((s) => <Chip key={s} kind="missing">{s}</Chip>)}
+      </div>
+      <p className="mt-3 text-sm text-slate-600">{job.seniority_note}</p>
+
+      <div className="mt-auto pt-4">
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(3.2rem,1fr))] gap-2 border-t border-ink/[.06] pt-3">
           {Object.entries(job.parts).map(([k, v]) => (
-            <span key={k}>{PART_NAMES[k] || k} <b className="font-semibold tabular-nums text-slate-700">{Math.round(v * 100)}</b></span>
+            <div key={k} title={`${PART_NAMES[k] || k}: ${Math.round(v * 100)}`}>
+              <p className="truncate text-[10px] font-bold uppercase tracking-wider text-slate-400">{PART_NAMES[k] || k}</p>
+              <div className="mt-1 h-1 overflow-hidden rounded-full bg-dim2"><div className="h-full rounded-full bg-accent" style={{ width: `${Math.round(v * 100)}%` }} /></div>
+            </div>
           ))}
         </div>
-        <div className="flex items-center gap-2">
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
           <Feedback resumeId={resumeId} jobId={job.job_id} value={feedback} onChange={setFeedback} grader={grader} />
-          <SaveJob jobId={job.job_id} />
-          <Button size="sm" variant="ghost" onClick={onCheck}><FileSearch className="h-3.5 w-3.5" /> Check my fit</Button>
+          <div className="flex items-center gap-2">
+            <SaveJob jobId={job.job_id} />
+            <Button size="sm" variant="ghost" onClick={onCheck}><FileSearch className="h-3.5 w-3.5" /> Check my fit</Button>
+          </div>
         </div>
       </div>
     </Card>
@@ -106,6 +133,8 @@ export default function JobsPage() {
   const { resume, family, setFamily, grader } = useApp();
   const families = useFamilies();
   const [remoteOnly, setRemoteOnly] = useState(false);
+  const [view, setView] = useState(() => { try { return localStorage.getItem("careerai.jobsView") || "grid"; } catch { return "grid"; } });
+  const pickView = (v) => { setView(v); try { localStorage.setItem("careerai.jobsView", v); } catch { /* ignore */ } };
   const [rerank, setRerank] = useState(true);
   const [openId, setOpenId] = useState(null);
   const [checkId, setCheckId] = useState(null);
@@ -142,17 +171,23 @@ export default function JobsPage() {
         <label className="flex items-center gap-2 text-sm text-slate-600" title="Re-score the top 50 with a cross-encoder model">
           <input type="checkbox" checked={rerank} onChange={(e) => setRerank(e.target.checked)} className="accent-brand-600" /> AI rerank
         </label>
-        {grader && <span className="ml-auto rounded-lg bg-amber-50 px-2.5 py-1 text-xs text-amber-800">Grader mode: grade each job 0–3 for this resume</span>}
+        <div className="ml-auto inline-flex rounded-full bg-dim p-1" role="group" aria-label="Layout">
+          {[["grid", LayoutGrid], ["list", List]].map(([v, Icon]) => (
+            <button key={v} onClick={() => pickView(v)} title={v === "grid" ? "Grid" : "List"} aria-pressed={view === v}
+              className={`rounded-full p-1.5 transition ${view === v ? "bg-ink text-surface" : "text-slate-500 hover:text-ink"}`}><Icon className="size-4" /></button>
+          ))}
+        </div>
+        {grader && <span className=" rounded-lg bg-amber-50 px-2.5 py-1 text-xs text-amber-800">Grader mode: grade each job 0–3 for this resume</span>}
       </Card>
 
       <ErrorBox error={error} />
       {data?.notes?.map((n) => <p key={n} className="rounded-xl bg-amber-50 p-3 text-sm text-amber-800">⚠ {n}</p>)}
-      {loading && <div className="space-y-4"><Skeleton className="h-44" /><Skeleton className="h-44" /><Skeleton className="h-44" /></div>}
+      {loading && <div className={`grid gap-4 ${view === "grid" ? "md:grid-cols-2 xl:grid-cols-3" : ""}`}>{[0, 1, 2, 3, 4, 5].map((i) => <JobSkeleton key={i} />)}</div>}
       {!loading && data && data.results.length === 0 && <Empty title="No jobs found" text="Try another role or turn off Remote only." />}
       {!loading && data && (
-        <div className="space-y-4">
-          {data.results.map((j) => (
-            <JobCard key={j.job_id} job={j} resumeId={resume.id} grader={grader}
+        <div className={`grid gap-4 ${view === "grid" ? "md:grid-cols-2 xl:grid-cols-3" : ""}`}>
+          {data.results.map((j, i) => (
+            <JobCard key={j.job_id} index={i} job={j} resumeId={resume.id} grader={grader}
               feedback={feedback[j.job_id]} setFeedback={(v) => setFeedback((f) => ({ ...f, [j.job_id]: v }))}
               onOpen={() => setOpenId(j.job_id)} onCheck={() => setCheckId(j.job_id)} />
           ))}

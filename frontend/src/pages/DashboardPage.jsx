@@ -29,49 +29,50 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader eyebrow="Dashboard" title={user ? `Hi ${user.name.split(" ")[0]}, here is where you stand` : "Here is where you stand"}
-        subtitle={`Based on ${resume.filename} and thousands of real tech job postings.`}
-        actions={<Button variant="ghost" onClick={() => go("upload")}><FileUp className="h-4 w-4" /> New resume</Button>} />
-      <ErrorBox error={ready.error} />
-
-      <div className="grid gap-5 lg:grid-cols-[1.4fr_1fr]">
-        {/* Best fit */}
-        {best ? (
-          <Card className="relative overflow-hidden p-6">
-            <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-brand-50" />
-            <div className="relative flex flex-wrap items-center gap-6">
-              <Ring score={best.score_with_progress} size={132} />
-              <div className="min-w-0 flex-1">
-                <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-brand-600"><Target className="h-3.5 w-3.5" /> Best fit role</p>
-                <h2 className="mt-1 text-2xl font-semibold text-slate-900">{best.name}</h2>
-                <p className="mt-1 text-sm text-slate-600">
-                  You have {best.covered.length} of the top skills employers ask for in {best.jobs} {best.name} jobs.
-                  {best.score_with_progress > best.score && ` (${best.score}% from resume, more from skills you marked as learned.)`}
+      {/* Hero: best-fit role on a photo, Nova style */}
+      {best ? (
+        <section className="keep-light relative overflow-hidden rounded-[2rem] bg-ink text-surface">
+          <img src="/img/cta-mountains@1080.webp" alt="" className="absolute inset-0 size-full object-cover opacity-45 animate-kb" />
+          <div className="absolute inset-0 bg-gradient-to-r from-ink via-ink/80 to-ink/20" />
+          <div className="relative grid items-center gap-8 p-[clamp(1.5rem,4vw,3rem)] md:grid-cols-[1fr_auto]">
+            <div className="min-w-0">
+              <p className="text-xs font-bold uppercase tracking-[0.18em] text-accent">{user ? `Hi ${user.name.split(" ")[0]} · your best fit today` : "Your best fit today"}</p>
+              <h1 className="mt-3 text-[clamp(2.2rem,4.6vw,4rem)] font-bold leading-[0.98] tracking-[-0.055em]">
+                You are <span className="text-accent">{best.score_with_progress}%</span> ready for {best.name}
+              </h1>
+              <p className="mt-4 max-w-xl text-surface/75">
+                You have {best.covered.length} of the top skills employers ask for in {best.jobs} {best.name} jobs.
+                {best.score_with_progress > best.score && ` (${best.score}% from your resume, the rest from skills you marked as learned.)`}
+              </p>
+              {bestStep && bestStep.more_jobs > 0 && (
+                <p className="mt-4 inline-block rounded-2xl bg-accent/20 px-3.5 py-1.5 text-sm text-[#f1d9c7]">
+                  <Zap className="mr-1 inline h-4 w-4 align-[-3px]" /> Learning <b>{bestStep.skill}</b> opens <b>+{bestStep.more_jobs}</b> more good-match jobs
                 </p>
-                {bestStep && bestStep.more_jobs > 0 && (
-                  <p className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-amber-50 px-2.5 py-1 text-sm text-amber-800">
-                    <Zap className="h-4 w-4" /> Learning <b>{bestStep.skill}</b> opens <b>+{bestStep.more_jobs}</b> more good-match jobs
-                  </p>
-                )}
-                <div className="mt-4 flex flex-wrap gap-2">
-                  <Button onClick={() => openRole(best.family)}>View my roadmap <ArrowRight className="h-4 w-4" /></Button>
-                  <Button variant="ghost" onClick={() => openRole(best.family, "jobs")}>See {best.name} jobs</Button>
-                </div>
+              )}
+              <div className="mt-6 flex flex-wrap gap-2">
+                <button onClick={() => openRole(best.family)} className="inline-flex items-center gap-2 rounded-full bg-accent px-5 py-2.5 text-sm font-bold text-ink transition hover:-translate-y-0.5">View my roadmap <ArrowRight className="h-4 w-4" /></button>
+                <button onClick={() => openRole(best.family, "jobs")} className="rounded-full border border-surface/30 px-5 py-2.5 text-sm font-bold transition hover:border-surface">See {best.name} jobs</button>
+                <button onClick={() => go("upload")} className="inline-flex items-center gap-1.5 rounded-full px-4 py-2.5 text-sm text-surface/70 hover:text-surface"><FileUp className="h-4 w-4" /> New resume</button>
               </div>
             </div>
-          </Card>
-        ) : <Skeleton className="h-56" />}
+            <div className="relative mx-auto">
+              <span className="absolute inset-[-18px] rounded-full border border-accent/30 animate-[ping_3s_cubic-bezier(0,0,.2,1)_infinite]" />
+              <Ring score={best.score_with_progress} size={190} track="rgba(255,253,249,.12)" light />
+            </div>
+          </div>
+        </section>
+      ) : <Skeleton className="h-72 rounded-[2rem]" />}
+      <ErrorBox error={ready.error} />
 
-        <div className="grid grid-cols-2 gap-4">
-          <Stat icon={Sparkles} label="Skills found" value={resume.skills.length} hint="from your resume" />
-          <Stat icon={Briefcase} label="Good-match jobs" value={road.data ? road.data.good_matches_now : "–"}
-            hint={road.data ? `of ${road.data.jobs_in_scope} ${best?.name || ""} jobs at your level` : " "} />
-          <Stat icon={FileCheck2} label="Resume health" value={health.data ? `${health.data.quality_score}%` : "–"} hint="ATS-style checks" />
-          <Stat icon={Target} label="Your level" value={<span className="capitalize">{road.data?.level || "–"}</span>} hint="from your experience" />
-        </div>
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <Stat icon={Sparkles} label="Skills found" value={resume.skills.length} hint={`from ${resume.filename}`} />
+        <Stat icon={Briefcase} label="Good-match jobs" value={road.data ? road.data.good_matches_now : "–"}
+          hint={road.data ? `of ${road.data.jobs_in_scope} ${best?.name || ""} jobs at your level` : " "} />
+        <Stat icon={FileCheck2} label="Resume health" value={health.data ? `${health.data.quality_score}%` : "–"} hint="ATS-style checks" />
+        <Stat icon={Target} label="Your level" value={<span className="capitalize">{road.data?.level || "–"}</span>} hint="from your experience" />
       </div>
 
-      <div className="grid gap-5 lg:grid-cols-2">
+      <div className="grid gap-5 [&>*]:min-w-0 lg:grid-cols-2">
         <Card>
           <SectionTitle hint="How much of each role's most asked-for skills you already have. Click a role to plan it.">Readiness by role</SectionTitle>
           {!ready.data && <Skeleton className="h-64" />}

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { BarChart3, Briefcase, KanbanSquare, ClipboardCheck, FileUp, LayoutDashboard, LogIn, LogOut, Map, TrendingUp, X } from "lucide-react";
+import { BarChart3, Briefcase, KanbanSquare, ClipboardCheck, FileUp, LayoutDashboard, LogIn, LogOut, Map, MoreHorizontal, PanelLeftClose, PanelLeftOpen, TrendingUp, X } from "lucide-react";
+import { ThemeToggle } from "./theme.jsx";
 import AuthModal from "./AuthModal.jsx";
 import { Button, Modal } from "./components.jsx";
 import { AppProvider, go, useApp } from "./store.jsx";
@@ -100,71 +101,82 @@ function SideCard() {
   );
 }
 
+const MOBILE_TABS = ["dashboard", "jobs", "roadmap", "applications"];
+const SHORT = { dashboard: "Home", jobs: "Jobs", roadmap: "Roadmap", applications: "Tracker" };
+
 function Shell({ page }) {
   const { resume, setResume, user, logout, authOpen } = useApp();
   const Page = PAGES[page];
   const initials = user?.name?.split(" ").map((p) => p[0]).slice(0, 2).join("").toUpperCase();
+  const [mini, setMini] = useState(() => { try { return localStorage.getItem("careerai.sidebar") === "mini"; } catch { return false; } });
+  const [more, setMore] = useState(false);
+  const toggleMini = () => setMini((m) => { try { localStorage.setItem("careerai.sidebar", m ? "full" : "mini"); } catch { /* ignore */ } return !m; });
+  const items = NAV.flatMap((g) => g.items);
+  const byId = Object.fromEntries(items.map((p) => [p.id, p]));
+  useEffect(() => setMore(false), [page]);
 
   return (
     <div className="flex min-h-screen bg-dim">
-      <aside className="sticky top-0 hidden h-screen w-[17rem] shrink-0 p-3 md:flex">
-        <div className="flex flex-1 flex-col overflow-y-auto rounded-[1.75rem] bg-ink px-4 py-6 text-surface">
-          <button onClick={() => go("")} className="px-3 text-left text-sm font-bold uppercase tracking-[0.24em]">Career<span className="text-accent">AI</span></button>
+      <aside className={`sticky top-0 hidden h-screen shrink-0 p-3 transition-[width] duration-300 md:flex ${mini ? "w-[5.75rem]" : "w-[17rem]"}`}>
+        <div className="keep-light side-panel flex flex-1 flex-col overflow-y-auto overflow-x-hidden rounded-[1.75rem] bg-ink px-3 py-6 text-surface">
+          <div className={`flex items-center ${mini ? "flex-col gap-4" : "justify-between px-2"}`}>
+            <button onClick={() => go("")} className="text-sm font-bold uppercase tracking-[0.24em]" title="Home">{mini ? <>C<span className="text-accent">AI</span></> : <>Career<span className="text-accent">AI</span></>}</button>
+            <button onClick={toggleMini} title={mini ? "Expand sidebar" : "Collapse sidebar"} aria-label={mini ? "Expand sidebar" : "Collapse sidebar"}
+              className="grid size-8 place-items-center rounded-full text-surface/50 transition hover:bg-white/[.08] hover:text-surface">
+              {mini ? <PanelLeftOpen className="size-4" /> : <PanelLeftClose className="size-4" />}
+            </button>
+          </div>
           <nav className="mt-8 space-y-6">
             {NAV.map((g) => (
               <div key={g.group}>
-                <p className="mb-2 px-3 text-[11px] font-bold uppercase tracking-[0.16em] text-surface/40">{g.group}</p>
+                {mini ? <div className="mx-auto mb-2 h-px w-6 bg-white/10" /> : <p className="mb-2 px-3 text-[11px] font-bold uppercase tracking-[0.16em] text-surface/40">{g.group}</p>}
                 <div className="space-y-1">
                   {g.items.map((p) => (
-                    <button key={p.id} onClick={() => go(p.id)}
-                      className={`flex w-full items-center gap-3 rounded-full px-4 py-2.5 text-sm font-medium transition ${
+                    <button key={p.id} onClick={() => go(p.id)} title={mini ? p.label : undefined}
+                      className={`flex w-full items-center rounded-full text-sm font-medium transition ${mini ? "justify-center py-3" : "gap-3 px-4 py-2.5"} ${
                         page === p.id ? "bg-surface text-ink" : "text-surface/65 hover:bg-white/[.07] hover:text-surface"}`}>
-                      <p.icon className={`size-4 ${page === p.id ? "text-accent-d" : ""}`} /> {p.label}
+                      <p.icon className={`size-4 shrink-0 ${page === p.id ? "text-accent-d" : ""}`} /> {!mini && p.label}
                     </button>
                   ))}
                 </div>
               </div>
             ))}
           </nav>
-          <div className="mt-auto pt-6">
-            {resume && (
-              <div className="rounded-[1.25rem] border border-white/10 p-3 text-xs">
-                <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0">
-                    <p className="font-bold text-surface">Current resume</p>
-                    <p className="truncate text-surface/60" title={resume.filename}>{resume.filename}</p>
-                    <p className="text-surface/40">{resume.skills.length} skills · {resume.owned ? "saved to account" : "not saved"}</p>
+          {!mini && (
+            <div className="mt-auto pt-6">
+              {resume && (
+                <div className="rounded-[1.25rem] border border-white/10 p-3 text-xs">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="font-bold text-surface">Current resume</p>
+                      <p className="truncate text-surface/60" title={resume.filename}>{resume.filename}</p>
+                      <p className="text-surface/40">{resume.skills.length} skills · {resume.owned ? "saved to account" : "not saved"}</p>
+                    </div>
+                    <button onClick={() => setResume(null)} title="Forget this resume on this device" className="text-surface/40 hover:text-surface">
+                      <X className="size-4" />
+                    </button>
                   </div>
-                  <button onClick={() => setResume(null)} title="Forget this resume on this device" className="text-surface/40 hover:text-surface">
-                    <X className="size-4" />
-                  </button>
                 </div>
-              </div>
-            )}
-            <SideCard />
-          </div>
+              )}
+              <SideCard />
+            </div>
+          )}
         </div>
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
         <div className="sticky top-0 z-30 flex items-center justify-between gap-3 bg-dim/85 px-4 py-3 backdrop-blur md:px-10">
-          <div className="flex gap-1 overflow-x-auto md:hidden">
-            <button onClick={() => go("")} className="shrink-0 px-2 text-xs font-bold uppercase tracking-[0.2em]">C<span className="text-accent">AI</span></button>
-            {NAV.flatMap((g) => g.items).map((p) => (
-              <button key={p.id} onClick={() => go(p.id)} className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-medium ${page === p.id ? "bg-ink text-surface" : "text-slate-600"}`}>
-                {p.label}
-              </button>
-            ))}
-          </div>
+          <button onClick={() => go("")} className="text-sm font-bold uppercase tracking-[0.22em] md:hidden">Career<span className="text-accent">AI</span></button>
           <div className="hidden text-sm text-slate-500 md:block">Built on 5,116 real tech job postings</div>
           <div className="flex shrink-0 items-center gap-2">
-            <GraderToggle />
+            <span className="hidden sm:block"><GraderToggle /></span>
+            <ThemeToggle />
             {user ? (
               <div className="flex items-center gap-2">
                 <div className="grid size-9 place-items-center rounded-full bg-accent-l text-xs font-bold text-accent-d" title={user.email}>{initials}</div>
-                <span className="hidden text-sm font-bold text-ink sm:block">{user.name}</span>
+                <span className="hidden text-sm font-bold text-ink lg:block">{user.name}</span>
                 <button onClick={() => { logout(); go(""); }} className="ml-1 rounded-full border border-ink/15 px-3.5 py-1.5 text-xs font-bold hover:border-accent" title="Log out">
-                  <LogOut className="mr-1 inline size-3.5" />Log out
+                  <LogOut className="inline size-3.5 sm:mr-1" /><span className="hidden sm:inline">Log out</span>
                 </button>
               </div>
             ) : (
@@ -174,10 +186,37 @@ function Shell({ page }) {
             )}
           </div>
         </div>
-        <main key={page} className="mx-auto w-full max-w-6xl flex-1 px-4 pb-16 pt-6 md:px-10">
+        <main key={page} className="mx-auto w-full max-w-6xl flex-1 px-4 pb-28 pt-6 md:px-10 md:pb-16">
           <Page />
         </main>
       </div>
+
+      {/* phones: bottom tab bar */}
+      <nav className="keep-light fixed inset-x-3 bottom-3 z-40 flex items-center justify-around rounded-full bg-ink/95 px-2 py-2 text-surface shadow-[0_20px_40px_-16px_rgba(22,22,22,.7)] backdrop-blur md:hidden">
+        {MOBILE_TABS.map((id) => {
+          const p = byId[id];
+          const on = page === id;
+          return (
+            <button key={id} onClick={() => go(id)} className={`flex flex-col items-center gap-0.5 rounded-full px-3 py-1.5 text-[10px] font-bold transition ${on ? "bg-surface text-ink" : "text-surface/60"}`}>
+              <p.icon className={`size-5 ${on ? "text-accent-d" : ""}`} />{SHORT[id]}
+            </button>
+          );
+        })}
+        <button onClick={() => setMore((m) => !m)} className={`flex flex-col items-center gap-0.5 rounded-full px-3 py-1.5 text-[10px] font-bold transition ${more || !MOBILE_TABS.includes(page) ? "bg-surface text-ink" : "text-surface/60"}`}>
+          <MoreHorizontal className="size-5" />More
+        </button>
+      </nav>
+      {more && (
+        <div className="fixed inset-0 z-30 bg-ink/30 md:hidden" onClick={() => setMore(false)}>
+          <div className="absolute inset-x-3 bottom-24 rounded-[1.5rem] bg-surface p-2 shadow-2xl animate-rise" onClick={(e) => e.stopPropagation()}>
+            {items.filter((p) => !MOBILE_TABS.includes(p.id)).map((p) => (
+              <button key={p.id} onClick={() => go(p.id)} className={`flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-left text-sm font-medium ${page === p.id ? "bg-dim text-ink" : "text-slate-600"}`}>
+                <p.icon className="size-4" /> {p.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
       {authOpen && <AuthModal />}
     </div>
   );

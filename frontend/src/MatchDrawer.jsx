@@ -10,7 +10,7 @@ function WhyCard({ resumeId, jobId }) {
   const { data, error } = useLoad(() => api.explain(resumeId, jobId), [resumeId, jobId]);
   if (error) return null;
   return (
-    <div className="relative overflow-hidden rounded-2xl bg-ink p-5 text-surface">
+    <div className="keep-light relative overflow-hidden rounded-2xl bg-ink p-5 text-surface">
       <div className="pointer-events-none absolute -right-10 -top-10 size-36 rounded-full bg-accent/20 animate-[pulse_4s_ease-in-out_infinite]" />
       <p className="relative mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-accent">
         <Sparkles className="size-4" /> Why this job

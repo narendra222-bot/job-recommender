@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { ArrowLeft, Loader2 } from "lucide-react";
 import { api } from "./api.js";
 import { go, useApp } from "./store.jsx";
+import { ThemeToggle } from "./theme.jsx";
 import sample from "./landing/sample.json";
 
 // Local demo account (created in the dev database).
@@ -60,7 +61,7 @@ export default function LoginPage({ mode: startMode = "login" }) {
       <section className="flex flex-col px-[clamp(1.5rem,6vw,6rem)] py-8">
         <div className="flex items-center justify-between">
           <button onClick={() => go("")} className="text-sm font-bold uppercase tracking-[0.24em] text-ink">Career<span className="text-accent">AI</span></button>
-          <button onClick={() => go("")} className="inline-flex items-center gap-1.5 text-sm text-slate-500 hover:text-ink"><ArrowLeft className="size-4" /> Back to site</button>
+          <div className="flex items-center gap-3"><ThemeToggle /><button onClick={() => go("")} className="inline-flex items-center gap-1.5 text-sm text-slate-500 hover:text-ink"><ArrowLeft className="size-4" /> Back to site</button></div>
         </div>
 
         <div className="my-auto w-full max-w-md py-12 animate-rise">
@@ -105,7 +106,7 @@ export default function LoginPage({ mode: startMode = "login" }) {
       </section>
 
       <section className="relative hidden overflow-hidden p-4 lg:block">
-        <div className="relative h-full overflow-hidden rounded-[2rem] bg-ink">
+        <div className="keep-light relative h-full overflow-hidden rounded-[2rem] bg-ink">
           <img src="/img/login.webp" alt="Student thinking at a desk by a window" className="absolute inset-0 size-full object-cover animate-kb" />
           <div className="absolute inset-0 bg-gradient-to-t from-ink/80 via-transparent to-transparent" />
           <div className="absolute left-8 top-10 w-60 rounded-[1.25rem] bg-surface/95 p-4 shadow-xl backdrop-blur animate-bob">

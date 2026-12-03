@@ -2,7 +2,7 @@ import { AlertCircle, Loader2, X } from "lucide-react";
 
 export function Card({ className = "", children, ...rest }) {
   return (
-    <div className={`rounded-2xl border border-ink/[.08] bg-surface p-5 transition-shadow hover:shadow-[0_24px_50px_-36px_rgba(22,22,22,.45)] ${className}`} {...rest}>
+    <div className={`rounded-2xl border border-ink/[.08] bg-surface p-5 transition-[box-shadow,transform] duration-300 hover:shadow-[0_24px_50px_-36px_rgba(22,22,22,.45)] ${className}`} {...rest}>
       {children}
     </div>
   );
@@ -70,14 +70,19 @@ export const LEVEL_STYLE = {
 
 export function Spinner({ label = "Loading..." }) {
   return (
-    <div className="flex items-center gap-2 py-8 text-sm text-slate-500">
-      <Loader2 className="h-4 w-4 animate-spin" /> {label}
+    <div className="flex items-center gap-3 py-8 text-sm text-slate-500">
+      <span className="relative grid size-8 place-items-center">
+        <span className="absolute inset-0 rounded-full border-2 border-dim2" />
+        <span className="absolute inset-0 animate-spin rounded-full border-2 border-transparent border-t-accent" />
+        <span className="size-1.5 rounded-full bg-accent animate-pulse" />
+      </span>
+      {label}
     </div>
   );
 }
 
 export function Skeleton({ className = "h-24" }) {
-  return <div className={`animate-pulse rounded-2xl bg-slate-200/60 ${className}`} />;
+  return <div className={`shimmer rounded-2xl ${className}`} />;
 }
 
 export function ErrorBox({ error }) {
@@ -140,20 +145,20 @@ export function scoreColor(score) {
 }
 
 // Circular score (0-100).
-export function Ring({ score, size = 120, label = "ready" }) {
+export function Ring({ score, size = 120, label = "ready", track = "#ebe5dc", light = false }) {
   const r = (size - 14) / 2;
   const c = 2 * Math.PI * r;
   const col = scoreColor(score);
   return (
     <div className="relative" style={{ width: size, height: size }}>
       <svg width={size} height={size} className="-rotate-90">
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#ebe5dc" strokeWidth="10" />
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={track} strokeWidth="10" />
         <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={col.stroke} strokeWidth="10" strokeLinecap="round"
           strokeDasharray={c} strokeDashoffset={c * (1 - Math.min(score, 100) / 100)} style={{ transition: "stroke-dashoffset 1.2s cubic-bezier(.2,.7,.2,1)" }} />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className={`${size < 100 ? "text-base" : "text-2xl"} font-bold tracking-[-0.04em] tabular-nums ${col.text}`}>{score}%</span>
-        <span className={`${size < 100 ? "text-[10px]" : "text-[11px]"} text-slate-500`}>{label}</span>
+        <span className={`${size < 100 ? "text-base" : size > 160 ? "text-5xl" : "text-2xl"} font-bold tracking-[-0.04em] tabular-nums ${light ? "text-surface" : col.text}`}>{score}%</span>
+        <span className={`${size < 100 ? "text-[10px]" : "text-[11px]"} ${light ? "text-surface/60" : "text-slate-500"}`}>{label}</span>
       </div>
     </div>
   );

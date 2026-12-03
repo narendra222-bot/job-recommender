@@ -101,7 +101,7 @@ export default function ProgressPage() {
         )}
       </Card>
 
-      <div className="grid gap-5 md:grid-cols-2">
+      <div className="grid gap-5 [&>*]:min-w-0 md:grid-cols-2">
         <Card>
           <SectionTitle hint="Unmark a skill if you marked it by mistake.">Skills you learned</SectionTitle>
           {!learned.data && <Skeleton className="h-24" />}

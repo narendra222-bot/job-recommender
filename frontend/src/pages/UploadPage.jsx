@@ -113,7 +113,7 @@ export default function UploadPage() {
             </ul>
           )}
 
-          <div className="grid gap-5 lg:grid-cols-[1.3fr_1fr]">
+          <div className="grid gap-5 [&>*]:min-w-0 lg:grid-cols-[1.3fr_1fr]">
             <Card>
               <SectionTitle hint="Hover a skill to see how it was written in your resume.">Skills we found</SectionTitle>
               {resume.skills.length === 0 && <p className="text-sm text-slate-500">No skills found. Check that your resume has a Skills section.</p>}
