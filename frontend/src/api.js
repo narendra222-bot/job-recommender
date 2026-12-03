@@ -77,6 +77,7 @@ export const api = {
   match: (id, jobId) => request(`/api/resumes/${id}/match/${jobId}`),
   explain: (id, jobId) => request(`/api/resumes/${id}/explain/${jobId}`),
   job: (id) => request(`/api/jobs/${id}`),
+  trends: (family) => request(`/api/market/trends?${qs({ family })}`),
   market: (family) => request(`/api/market?${qs({ family, top: 20 })}`),
   feedback: (id, grader) => request(`/api/resumes/${id}/feedback?${qs({ grader })}`),
   sendFeedback: (body) => request("/api/feedback", { method: "POST", body }),

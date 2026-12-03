@@ -279,3 +279,37 @@ def test_interview_endpoint(client):
     out = client.get(f"/api/resumes/{rid}/interview", params={"family": fam}).json()
     assert [s["kind"] for s in out["sections"]] == ["have", "learn", "hr"]
     assert client.get(f"/api/resumes/{rid}/interview", params={"family": "nope"}).status_code in (400, 404, 422)
+
+
+def test_skill_trends_equal_periods(tmp_path):
+    from datetime import date, timedelta
+    from app.db import Job, JobSkill
+    from app.jobs.trends import skill_trends
+    Session = make_session_factory(f"sqlite:///{tmp_path / 'tr.db'}")
+    with Session() as s:
+        for i in range(180):
+            j = Job(source="t", source_id=str(i), title="Dev", family="web_development", seniority="entry",
+                    text="x", posted_at=date(2026, 1, 1) + timedelta(days=i))
+            s.add(j)
+            s.flush()
+            s.add(JobSkill(job_id=j.id, skill_id="react", label="React", count=1))
+            if i >= 90:  # TypeScript only in the newer half
+                s.add(JobSkill(job_id=j.id, skill_id="ts", label="TypeScript", count=1))
+            if i % 2 == 0:
+                s.add(JobSkill(job_id=j.id, skill_id="talk", label="Communication", count=1))
+        s.add(Job(source="t", source_id="nodate", title="Dev", family="web_development", seniority="entry", text="x"))
+        s.commit()
+        out = skill_trends(s, lambda x: {"react": "React", "ts": "TypeScript"}.get(x, x),
+                           lambda x: "soft" if x == "talk" else "tool")
+        assert out["dated_jobs"] == 180 and [p["jobs"] for p in out["periods"]] == [60, 60, 60]
+        rows = {r["skill"]: r for r in out["skills"]}
+        assert "talk" not in rows  # soft skills are left out
+        assert rows["TypeScript"]["shares"] == [0.0, 0.5, 1.0] and rows["TypeScript"]["change"] == 1.0
+        assert rows["React"]["change"] == 0.0 and out["skills"][0]["skill"] == "TypeScript"
+        few = skill_trends(s, str, lambda x: "tool", family="security")
+        assert few["periods"] == [] and few["note"]
+
+
+def test_trends_endpoint(client):
+    out = client.get("/api/market/trends").json()
+    assert "periods" in out and "skills" in out

@@ -10,6 +10,8 @@ from ..gaps.planner import TOO_BROAD
 from ..jobs.families import FAMILY_NAMES
 from ..ranking.profile import build_profile
 
+from ..jobs.trends import skill_trends
+
 router = APIRouter(prefix="/api")
 
 
@@ -66,6 +68,20 @@ def recommend(resume_id: int, k: int = 10, family: str | None = None, remote_onl
     db.add(RankingRun(resume_id=resume.id, config=config, results=results))
     db.commit()
     return {"resume_id": resume.id, "your_level": profile.level, "notes": profile.notes, "results": results}
+
+
+_TRENDS: dict = {}
+
+
+@router.get("/market/trends")
+def market_trends(family: str | None = None, db=Depends(get_db), planner=Depends(get_planner)):
+    """Skills asked for more or less over time (dated posts only, equal-size periods)."""
+    if family:
+        check_family(family)
+    if family not in _TRENDS:
+        kind = lambda s: planner.tax.skills[s].type if planner.tax and s in planner.tax.skills else "tool"  # noqa: E731
+        _TRENDS[family] = skill_trends(db, planner.label, kind, family)
+    return _TRENDS[family]
 
 
 @router.get("/market")

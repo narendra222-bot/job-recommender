@@ -165,3 +165,5 @@ main > * { animation: rise 0.55s cubic-bezier(.2,.7,.2,1) both; }
   :root { color-scheme: light; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; animation: none !important; }
 }
+.spark { stroke-dasharray: 200; stroke-dashoffset: 200; animation: spark 1.2s ease forwards; }
+@keyframes spark { to { stroke-dashoffset: 0; } }

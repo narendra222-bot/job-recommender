@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { api } from "../api.js";
 import { Card, ErrorBox, PageHeader, ShareBar, Spinner } from "../components.jsx";
+import Trends from "./Trends.jsx";
 
 export default function MarketPage() {
   const [overview, setOverview] = useState(null);
@@ -70,6 +71,7 @@ export default function MarketPage() {
           </Card>
         </div>
       )}
+      {family && <Trends family={family} familyName={overview?.find((f) => f.family === family)?.name} />}
     </div>
   );
 }
