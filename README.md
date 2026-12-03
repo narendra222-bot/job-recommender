@@ -261,6 +261,19 @@ podman run -p 8000:8000 \
 - The SQLite database is inside the image, so accounts made in a container are lost when it is rebuilt.
   For a long-running deployment mount `data/app.db` as a volume or use Postgres (`JR_DATABASE_URL`).
 
+## Share a public link from your laptop (free)
+For demos and for team grading, without any hosting account:
+
+```bash
+sudo pacman -S cloudflared          # once (Ubuntu: see Cloudflare's docs)
+uv run python scripts/make_public_db.py   # jobs + a demo account only, no real users or resumes
+scripts/serve_public.sh             # builds the web app, prints the team password, serves on :8080
+cloudflared tunnel --url http://localhost:8080   # in a second terminal: prints https://....trycloudflare.com
+```
+
+The link works while the laptop and both commands are running, and changes every time. Local AI
+explanations (Ollama) work too, because everything runs on the laptop.
+
 ## For the team
 - [Grading guide](docs/team/grading-guide.md): how to collect resumes (with permission) and grade jobs 0–3.
 - [User survey](docs/team/user-survey.md): questions for a 10–20 student pilot study.

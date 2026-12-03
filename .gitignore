@@ -15,3 +15,6 @@ frontend/dist/
 data/.app_secret
 data/eval/
 data/backups/
+data/public.db
+data/public_uploads/
+data/.team_password
