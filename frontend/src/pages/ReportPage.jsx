@@ -6,6 +6,7 @@ import { ArrowLeft, Download } from "lucide-react";
 import { api } from "../api.js";
 import { Button, Empty, Spinner } from "../components.jsx";
 import { go, useApp, useLoad } from "../store.jsx";
+import { useJobCount } from "../hooks.js";
 
 const H = ({ n, children }) => (
   <h2 className="mb-3 mt-8 flex items-center gap-3 border-b border-ink/15 pb-2 text-lg font-bold text-ink [break-after:avoid]">
@@ -15,6 +16,7 @@ const H = ({ n, children }) => (
 
 export default function ReportPage() {
   const { resume, user, family } = useApp();
+  const jobCount = useJobCount();
   const ready = useLoad(() => (resume ? api.readiness(resume.id) : null), [resume?.id, user?.id]);
   const fam = family || ready.data?.best_fit;
   const road = useLoad(() => (resume && fam ? api.roadmap(resume.id, fam, 8) : null), [resume?.id, fam, user?.id]);
@@ -136,7 +138,7 @@ export default function ReportPage() {
           </>)}
 
           <footer className="mt-10 border-t border-ink/15 pt-3 text-[8.5pt] text-slate-500">
-            Made with CareerAI, a student project. Scores come from {(5116).toLocaleString("en-US")} public tech job posts (CC BY 4.0 datasets) and are a guide, not a promise of a job.
+            Made with CareerAI, a student project. Scores come from {jobCount || "thousands of"} public tech job posts (open datasets, see the app for sources) and are a guide, not a promise of a job.
           </footer>
         </>)}
       </article>

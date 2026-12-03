@@ -16,7 +16,7 @@ const STEPS = [
     points: ["PDF, DOCX or TXT, up to 5 MB", "Two-column layouts are read in the right order", "Saved privately to your account"] },
   { icon: ScanSearch, title: "Read skills", text: "We read every section and pick out the skills you have, the way you wrote them.", img: "login",
     points: ["7,636 known skills with their other names", "Common words are filtered out, so \"Excel\" in a sentence is not a skill", "Finds skills in projects and experience, not only the Skills list"] },
-  { icon: Trophy, title: "Rank jobs", text: "5,116 real tech jobs are scored against your profile, and every score shows its reasons.", img: "feat-dashboard",
+  { icon: Trophy, title: "Rank jobs", text: "11,116 real tech jobs from India, the US and Europe are scored against your profile, and every score shows its reasons.", img: "feat-dashboard",
     points: ["Meaning 45% · Skills 35% · Level 15% · Date 5%", "An AI model re-checks the top jobs", "Fresher-friendly jobs are not pushed down"] },
   { icon: Route, title: "Plan", text: "The skills you are missing, in the order you should learn them, with free links.", img: "cta-mountains",
     points: ["Basics first, using a prerequisite map", "See how many more jobs each skill opens", "67 learning links checked by a script and by hand"] },
@@ -33,8 +33,9 @@ const FEATURES = [
 ];
 const FAQ = [
   ["Which resume formats work?", "PDF and DOCX. Two-column resumes work too, because the reader finds the column gap before reading the text."],
-  ["Where do the jobs come from?", "From two public job-post datasets (CC BY 4.0), cleaned down to 5,116 tech jobs across nine career paths."],
+  ["Where do the jobs come from?", "From three public job-post datasets: two global ones (CC BY 4.0, 5,116 jobs) and one Indian one from Naukri (6,000 jobs, 3,600 of them entry level), across nine career paths."],
   ["How is the match score made?", "It mixes meaning (how close your resume is to the job text), skill overlap, job level and how recent the post is. Each part is shown, so you can see why a job ranks high."],
+  ["Are there jobs for freshers in India?", "Yes. 3,872 of our jobs are entry level, most of them Indian posts from Naukri. On the Jobs page pick \"India + remote\" to see them first."],
   ["Is my resume private?", "Yes. Resumes saved to your account are only visible to you. Nothing is shared with employers."],
   ["Are the learning links really free?", "Most of them. We check every link with a script and by hand, and remove the ones that break."],
 ];
@@ -585,7 +586,7 @@ function BeforeAfter() {
     setX(Math.min(96, Math.max(4, ((clientX - r.left) / r.width) * 100)));
   };
   const r = sample.readiness, w = sample.whatif?.data_analysis;
-  const before = [["5,000+ job posts", "to scroll through, one by one"], ["No idea", "which posts you actually fit"], ["Random tutorials", "with no order and broken links"], ["Guessing", "what to put on your resume"]];
+  const before = [["11,000+ job posts", "to scroll through, one by one"], ["No idea", "which posts you actually fit"], ["Random tutorials", "with no order and broken links"], ["Guessing", "what to put on your resume"]];
   const after = [[`${sample.jobs.length} matches`, "ranked for you, each with reasons"], [`${r.score}% ready`, `for ${r.role}, from ${r.jobs} real jobs`], [`${r.missing.length} skills, in order`, "with free, checked learning links"], [w ? `${w.now} → ${w.after}` : "More matches", "good-match jobs after your roadmap"]];
   const Panel = ({ dark, title, rows }) => (
     <div className={`absolute inset-0 flex flex-col justify-center gap-5 p-[clamp(1.25rem,4vw,3.5rem)] ${dark ? "keep-light bg-ink text-surface items-end text-right" : "bg-dim2 text-ink"}`}>

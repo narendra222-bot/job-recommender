@@ -1,14 +1,17 @@
 """Load job postings from the public datasets into one simple format.
 
-Datasets (both CC BY 4.0, from Hugging Face):
-- makenomistakesllc/tech-job-postings-9-ats  (Sep 2026, full descriptions, posted dates)
-- NextGig-Rocks/global-job-postings-multi-ats (Jun 2026, short descriptions + lists of
+Datasets (from Hugging Face):
+- makenomistakesllc/tech-job-postings-9-ats  (CC BY 4.0; Sep 2026, full descriptions, posted dates)
+- NextGig-Rocks/global-job-postings-multi-ats (CC BY 4.0; Jun 2026, short descriptions + lists of
   responsibilities, qualifications and skills, which we join into one text)
+- muhammetakkurt/naukri-jobs-dataset (CC BY-NC 4.0, non-commercial use only; Indian jobs
+  from Naukri.com, 2024, short descriptions plus skill tags and an experience range)
 """
 
 import hashlib
 import json
 import math
+import re
 from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
@@ -87,15 +90,20 @@ def _bool(v) -> bool | None:
     return True if s in ("true", "1", "yes") else False if s in ("false", "0", "no") else None
 
 
-def _record(source, source_id, title, company, location, country, remote, emp, posted, url, text):
+def _record(source, source_id, title, company, location, country, remote, emp, posted, url, text,
+            min_words=MIN_WORDS, years_range=None):
     title = _s(title)
     family = family_of(title)
     if family is None:
         return None
     text = clean_text(text)
-    if len(text.split()) < MIN_WORDS:
+    if len(text.split()) < min_words:
         return None
     level, years = job_level(title, text)
+    if years_range is not None:  # the board's own experience range beats guessing from text
+        years = years_range[0]
+        if level == "mid" or not _SENIOR_WORD.search(title):
+            level = "entry" if years <= 1 else "mid" if years <= 4 else "senior"
     return JobRecord(source, _s(source_id), title, _s(company), _s(location), _country(country), remote,
                      _s(emp), posted, _s(url), text, family, level, years)
 
@@ -130,6 +138,58 @@ def load_nextgig(path: Path) -> list[JobRecord]:
         if rec:
             out.append(rec)
     return out
+
+
+_EXP = re.compile(r"(\d{1,2})\s*-\s*(\d{1,2})\s*Yrs", re.I)
+_SENIOR_WORD = re.compile(r"\b(senior|sr\.?|lead|principal|staff|head|manager|architect)\b", re.I)
+NAUKRI_MIN_WORDS = 40  # Naukri gives a short summary; the skill tags carry most of the signal
+
+
+def load_naukri(paths: list[Path], target: int = 6000, seed: int = 7) -> list[JobRecord]:
+    """Indian tech jobs. All entry-level posts that pass the filters are kept, then
+    mid and senior posts are sampled (same seed = same sample) up to `target`."""
+    import random
+
+    rows, seen = [], set()
+    for path in paths:
+        with open(path, encoding="utf-8") as fh:
+            for line in fh:
+                try:
+                    r = json.loads(line)
+                except ValueError:
+                    continue
+                if r.get("jobId") in seen:
+                    continue
+                seen.add(r.get("jobId"))
+                rows.append(r)
+    out = []
+    for r in rows:
+        m = _EXP.search(_s(r.get("experience")))
+        if not m:
+            continue
+        lo, hi = int(m.group(1)), int(m.group(2))
+        tags = [t.strip() for t in _s(r.get("tagsAndSkills")).split(",") if t.strip()]
+        desc = re.sub(r"<[^>]+>", "\n", _s(r.get("jobDescription")))
+        parts = [desc, f"Experience: {lo} to {hi} years."]
+        if tags:
+            parts.append("Skills: " + ", ".join(tags))
+        location = _s(r.get("location"))
+        posted = _date(r.get("createdDate"))
+        if posted and posted.year < 2000:
+            posted = None
+        rec = _record("naukri", r.get("jobId"), r.get("title"), r.get("companyName"), location, "IN",
+                      True if "remote" in location.lower() else None, "", posted, r.get("jdURL"), "\n".join(parts),
+                      min_words=NAUKRI_MIN_WORDS, years_range=(lo, hi))
+        if rec:
+            out.append(rec)
+    out = dedupe(out)
+    rng = random.Random(seed)
+    entry = [r for r in out if r.seniority == "entry"]
+    rest = [r for r in out if r.seniority != "entry"]
+    rng.shuffle(entry)
+    rng.shuffle(rest)
+    keep = entry[: int(target * 0.6)]
+    return keep + rest[: max(0, target - len(keep))]
 
 
 def dedupe(records: list[JobRecord]) -> list[JobRecord]:

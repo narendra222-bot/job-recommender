@@ -46,6 +46,11 @@ Load jobs and build the search indexes (needs the skill list first):
    - https://huggingface.co/datasets/makenomistakesllc/tech-job-postings-9-ats (parquet) → `tech-job-postings-9-ats.parquet`
    - https://huggingface.co/datasets/NextGig-Rocks/global-job-postings-multi-ats → `nextgig_jobs_2026-06.parquet`
 2. Run `uv run python scripts/build_jobs.py` (about 4 minutes on a laptop CPU; downloads the MiniLM model once)
+3. Optional, Indian jobs: download `naukri_data_scientist.jsonl` and `naukri_software_engineer.jsonl` from
+   https://huggingface.co/datasets/muhammetakkurt/naukri-jobs-dataset into `data/raw/jobs/naukri/`, then run
+   `uv run python scripts/add_india_jobs.py` (adds 6,000 jobs: all-level sample with 60% entry level; keeps the
+   ids of existing jobs; re-running replaces only the Naukri jobs). This dataset is CC BY-NC 4.0:
+   **non-commercial use only** (fine for this student project; remove it before any commercial use).
 
 Check the learning links (only links that pass are shown in roadmaps):
 ```bash
@@ -229,3 +234,7 @@ O*NET® is a trademark of USDOL/ETA. The data was changed (filtered and given sh
 Job postings: "Tech Job Postings - 9 ATS Platforms (Sep 2026)" by makenomistakesllc and
 "Multi-ATS Job Postings Snapshot (June 2026)" by NextGig (https://www.nextgig.rocks), both CC BY 4.0,
 from Hugging Face. We kept only tech roles, removed boilerplate and joined list fields into one text.
+
+Indian job postings: "Job postings for Software Engineers and Data Scientists in Naukri" by muhammetakkurt
+(https://huggingface.co/datasets/muhammetakkurt/naukri-jobs-dataset), CC BY-NC 4.0 (non-commercial).
+We kept tech roles, a sample of 6,000 posts, joined the summary, experience range and skill tags into one text.

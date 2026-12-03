@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { BarChart3, CalendarDays, FileDown, GitCompareArrows, MessageSquareText, Briefcase, KanbanSquare, ClipboardCheck, FileUp, LayoutDashboard, LogIn, LogOut, Map, MoreHorizontal, PanelLeftClose, PanelLeftOpen, TrendingUp, X } from "lucide-react";
 import { ThemeToggle } from "./theme.jsx";
+import { useJobCount } from "./hooks.js";
 import AuthModal from "./AuthModal.jsx";
 import { Button, Modal } from "./components.jsx";
 import { AppProvider, go, useApp } from "./store.jsx";
@@ -114,6 +115,7 @@ const SHORT = { dashboard: "Home", jobs: "Jobs", roadmap: "Roadmap", application
 
 function Shell({ page }) {
   const { resume, setResume, user, logout, authOpen } = useApp();
+  const jobCount = useJobCount();
   const Page = PAGES[page];
   const initials = user?.name?.split(" ").map((p) => p[0]).slice(0, 2).join("").toUpperCase();
   const [mini, setMini] = useState(() => { try { return localStorage.getItem("careerai.sidebar") === "mini"; } catch { return false; } });
@@ -175,7 +177,7 @@ function Shell({ page }) {
       <div className="flex min-w-0 flex-1 flex-col">
         <div className="sticky top-0 z-30 flex items-center justify-between gap-3 bg-dim/85 px-4 py-3 backdrop-blur md:px-10">
           <button onClick={() => go("")} className="text-sm font-bold uppercase tracking-[0.22em] md:hidden">Career<span className="text-accent">AI</span></button>
-          <div className="hidden text-sm text-slate-500 md:block">Built on 5,116 real tech job postings</div>
+          <div className="hidden text-sm text-slate-500 md:block">{jobCount ? `Built on ${jobCount} real tech job postings` : "Built on real tech job postings"}</div>
           <div className="flex shrink-0 items-center gap-2">
             <span className="hidden sm:block"><GraderToggle /></span>
             <ThemeToggle />

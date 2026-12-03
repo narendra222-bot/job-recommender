@@ -14,3 +14,4 @@ data/models/
 frontend/dist/
 data/.app_secret
 data/eval/
+data/backups/

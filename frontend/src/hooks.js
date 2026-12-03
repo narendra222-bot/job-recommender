@@ -17,3 +17,10 @@ export function useFamilies() {
 }
 
 export const familyName = (families, id) => families.find((f) => f.id === id)?.name || id;
+
+// Total jobs in the data (sum over role families), formatted, e.g. "11,116".
+export function useJobCount() {
+  const families = useFamilies();
+  const n = families.reduce((a, f) => a + f.jobs, 0);
+  return n ? n.toLocaleString("en-US") : "";
+}

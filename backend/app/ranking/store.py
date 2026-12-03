@@ -40,6 +40,24 @@ def save_jobs(session: Session, records: list[JobRecord], tax: Taxonomy) -> int:
     return len(records)
 
 
+def replace_source(session: Session, records: list[JobRecord], tax: Taxonomy, source: str) -> int:
+    """Swap in the jobs of one source and leave every other job (and its id) alone,
+    so feedback, saved applications and evaluation pools keep pointing at the right jobs."""
+    old = select(Job.id).where(Job.source == source)
+    session.execute(delete(JobSkill).where(JobSkill.job_id.in_(old)))
+    session.execute(delete(Job).where(Job.source == source))
+    for r in records:
+        job = Job(source=r.source, source_id=r.source_id, title=r.title[:300], company=r.company[:200],
+                  location=r.location[:300], country=r.country[:60], remote=r.remote,
+                  employment_type=r.employment_type[:40], posted_at=r.posted_at, url=r.url[:600],
+                  family=r.family, seniority=r.seniority, min_years=r.min_years, text=r.text)
+        rows = summarize(extract_skills(job_sections(r.text), tax))
+        job.skills = [JobSkill(skill_id=x["skill_id"], label=x["label"], count=x["count"]) for x in rows]
+        session.add(job)
+    session.commit()
+    return len(records)
+
+
 def load_job_metas(session: Session) -> tuple[list[JobMeta], dict[int, str]]:
     """Job info for ranking, plus job id -> text for building indexes."""
     jobs = session.scalars(select(Job).options(selectinload(Job.skills)).order_by(Job.id)).all()

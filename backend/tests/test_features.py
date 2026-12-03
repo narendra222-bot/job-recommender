@@ -313,3 +313,39 @@ def test_skill_trends_equal_periods(tmp_path):
 def test_trends_endpoint(client):
     out = client.get("/api/market/trends").json()
     assert "periods" in out and "skills" in out
+
+
+def test_naukri_loader_and_replace_source(tmp_path, tax):
+    import json as _json
+    from sqlalchemy import select as _select
+    from app.db import Job
+    from app.jobs.ingest import load_naukri
+    from app.ranking.store import replace_source
+    desc = "Build and test web applications with our team. " * 8
+    rows = [{"jobId": "1", "title": "Java Developer", "companyName": "Acme", "location": "Pune", "experience": "0-2 Yrs",
+             "tagsAndSkills": "Java,SQL,Spring Boot", "jobDescription": desc + "<br>Good communication.", "createdDate": "2024-12-01 10:00:00",
+             "jdURL": "https://example.com/1"},
+            {"jobId": "1", "title": "Java Developer", "companyName": "Acme", "location": "Pune", "experience": "0-2 Yrs",
+             "tagsAndSkills": "Java", "jobDescription": desc, "createdDate": "2024-12-01", "jdURL": ""},  # same id again
+            {"jobId": "2", "title": "Senior Data Engineer", "companyName": "B", "location": "Remote", "experience": "6-10 Yrs",
+             "tagsAndSkills": "Spark", "jobDescription": desc, "createdDate": "1970-01-01", "jdURL": ""},
+            {"jobId": "3", "title": "Chef", "companyName": "C", "location": "Goa", "experience": "0-1 Yrs",
+             "tagsAndSkills": "", "jobDescription": desc, "createdDate": "2024-01-01", "jdURL": ""}]
+    f = tmp_path / "naukri_x.jsonl"
+    f.write_text("\n".join(_json.dumps(r) for r in rows), encoding="utf-8")
+    recs = load_naukri([f], target=10)
+    by_id = {r.source_id: r for r in recs}
+    assert set(by_id) == {"1", "2"}  # duplicate id and non-tech title dropped
+    assert by_id["1"].seniority == "entry" and by_id["1"].min_years == 0 and by_id["1"].country == "IN"
+    assert "Skills: Java, SQL, Spring Boot" in by_id["1"].text and "<br>" not in by_id["1"].text
+    assert by_id["2"].seniority == "senior" and by_id["2"].posted_at is None and by_id["2"].remote is True
+
+    Session = make_session_factory(f"sqlite:///{tmp_path / 'n.db'}")
+    with Session() as s:
+        s.add(Job(source="ats9", source_id="keep", title="Dev", family="software_engineering", seniority="mid", text="x"))
+        s.commit()
+        keep_id = s.scalar(_select(Job.id).where(Job.source_id == "keep"))
+        replace_source(s, recs, tax, "naukri")
+        replace_source(s, recs, tax, "naukri")  # running twice does not double the jobs
+        assert s.scalar(_select(Job.id).where(Job.source_id == "keep")) == keep_id
+        assert len(s.scalars(_select(Job).where(Job.source == "naukri")).all()) == 2

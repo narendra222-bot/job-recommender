@@ -133,6 +133,8 @@ export default function JobsPage() {
   const { resume, family, setFamily, grader } = useApp();
   const families = useFamilies();
   const [remoteOnly, setRemoteOnly] = useState(false);
+  const [country, setCountry] = useState(() => { try { return localStorage.getItem("careerai.jobsCountry") || ""; } catch { return ""; } });
+  const pickCountry = (c) => { setCountry(c); try { localStorage.setItem("careerai.jobsCountry", c); } catch { /* ignore */ } };
   const [view, setView] = useState(() => { try { return localStorage.getItem("careerai.jobsView") || "grid"; } catch { return "grid"; } });
   const pickView = (v) => { setView(v); try { localStorage.setItem("careerai.jobsView", v); } catch { /* ignore */ } };
   const [rerank, setRerank] = useState(true);
@@ -141,8 +143,8 @@ export default function JobsPage() {
   const [feedback, setFeedback] = useState({});
 
   const { data, error, loading } = useLoad(
-    () => (resume ? api.recommendations(resume.id, { k: 15, family, remote_only: remoteOnly || undefined, rerank }) : null),
-    [resume?.id, family, remoteOnly, rerank],
+    () => (resume ? api.recommendations(resume.id, { k: 15, family, remote_only: remoteOnly || undefined, country: country || undefined, rerank }) : null),
+    [resume?.id, family, remoteOnly, country, rerank],
   );
   useEffect(() => {
     if (resume) api.feedback(resume.id, grader).then(setFeedback).catch(() => setFeedback({}));
@@ -165,6 +167,10 @@ export default function JobsPage() {
           <option value="">All roles</option>
           {families.map((f) => <option key={f.id} value={f.id}>{f.name} ({f.jobs})</option>)}
         </select>
+        <select value={country} onChange={(e) => pickCountry(e.target.value)} className={select} aria-label="Where">
+          <option value="">Anywhere</option>
+          <option value="IN">India + remote</option>
+        </select>
         <label className="flex items-center gap-2 text-sm text-slate-600">
           <input type="checkbox" checked={remoteOnly} onChange={(e) => setRemoteOnly(e.target.checked)} className="accent-brand-600" /> Remote only
         </label>
@@ -183,7 +189,7 @@ export default function JobsPage() {
       <ErrorBox error={error} />
       {data?.notes?.map((n) => <p key={n} className="rounded-xl bg-amber-50 p-3 text-sm text-amber-800">⚠ {n}</p>)}
       {loading && <div className={`grid gap-4 ${view === "grid" ? "md:grid-cols-2 xl:grid-cols-3" : ""}`}>{[0, 1, 2, 3, 4, 5].map((i) => <JobSkeleton key={i} />)}</div>}
-      {!loading && data && data.results.length === 0 && <Empty title="No jobs found" text="Try another role or turn off Remote only." />}
+      {!loading && data && data.results.length === 0 && <Empty title="No jobs found" text="Try another role, Anywhere, or turn off Remote only." />}
       {!loading && data && (
         <div className={`grid gap-4 ${view === "grid" ? "md:grid-cols-2 xl:grid-cols-3" : ""}`}>
           {data.results.map((j, i) => (
