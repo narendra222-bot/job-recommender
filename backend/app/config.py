@@ -31,6 +31,9 @@ class Settings(BaseSettings):
     # otherwise a random one is created in secret_file.
     app_secret: str = ""
     secret_file: Path = PROJECT_ROOT / "data" / ".app_secret"
+    # Built frontend (cd frontend && pnpm build). When it exists the API also serves the
+    # web app, so one server (or one Docker container) runs everything.
+    static_dir: Path = PROJECT_ROOT / "frontend" / "dist"
     # Password for the team tools (evaluation, grading, feedback export). Empty = open,
     # which is fine on a laptop; ALWAYS set JR_TEAM_PASSWORD before putting the app online.
     team_password: str = ""

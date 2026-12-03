@@ -6,6 +6,7 @@ Routes live in app/routes/, shared dependencies in app/deps.py.
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
+from fastapi.staticfiles import StaticFiles
 
 from .config import Settings, settings as default_settings
 from .db import make_session_factory
@@ -47,6 +48,9 @@ def create_app(settings: Settings = default_settings, encoder: Encoder | None = 
 
     for module in (resumes, jobs, insights, feedback, account, evaluation, tracker):
         app.include_router(module.router)
+    # The web app (after the API routes, so /api/... is never shadowed).
+    if (settings.static_dir / "index.html").exists():
+        app.mount("/", StaticFiles(directory=settings.static_dir, html=True), name="web")
     return app
 
 

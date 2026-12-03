@@ -1,5 +1,7 @@
 # AI-Powered Job Recommendation and Career Intelligence Platform
 
+[![CI](https://github.com/narendra222-bot/job-recommender/actions/workflows/ci.yml/badge.svg?branch=dev)](https://github.com/narendra222-bot/job-recommender/actions/workflows/ci.yml)
+
 Course project. A student uploads a resume, and the platform:
 
 1. reads the resume (handles two-column layouts),
@@ -237,6 +239,32 @@ grade is the median (for two, the lower one). Skill F1 is skill-level per resume
    passed `scripts/check_links.py`. Otherwise the step says "No checked resource yet".
    The checker already caught a link that now redirects to another site, a 404 page, and
    sites that block automatic checks.
+
+## Run with Docker (or Podman)
+One container runs the API and the web app (FastAPI serves the built React app).
+Build the data first (skill list, jobs, indexes; see Setup), because the image copies `data/`.
+
+```bash
+podman build -t careerai .          # or: docker build -t careerai .   (~2 GB: models + index)
+podman run -p 8000:8000 \
+  -e JR_TEAM_PASSWORD='choose-a-team-password' \
+  -e JR_APP_SECRET='a-long-random-string' \
+  careerai
+# open http://127.0.0.1:8000
+```
+
+- `JR_TEAM_PASSWORD` protects the evaluation tools, grading and the feedback export. **Set it before
+  putting the app online** (empty = open, only for a laptop).
+- `JR_APP_SECRET` signs login tokens; keep it the same between restarts or everyone is logged out.
+- OCR (Tesseract) is inside the image. Ollama is not: to turn on AI explanations, run Ollama somewhere the
+  container can reach and pass `-e JR_LLM_URL=http://<host>:11434`. Without it a template explanation is used.
+- The SQLite database is inside the image, so accounts made in a container are lost when it is rebuilt.
+  For a long-running deployment mount `data/app.db` as a volume or use Postgres (`JR_DATABASE_URL`).
+
+## For the team
+- [Grading guide](docs/team/grading-guide.md): how to collect resumes (with permission) and grade jobs 0–3.
+- [User survey](docs/team/user-survey.md): questions for a 10–20 student pilot study.
+- Tests run on every push (GitHub Actions: backend tests with OCR, frontend build).
 
 ## Data credits
 This project uses O*NET 31.0 data from the U.S. Department of Labor, Employment and Training

@@ -1,0 +1,12 @@
+.git
+.venv
+**/__pycache__
+frontend/node_modules
+frontend/dist
+design
+data/raw
+data/backups
+data/uploads
+data/eval
+data/.app_secret
+data/app.db-journal
