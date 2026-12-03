@@ -36,6 +36,7 @@ class JobMeta:
     posted_at: date | None
     url: str
     skills: dict[str, str] = field(default_factory=dict)  # skill_id -> label
+    salary: str = ""
 
 
 def compute_idf(jobs: list[JobMeta]) -> dict[str, float]:
@@ -79,6 +80,10 @@ class Recommender:
         # The data is a snapshot, so "recent" means close to the newest posting.
         self.ref_date = max(dates) if dates else None
 
+    def is_old(self, job: JobMeta) -> bool:
+        """Posted more than a year before the newest post in the data (unknown dates are not old)."""
+        return bool(self.ref_date and job.posted_at and self.ref_date - job.posted_at > timedelta(days=365))
+
     def is_recent(self, job: JobMeta) -> bool:
         return bool(self.ref_date and job.posted_at and self.ref_date - job.posted_at <= timedelta(days=7))
 
@@ -92,12 +97,14 @@ class Recommender:
 
     def recommend(self, profile: Profile, k: int = 10, family: str | None = None, remote_only: bool = False,
                   country: str | None = None, pool: int = 60, weights: dict[str, float] | None = None,
-                  rerank: bool = True, rerank_top: int = 50, ce_weight: float = 0.5) -> list[dict]:
-        """rerank: rescore the top `rerank_top` jobs with the cross-encoder (if one is loaded).
+                  rerank: bool = True, rerank_top: int = 50, ce_weight: float = 0.5,
+                  hide_old: bool = False) -> list[dict]:
+        """hide_old: leave out posts more than a year older than the newest post.
+        rerank: rescore the top `rerank_top` jobs with the cross-encoder (if one is loaded).
         Final score = (1 - ce_weight) * first-stage score + ce_weight * cross-encoder score."""
         w = dict(weights or self.weights)
         query_vec = self.encoder.encode([profile.embed_text])[0]
-        filtered = bool(family or remote_only or country)
+        filtered = bool(family or remote_only or country or hide_old)
         # With filters, look deeper so enough jobs survive the filter.
         cands = self.candidates(profile, query_vec, pool * 6 if filtered else pool)
 
@@ -112,6 +119,8 @@ class Recommender:
             if remote_only and job.remote is not True:
                 continue
             if country and job.country.upper() != country.upper() and job.remote is not True:
+                continue
+            if hide_old and self.is_old(job):
                 continue
             parts = {
                 "semantic": max(0.0, self.dense.cosine(query_vec, jid)),
@@ -156,6 +165,8 @@ class Recommender:
             "seniority": job.seniority,
             "posted_at": job.posted_at.isoformat() if job.posted_at else None,
             "url": job.url,
+            "salary": job.salary,
+            "old": self.is_old(job),
             "score": round(total, 4),
             "parts": {name: round(v, 4) for name, v in parts.items()},
             "found_by": found_by,

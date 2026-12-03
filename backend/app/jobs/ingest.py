@@ -46,6 +46,7 @@ class JobRecord:
     family: str
     seniority: str
     min_years: int | None
+    salary: str = ""
 
     @property
     def words(self) -> int:
@@ -90,6 +91,46 @@ def _bool(v) -> bool | None:
     return True if s in ("true", "1", "yes") else False if s in ("false", "0", "no") else None
 
 
+_CUR = {"USD": "$", "INR": "₹", "GBP": "£", "EUR": "€", "CAD": "CA$", "AUD": "A$"}
+_PER = {"year": "year", "yearly": "year", "annual": "year", "month": "month", "monthly": "month",
+        "hour": "hour", "hourly": "hour", "week": "week", "day": "day"}
+
+
+def _num(v) -> float | None:
+    try:
+        x = float(_s(v))
+    except ValueError:
+        return None
+    return x if x > 0 and not math.isnan(x) else None
+
+
+def salary_text(lo, hi, currency, period) -> str:
+    """ "$150k–300k / year", "$16–21 / hour". Empty when there is no number."""
+    lo, hi = _num(lo), _num(hi)
+    if lo is None and hi is None:
+        return ""
+    cur = _CUR.get(_s(currency).upper(), (_s(currency).upper() + " ") if _s(currency) else "$")
+    per = _PER.get(_s(period).lower(), "")
+
+    def fmt(x: float) -> str:
+        return f"{x / 1000:.0f}k" if x >= 10000 else (f"{x:.0f}" if x >= 100 else f"{x:.2f}".rstrip("0").rstrip("."))
+
+    body = fmt(lo) if hi is None or lo == hi else fmt(hi) if lo is None else f"{fmt(lo)}–{fmt(hi)}"
+    return f"{cur}{body}" + (f" / {per}" if per else "")
+
+
+_LPA = re.compile(r"^\s*([\d.]+)\s*-\s*([\d.]+)\s*Lacs?\s*PA", re.I)
+
+
+def naukri_salary(v) -> str:
+    """ "10-20 Lacs PA" -> "₹10–20 LPA"; "Unpaid" stays; "Not disclosed" -> ""."""
+    raw = _s(v)
+    m = _LPA.match(raw)
+    if m:
+        return f"₹{m.group(1)}–{m.group(2)} LPA"
+    return "Unpaid" if raw.lower() == "unpaid" else ""
+
+
 def _record(source, source_id, title, company, location, country, remote, emp, posted, url, text,
             min_words=MIN_WORDS, years_range=None):
     title = _s(title)
@@ -116,6 +157,8 @@ def load_ats9(path: Path) -> list[JobRecord]:
                       _bool(r["is_remote"]), r["employment_type"], _date(r["posted_at"]), r["apply_url"],
                       _s(r["description_text"]))
         if rec:
+            rec.salary = salary_text(r.get("salary_min"), r.get("salary_max"), r.get("salary_currency"),
+                                     r.get("salary_period"))
             out.append(rec)
     return out
 
@@ -136,6 +179,8 @@ def load_nextgig(path: Path) -> list[JobRecord]:
         rec = _record("nextgig", source_id, r["title"], r["company_name"], location, r["country"], remote,
                       r["employment_type"], _date(r["date_posted"]), "", "\n".join(parts))
         if rec:
+            rec.salary = salary_text(r.get("salary_min"), r.get("salary_max"), r.get("salary_currency"),
+                                     r.get("salary_rate_unit"))
             out.append(rec)
     return out
 
@@ -181,6 +226,7 @@ def load_naukri(paths: list[Path], target: int = 6000, seed: int = 7) -> list[Jo
                       True if "remote" in location.lower() else None, "", posted, r.get("jdURL"), "\n".join(parts),
                       min_words=NAUKRI_MIN_WORDS, years_range=(lo, hi))
         if rec:
+            rec.salary = naukri_salary(r.get("salary"))
             out.append(rec)
     out = dedupe(out)
     rng = random.Random(seed)

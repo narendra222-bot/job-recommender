@@ -112,6 +112,19 @@ def current_user(user: User | None = Depends(current_user_optional)) -> User:
 # The X-Resume-Key header of the current request (set by a middleware in main.py),
 # so every route that opens a resume checks it without extra parameters.
 resume_key: ContextVar[str | None] = ContextVar("resume_key", default=None)
+# The X-Team-Key header (team password), set by the same middleware.
+team_key: ContextVar[str | None] = ContextVar("team_key", default=None)
+
+
+def team_ok(request: Request) -> bool:
+    """True when no team password is set (local use) or the request carries it."""
+    password = request.app.state.settings.team_password
+    return not password or hmac.compare_digest((team_key.get() or "").encode(), password.encode())
+
+
+def require_team(request: Request) -> None:
+    if not team_ok(request):
+        raise HTTPException(401, "Team password needed. Turn on Grader mode and enter the team password.")
 
 
 def resume_or_404(db, resume_id: int, user: User | None = None, trusted: bool = False) -> Resume:

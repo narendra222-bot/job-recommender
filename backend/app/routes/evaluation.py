@@ -6,17 +6,24 @@ them). Grades are saved through POST /api/feedback with kind="grade".
 
 from typing import Literal
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
 from sqlalchemy import delete, func, select
 
 from ..db import EvalPoolItem, EvalProfile, Feedback, Job, Resume, SkillLabel
-from ..deps import check_family, get_db, get_planner, get_recommender, get_taxonomy, resume_or_404
+from ..deps import check_family, get_db, get_planner, get_recommender, get_taxonomy, require_team, resume_or_404
 from ..evaluation.rankers import build_pool
 from ..jobs.families import FAMILY_NAMES
 from ..ranking.profile import build_profile
 
-router = APIRouter(prefix="/api")
+# Every evaluation route needs the team password (when one is set).
+router = APIRouter(prefix="/api", dependencies=[Depends(require_team)])
+
+
+@router.get("/eval/check")
+def check_team(request: Request):
+    """Lets the UI test the team password before showing the tools."""
+    return {"ok": True, "protected": bool(request.app.state.settings.team_password)}
 
 
 def profile_of(resume: Resume):

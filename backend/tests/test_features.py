@@ -397,3 +397,50 @@ def test_explain_leaves_soft_skills_out(client, monkeypatch):
     planner = client.app.state.planner
     soft = {s.name for s in planner.tax.skills.values() if s.type == "soft"}
     assert not soft & set(seen["m"]["missing"])
+
+
+def test_team_password_protects_team_tools(tmp_path, taxonomy_path, tax):
+    settings = Settings(database_url=f"sqlite:///{tmp_path / 't.db'}", upload_dir=tmp_path / "up",
+                        taxonomy_path=taxonomy_path, index_dir=tmp_path / "index",
+                        secret_file=tmp_path / "secret", team_password="team-secret-1")
+    Session = make_session_factory(settings.database_url)
+    with Session() as s:
+        save_jobs(s, _records(), tax)
+        build_indexes(s, settings.index_dir, FakeEncoder())
+    with TestClient(create_app(settings, encoder=FakeEncoder(), reranker=None)) as c:
+        assert c.get("/api/eval/check").status_code == 401
+        assert c.get("/api/eval/profiles").status_code == 401
+        assert c.get("/api/feedback/export").status_code == 401
+        team = {"X-Team-Key": "team-secret-1"}
+        assert c.get("/api/eval/check", headers=team).json() == {"ok": True, "protected": True}
+        assert c.get("/api/eval/check", headers={"X-Team-Key": "wrong"}).status_code == 401
+        rid = upload(c)
+        job_id = c.get("/api/jobs", params={"limit": 1}).json()[0]["id"]
+        assert c.post(f"/api/eval/profiles/{rid}", headers=team).status_code == 201
+        c.headers.pop("X-Resume-Key", None)  # another grader: no resume key, only the team password
+        grade = {"resume_id": rid, "job_id": job_id, "kind": "grade", "value": 2, "grader": "Asha"}
+        assert c.post("/api/feedback", json=grade).status_code == 401
+        assert c.post("/api/feedback", json=grade, headers=team).status_code == 200
+        assert c.get(f"/api/resumes/{rid}/feedback", params={"grader": "Asha"}, headers=team).json()[str(job_id)]["grade"] == 2
+        assert c.get(f"/api/eval/profiles/{rid}/pool", params={"grader": "Asha"}, headers=team).status_code == 200
+        assert c.get("/api/feedback/export", headers=team).status_code == 200
+        # thumbs from students do not need the team password
+        assert c.get(f"/api/resumes/{rid}").status_code == 404  # but the resume itself stays private
+
+
+def test_salary_text_formats():
+    from app.jobs.ingest import naukri_salary, salary_text
+    assert salary_text(150000, 300000, "USD", "YEAR") == "$150k–300k / year"
+    assert salary_text(15.9, 20.55, "USD", "hour") == "$15.9–20.55 / hour"
+    assert salary_text(None, None, "USD", "year") == "" and salary_text("", "nan", "", "") == ""
+    assert salary_text(90000, None, "CAD", "year") == "CA$90k / year"
+    assert naukri_salary("10-20 Lacs PA") == "₹10–20 LPA"
+    assert naukri_salary("Unpaid") == "Unpaid" and naukri_salary("Not disclosed") == ""
+
+
+def test_old_posts_flag_and_filter(client):
+    rid = upload(client)
+    out = client.get(f"/api/resumes/{rid}/recommendations", params={"k": 50, "rerank": False}).json()["results"]
+    assert all("salary" in r and "old" in r for r in out)
+    kept = client.get(f"/api/resumes/{rid}/recommendations", params={"k": 50, "rerank": False, "hide_old": True}).json()["results"]
+    assert not any(r["old"] for r in kept)

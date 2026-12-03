@@ -28,6 +28,8 @@ export const saved = {
   setResume: (r) => store("careerai.resume", r),
   grader: () => read("careerai.grader", false) || "",
   setGrader: (g) => store("careerai.grader", g || null),
+  teamKey: () => read("careerai.teamKey", false) || "",
+  setTeamKey: (k) => store("careerai.teamKey", k || null),
 };
 
 async function request(path, { method = "GET", body, form } = {}) {
@@ -37,6 +39,9 @@ async function request(path, { method = "GET", body, form } = {}) {
   // A resume uploaded without an account opens only with its secret key.
   const key = saved.resume()?.access_key;
   if (key) headers["X-Resume-Key"] = key;
+  // Team password for the evaluation tools (only sent once a grader entered it).
+  const team = saved.teamKey();
+  if (team) headers["X-Team-Key"] = team;
   let payload;
   if (form) payload = form;
   else if (body !== undefined) {
@@ -98,6 +103,7 @@ export const api = {
   evalPool: (id, grader) => request(`/api/eval/profiles/${id}/pool?${qs({ grader })}`),
   evalSkills: (id, annotator) => request(`/api/eval/profiles/${id}/skills?${qs({ annotator })}`),
   setSkillLabel: (body) => request("/api/eval/skill-labels", { method: "PUT", body }),
+  checkTeam: (key) => fetch("/api/eval/check", { headers: key ? { "X-Team-Key": key } : {} }).then((r) => r.ok),
   searchSkills: (q) => request(`/api/skills/search?${qs({ q })}`),
   applications: () => request("/api/me/applications"),
   saveApplication: (jobId, body) => request(`/api/me/applications/${jobId}`, { method: "PUT", body }),

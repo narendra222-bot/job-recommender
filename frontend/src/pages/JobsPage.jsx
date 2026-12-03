@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Briefcase, FileSearch, LayoutGrid, List, MapPin, SlidersHorizontal, ThumbsDown, ThumbsUp } from "lucide-react";
+import { Briefcase, FileSearch, LayoutGrid, List, Wallet, MapPin, SlidersHorizontal, ThumbsDown, ThumbsUp } from "lucide-react";
 import { api } from "../api.js";
 import SaveJob from "../SaveJob.jsx";
 import { Badge, Button, Card, Chip, Empty, ErrorBox, LEVEL_STYLE, PageHeader, Skeleton } from "../components.jsx";
@@ -100,7 +100,13 @@ function JobCard({ job, resumeId, feedback, setFeedback, grader, onOpen, onCheck
         {job.location && <span className="flex items-center gap-1"><MapPin className="h-3.5 w-3.5" />{job.location}</span>}
         {job.remote && <Badge className="bg-brand-50 text-brand-700">Remote</Badge>}
         <Badge className={LEVEL_STYLE[job.seniority]}>{job.seniority}</Badge>
+        {job.old && <span className="rounded-full bg-dim2 px-2 py-0.5 text-[11px] font-bold text-slate-500" title={`Posted ${job.posted_at}. It may be closed.`}>Older post</span>}
       </div>
+      {job.salary && (
+        <p className="mt-2 inline-flex w-fit items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-700">
+          <Wallet className="size-3.5" /> {job.salary}
+        </p>
+      )}
 
       <div className="mt-4 flex flex-wrap gap-1.5">
         {job.matched_skills.map((s) => <Chip key={s} kind="have">{s}</Chip>)}
@@ -133,6 +139,7 @@ export default function JobsPage() {
   const { resume, family, setFamily, grader } = useApp();
   const families = useFamilies();
   const [remoteOnly, setRemoteOnly] = useState(false);
+  const [hideOld, setHideOld] = useState(false);
   const [country, setCountry] = useState(() => { try { return localStorage.getItem("careerai.jobsCountry") || ""; } catch { return ""; } });
   const pickCountry = (c) => { setCountry(c); try { localStorage.setItem("careerai.jobsCountry", c); } catch { /* ignore */ } };
   const [view, setView] = useState(() => { try { return localStorage.getItem("careerai.jobsView") || "grid"; } catch { return "grid"; } });
@@ -143,8 +150,8 @@ export default function JobsPage() {
   const [feedback, setFeedback] = useState({});
 
   const { data, error, loading } = useLoad(
-    () => (resume ? api.recommendations(resume.id, { k: 15, family, remote_only: remoteOnly || undefined, country: country || undefined, rerank }) : null),
-    [resume?.id, family, remoteOnly, country, rerank],
+    () => (resume ? api.recommendations(resume.id, { k: 15, family, remote_only: remoteOnly || undefined, country: country || undefined, hide_old: hideOld || undefined, rerank }) : null),
+    [resume?.id, family, remoteOnly, country, hideOld, rerank],
   );
   useEffect(() => {
     if (resume) api.feedback(resume.id, grader).then(setFeedback).catch(() => setFeedback({}));
@@ -173,6 +180,9 @@ export default function JobsPage() {
         </select>
         <label className="flex items-center gap-2 text-sm text-slate-600">
           <input type="checkbox" checked={remoteOnly} onChange={(e) => setRemoteOnly(e.target.checked)} className="accent-brand-600" /> Remote only
+        </label>
+        <label className="flex items-center gap-2 text-sm text-slate-600" title="Leave out posts more than a year older than the newest ones">
+          <input type="checkbox" checked={hideOld} onChange={(e) => setHideOld(e.target.checked)} className="accent-brand-600" /> Hide older posts
         </label>
         <label className="flex items-center gap-2 text-sm text-slate-600" title="Re-score the top 50 with a cross-encoder model">
           <input type="checkbox" checked={rerank} onChange={(e) => setRerank(e.target.checked)} className="accent-brand-600" /> AI rerank

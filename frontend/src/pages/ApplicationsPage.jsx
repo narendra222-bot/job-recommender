@@ -28,6 +28,7 @@ function Card({ item, onMove, onRemove, onNote, onOpen, onDragStart }) {
           <button onClick={onOpen} className="block w-full text-left text-sm font-bold leading-snug text-ink hover:text-accent-d">{j.title}</button>
           <p className="mt-0.5 truncate text-xs text-slate-500">{j.company}</p>
           <p className="flex items-center gap-1 truncate text-xs text-slate-400"><MapPin className="size-3" />{j.remote ? "Remote" : j.location || "—"}</p>
+          {j.salary && <p className="mt-1 text-xs font-bold text-emerald-700">{j.salary}</p>}
         </div>
       </div>
       <textarea value={note} onChange={(e) => setNote(e.target.value)} onBlur={(e) => e.target.value !== item.note && onNote(e.target.value)} rows={note ? 2 : 1}

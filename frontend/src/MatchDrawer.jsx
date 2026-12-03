@@ -114,6 +114,7 @@ export function JobDrawer({ id, onClose }) {
             <p className="text-xs font-semibold uppercase tracking-wider text-brand-600">{job.family_name}</p>
             <h2 className="mt-1 text-xl font-semibold text-slate-900">{job.title}</h2>
             <p className="text-sm text-slate-500">{job.company} · {job.location || job.country}{job.posted_at && ` · posted ${job.posted_at}`}</p>
+            {job.salary && <p className="mt-2 inline-flex rounded-full bg-emerald-50 px-3 py-1 text-sm font-bold text-emerald-700">{job.salary}</p>}
           </div>
           <div className="flex flex-wrap items-center gap-2">
             {job.url && (

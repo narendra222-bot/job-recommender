@@ -8,12 +8,12 @@ The export is what the evaluation scripts read.
 
 from typing import Literal
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 
-from ..db import Feedback, Job
-from ..deps import current_user_optional, get_db, resume_or_404
+from ..db import EvalProfile, Feedback, Job
+from ..deps import current_user_optional, get_db, require_team, resume_or_404, team_ok
 
 router = APIRouter(prefix="/api")
 
@@ -27,8 +27,11 @@ class FeedbackIn(BaseModel):
 
 
 @router.post("/feedback")
-def save_feedback(body: FeedbackIn, db=Depends(get_db), user=Depends(current_user_optional)):
-    resume_or_404(db, body.resume_id, user)
+def save_feedback(body: FeedbackIn, request: Request, db=Depends(get_db), user=Depends(current_user_optional)):
+    if body.kind == "grade":
+        require_team(request)  # grades are team work; graders open evaluation resumes without their key
+    in_eval = body.kind == "grade" and db.get(EvalProfile, body.resume_id) is not None
+    resume_or_404(db, body.resume_id, user, trusted=in_eval)
     if db.get(Job, body.job_id) is None:
         raise HTTPException(404, "Job not found.")
     grader = body.grader.strip()
@@ -59,9 +62,11 @@ def save_feedback(body: FeedbackIn, db=Depends(get_db), user=Depends(current_use
 
 
 @router.get("/resumes/{resume_id}/feedback")
-def resume_feedback(resume_id: int, grader: str = "", db=Depends(get_db), user=Depends(current_user_optional)):
+def resume_feedback(resume_id: int, request: Request, grader: str = "", db=Depends(get_db),
+                    user=Depends(current_user_optional)):
     """{job_id: {"thumb": 1, "grade": 2}} for this resume (grades only for the given grader)."""
-    resume_or_404(db, resume_id, user)
+    trusted = bool(grader.strip()) and team_ok(request) and db.get(EvalProfile, resume_id) is not None
+    resume_or_404(db, resume_id, user, trusted=trusted)
     rows = db.scalars(select(Feedback).where(Feedback.resume_id == resume_id)).all()
     out: dict[int, dict] = {}
     for r in rows:
@@ -71,7 +76,7 @@ def resume_feedback(resume_id: int, grader: str = "", db=Depends(get_db), user=D
     return out
 
 
-@router.get("/feedback/export")
+@router.get("/feedback/export", dependencies=[Depends(require_team)])
 def export_feedback(kind: Literal["thumb", "grade"] | None = None, db=Depends(get_db)):
     """All feedback rows, for evaluation. No resume text or personal data is included."""
     stmt = select(Feedback).order_by(Feedback.resume_id, Feedback.job_id)

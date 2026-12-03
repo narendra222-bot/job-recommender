@@ -3,6 +3,7 @@ import { BarChart3, CalendarDays, FileDown, GitCompareArrows, MessageSquareText,
 import { ThemeToggle } from "./theme.jsx";
 import { useJobCount } from "./hooks.js";
 import AuthModal from "./AuthModal.jsx";
+import { api, saved } from "./api.js";
 import { Button, Modal } from "./components.jsx";
 import { AppProvider, go, useApp } from "./store.jsx";
 import DashboardPage from "./pages/DashboardPage.jsx";
@@ -46,19 +47,38 @@ const PAGES = { dashboard: DashboardPage, upload: UploadPage, jobs: JobsPage, ro
 function GraderModal({ onClose }) {
   const { setGrader } = useApp();
   const [name, setName] = useState("");
+  const [password, setPassword] = useState(saved.teamKey());
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  async function start(e) {
+    e.preventDefault();
+    if (!name.trim()) return;
+    setBusy(true);
+    setError("");
+    // The server says yes when the password is right, or when no team password is set (local use).
+    const ok = await api.checkTeam(password.trim()).catch(() => false);
+    setBusy(false);
+    if (!ok) return setError("Wrong team password. Ask your team lead for it.");
+    saved.setTeamKey(password.trim());
+    setGrader(name.trim());
+    onClose();
+    go("evaluation");
+  }
+  const input = "w-full rounded-xl border border-ink/15 bg-surface px-3 py-2 text-sm outline-none focus:border-accent focus:ring-4 focus:ring-accent/20";
   return (
     <Modal onClose={onClose}>
-      <h2 className="text-lg font-semibold text-slate-900">Grader mode</h2>
+      <h2 className="text-lg font-bold text-ink">Grader mode</h2>
       <p className="mt-1 text-sm text-slate-500">
         For the evaluation team. You will grade jobs for each evaluation resume:
         0 unrelated, 1 nearby field, 2 possible match, 3 strong match.
       </p>
-      <form className="mt-4 space-y-3" onSubmit={(e) => { e.preventDefault(); if (name.trim()) { setGrader(name.trim()); onClose(); go("evaluation"); } }}>
-        <input autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder="Your name"
-          className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100" />
+      <form className="mt-4 space-y-3" onSubmit={start}>
+        <input autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder="Your name" className={input} />
+        <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Team password" autoComplete="current-password" className={input} />
+        {error && <p className="text-sm text-[#b4452f]" role="alert">{error}</p>}
         <div className="flex justify-end gap-2">
           <Button type="button" variant="ghost" onClick={onClose}>Cancel</Button>
-          <Button type="submit" disabled={!name.trim()}>Start grading</Button>
+          <Button type="submit" disabled={!name.trim() || busy}>{busy ? "Checking…" : "Start grading"}</Button>
         </div>
       </form>
     </Modal>

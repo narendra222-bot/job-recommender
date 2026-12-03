@@ -42,20 +42,20 @@ def get_job(job_id: int, db=Depends(get_db)):
     return {"id": j.id, "title": j.title, "company": j.company, "location": j.location, "country": j.country,
             "remote": j.remote, "employment_type": j.employment_type, "posted_at": j.posted_at, "url": j.url,
             "family": j.family, "family_name": FAMILY_NAMES.get(j.family, j.family), "seniority": j.seniority,
-            "min_years": j.min_years, "source": j.source,
+            "min_years": j.min_years, "source": j.source, "salary": j.salary or "",
             "skills": sorted((s.label for s in j.skills), key=str.lower), "text": j.text}
 
 
 @router.get("/resumes/{resume_id}/recommendations")
 def recommend(resume_id: int, k: int = 10, family: str | None = None, remote_only: bool = False,
-              country: str | None = None, rerank: bool = True, db=Depends(get_db),
+              country: str | None = None, hide_old: bool = False, rerank: bool = True, db=Depends(get_db),
               rec=Depends(get_recommender), planner=Depends(get_planner), tax=Depends(get_taxonomy),
               user=Depends(current_user_optional)):
     check_family(family)
     resume = resume_or_404(db, resume_id, user)
     profile = build_profile([(s.name, s.text) for s in resume.sections], {s.skill_id: s.label for s in resume.skills})
     results = rec.recommend(profile, k=min(k, 50), family=family, remote_only=remote_only, country=country,
-                            rerank=rerank)
+                            rerank=rerank, hide_old=hide_old)
     # "Missing" lists learnable skills only, the same way the roadmap does:
     # no soft skills, no very broad terms, and no basics implied by what you know.
     known = {planner.label(s) for s in planner.known(set(profile.skills))}
@@ -63,7 +63,8 @@ def recommend(resume_id: int, k: int = 10, family: str | None = None, remote_onl
     skip = known | soft | TOO_BROAD
     for r in results:
         r["missing_skills"] = [m for m in r["missing_skills"] if m not in skip][:6]
-    config = {"k": k, "family": family, "remote_only": remote_only, "country": country, "weights": rec.weights,
+    config = {"k": k, "family": family, "remote_only": remote_only, "country": country, "hide_old": hide_old,
+              "weights": rec.weights,
               "level": profile.level, "reranked": rerank and rec.reranker is not None}
     db.add(RankingRun(resume_id=resume.id, config=config, results=results))
     db.commit()

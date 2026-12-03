@@ -31,7 +31,7 @@ def save_jobs(session: Session, records: list[JobRecord], tax: Taxonomy) -> int:
     for r in records:
         job = Job(source=r.source, source_id=r.source_id, title=r.title[:300], company=r.company[:200],
                   location=r.location[:300], country=r.country[:60], remote=r.remote,
-                  employment_type=r.employment_type[:40], posted_at=r.posted_at, url=r.url[:600],
+                  employment_type=r.employment_type[:40], posted_at=r.posted_at, url=r.url[:600], salary=r.salary[:80],
                   family=r.family, seniority=r.seniority, min_years=r.min_years, text=r.text)
         rows = summarize(extract_skills(job_sections(r.text), tax))
         job.skills = [JobSkill(skill_id=x["skill_id"], label=x["label"], count=x["count"]) for x in rows]
@@ -49,7 +49,7 @@ def replace_source(session: Session, records: list[JobRecord], tax: Taxonomy, so
     for r in records:
         job = Job(source=r.source, source_id=r.source_id, title=r.title[:300], company=r.company[:200],
                   location=r.location[:300], country=r.country[:60], remote=r.remote,
-                  employment_type=r.employment_type[:40], posted_at=r.posted_at, url=r.url[:600],
+                  employment_type=r.employment_type[:40], posted_at=r.posted_at, url=r.url[:600], salary=r.salary[:80],
                   family=r.family, seniority=r.seniority, min_years=r.min_years, text=r.text)
         rows = summarize(extract_skills(job_sections(r.text), tax))
         job.skills = [JobSkill(skill_id=x["skill_id"], label=x["label"], count=x["count"]) for x in rows]
@@ -65,7 +65,8 @@ def load_job_metas(session: Session) -> tuple[list[JobMeta], dict[int, str]]:
     for j in jobs:
         metas.append(JobMeta(id=j.id, title=j.title, company=j.company, location=j.location, country=j.country,
                              remote=j.remote, family=j.family, seniority=j.seniority, min_years=j.min_years,
-                             posted_at=j.posted_at, url=j.url, skills={s.skill_id: s.label for s in j.skills}))
+                             posted_at=j.posted_at, url=j.url, skills={s.skill_id: s.label for s in j.skills},
+                             salary=j.salary or ""))
         texts[j.id] = j.text
     return metas, texts
 

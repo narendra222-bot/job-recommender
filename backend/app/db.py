@@ -111,6 +111,7 @@ class Job(Base):
     employment_type: Mapped[str] = mapped_column(String(40), default="")
     posted_at: Mapped[date | None] = mapped_column(Date, nullable=True)
     url: Mapped[str] = mapped_column(String(600), default="")
+    salary: Mapped[str] = mapped_column(String(80), default="")  # as shown, e.g. "₹10–20 LPA"; "" = not given
     family: Mapped[str] = mapped_column(String(40), index=True)
     seniority: Mapped[str] = mapped_column(String(10))
     min_years: Mapped[int | None] = mapped_column(Integer, nullable=True)
@@ -245,7 +246,8 @@ class SkillLabel(Base):
 
 def _add_missing_columns(engine) -> None:
     """Tiny migration for old local databases: add columns that newer code expects."""
-    wanted = {"resumes": {"user_id": "INTEGER REFERENCES users(id)", "access_key": "VARCHAR(48)"}}
+    wanted = {"resumes": {"user_id": "INTEGER REFERENCES users(id)", "access_key": "VARCHAR(48)"},
+              "jobs": {"salary": "VARCHAR(80) DEFAULT ''"}}
     insp = inspect(engine)
     with engine.begin() as conn:
         for table, cols in wanted.items():

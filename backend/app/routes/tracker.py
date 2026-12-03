@@ -20,7 +20,8 @@ def app_out(a: Application, job: Job) -> dict:
         "job_id": job.id, "status": a.status, "note": a.note,
         "created_at": a.created_at.isoformat(), "updated_at": a.updated_at.isoformat(),
         "job": {"id": job.id, "title": job.title, "company": job.company, "location": job.location,
-                "remote": job.remote, "family": job.family, "seniority": job.seniority, "url": job.url},
+                "remote": job.remote, "family": job.family, "seniority": job.seniority, "url": job.url,
+                "salary": job.salary or ""},
     }
 
 

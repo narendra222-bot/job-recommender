@@ -31,6 +31,9 @@ class Settings(BaseSettings):
     # otherwise a random one is created in secret_file.
     app_secret: str = ""
     secret_file: Path = PROJECT_ROOT / "data" / ".app_secret"
+    # Password for the team tools (evaluation, grading, feedback export). Empty = open,
+    # which is fine on a laptop; ALWAYS set JR_TEAM_PASSWORD before putting the app online.
+    team_password: str = ""
     # Optional local LLM (Ollama) for plain-English match explanations.
     # When it is not running, a template explanation is used instead.
     llm_url: str = "http://localhost:11434"

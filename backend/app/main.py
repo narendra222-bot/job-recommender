@@ -10,7 +10,7 @@ from fastapi import FastAPI
 from .config import Settings, settings as default_settings
 from .db import make_session_factory
 from .ranking.rerank import Reranker
-from .deps import resume_key
+from .deps import resume_key, team_key
 from .routes import account, evaluation, feedback, insights, jobs, resumes, tracker
 from .search.dense import Encoder
 
@@ -38,10 +38,12 @@ def create_app(settings: Settings = default_settings, encoder: Encoder | None = 
     @app.middleware("http")
     async def read_resume_key(request, call_next):
         token = resume_key.set(request.headers.get("x-resume-key"))
+        team = team_key.set(request.headers.get("x-team-key"))
         try:
             return await call_next(request)
         finally:
             resume_key.reset(token)
+            team_key.reset(team)
 
     for module in (resumes, jobs, insights, feedback, account, evaluation, tracker):
         app.include_router(module.router)
