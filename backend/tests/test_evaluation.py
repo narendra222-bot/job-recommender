@@ -68,7 +68,7 @@ def env(tmp_path, taxonomy_path, tax):
 
 def test_eval_flow(env):
     client, Session, settings = env
-    rid = client.post("/api/resumes", files={"file": ("r.pdf", samples.two_column_pdf(), "application/pdf")}).json()["id"]
+    rid = samples.remember_key(client, client.post("/api/resumes", files={"file": ("r.pdf", samples.two_column_pdf(), "application/pdf")}))["id"]
     res = client.post(f"/api/eval/profiles/{rid}")
     assert res.status_code == 201, res.text
     assert res.json()["family"] == "data_analysis"

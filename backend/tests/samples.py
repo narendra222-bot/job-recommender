@@ -97,3 +97,11 @@ def scanned_pdf() -> bytes:
     pix.clear_with(200)
     page.insert_image(pymupdf.Rect(50, 50, 300, 300), pixmap=pix)
     return doc.tobytes()
+
+
+def remember_key(client, res):
+    """Uploads without an account need their key on later calls (X-Resume-Key)."""
+    data = res.json()
+    if data.get("access_key"):
+        client.headers["X-Resume-Key"] = data["access_key"]
+    return data

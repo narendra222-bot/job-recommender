@@ -29,7 +29,8 @@ def add_profile(resume_id: int, family: str | None = None, db=Depends(get_db), r
     """Add a resume to the evaluation set and build its 60-job grading pool."""
     check_family(family)
     # Resumes saved to an account are private (404 here), so evaluation resumes
-    # must be uploaded without logging in, which lets every grader open them.
+    # must be uploaded without logging in. Adding one needs its key; once it is in
+    # the evaluation set, every grader can open it.
     resume = resume_or_404(db, resume_id)
     if db.get(EvalProfile, resume_id):
         raise HTTPException(409, "This resume is already in the evaluation set.")
@@ -78,7 +79,7 @@ def get_pool(resume_id: int, grader: str = "", db=Depends(get_db)):
     p = db.get(EvalProfile, resume_id)
     if p is None:
         raise HTTPException(404, "Not in the evaluation set.")
-    resume = resume_or_404(db, resume_id)
+    resume = resume_or_404(db, resume_id, trusted=True)
     items = db.scalars(select(EvalPoolItem).where(EvalPoolItem.resume_id == resume_id)
                        .order_by(EvalPoolItem.position)).all()
     grades = dict(db.execute(select(Feedback.job_id, Feedback.value).where(
@@ -107,7 +108,7 @@ class LabelIn(BaseModel):
 
 @router.get("/eval/profiles/{resume_id}/skills")
 def get_skill_labels(resume_id: int, annotator: str = "", db=Depends(get_db)):
-    resume = resume_or_404(db, resume_id)
+    resume = resume_or_404(db, resume_id, trusted=db.get(EvalProfile, resume_id) is not None)
     labels = {r.skill_id: r for r in db.scalars(select(SkillLabel).where(
         SkillLabel.resume_id == resume_id, SkillLabel.annotator == annotator.strip())).all()}
     extracted = {s.skill_id for s in resume.skills}
@@ -124,7 +125,7 @@ def get_skill_labels(resume_id: int, annotator: str = "", db=Depends(get_db)):
 
 @router.put("/eval/skill-labels")
 def set_skill_label(body: LabelIn, db=Depends(get_db), tax=Depends(get_taxonomy)):
-    resume = resume_or_404(db, body.resume_id)
+    resume = resume_or_404(db, body.resume_id, trusted=db.get(EvalProfile, body.resume_id) is not None)
     sid = body.skill if body.skill in tax.skills else tax.lookup(body.skill)
     if sid is None:
         raise HTTPException(400, f"\"{body.skill}\" is not in the skill list. Add it to aliases.yaml if it should be.")

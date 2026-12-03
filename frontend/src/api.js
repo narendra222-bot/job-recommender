@@ -34,6 +34,9 @@ async function request(path, { method = "GET", body, form } = {}) {
   const headers = {};
   const token = saved.token();
   if (token) headers.Authorization = `Bearer ${token}`;
+  // A resume uploaded without an account opens only with its secret key.
+  const key = saved.resume()?.access_key;
+  if (key) headers["X-Resume-Key"] = key;
   let payload;
   if (form) payload = form;
   else if (body !== undefined) {

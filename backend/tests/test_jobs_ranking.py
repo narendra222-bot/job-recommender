@@ -119,7 +119,7 @@ def client(tmp_path, taxonomy_path, tax):
 
 
 def test_recommendations_for_data_resume(client):
-    rid = client.post("/api/resumes", files={"file": ("r.pdf", samples.two_column_pdf(), "application/pdf")}).json()["id"]
+    rid = samples.remember_key(client, client.post("/api/resumes", files={"file": ("r.pdf", samples.two_column_pdf(), "application/pdf")}))["id"]
     body = client.get(f"/api/resumes/{rid}/recommendations?k=3").json()
     assert body["your_level"] == "entry"
     top = body["results"][0]
@@ -134,7 +134,7 @@ def test_recommendations_for_data_resume(client):
 
 
 def test_recommendation_filters(client):
-    rid = client.post("/api/resumes", files={"file": ("r.pdf", samples.two_column_pdf(), "application/pdf")}).json()["id"]
+    rid = samples.remember_key(client, client.post("/api/resumes", files={"file": ("r.pdf", samples.two_column_pdf(), "application/pdf")}))["id"]
     res = client.get(f"/api/resumes/{rid}/recommendations?family=devops_cloud").json()["results"]
     assert res and all(r["family"] == "devops_cloud" for r in res)
     res = client.get(f"/api/resumes/{rid}/recommendations?remote_only=true").json()["results"]
@@ -156,5 +156,5 @@ def test_recommendations_without_indexes(tmp_path, taxonomy_path):
     settings = Settings(database_url=f"sqlite:///{tmp_path / 't.db'}", upload_dir=tmp_path / "up",
                         taxonomy_path=taxonomy_path, index_dir=tmp_path / "missing")
     with TestClient(create_app(settings, encoder=FakeEncoder(), reranker=None)) as c:
-        rid = c.post("/api/resumes", files={"file": ("r.txt", samples.plain_text(), "text/plain")}).json()["id"]
+        rid = samples.remember_key(c, c.post("/api/resumes", files={"file": ("r.txt", samples.plain_text(), "text/plain")}))["id"]
         assert c.get(f"/api/resumes/{rid}/recommendations").status_code == 503

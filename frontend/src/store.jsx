@@ -65,8 +65,17 @@ export function AppProvider({ children }) {
     } else {
       dropPrivateResume();
     }
-    const id = new URLSearchParams(window.location.search).get("resume");
-    if (id) api.resume(id).then(setResume).catch(() => {});
+    // Resumes saved on this device before keys existed cannot be opened any more.
+    const kept = saved.resume();
+    if (kept && !kept.owned && !kept.access_key) setResume(null);
+    // Share links: ?resume=12&key=... (the key is needed for resumes without an account).
+    const q = new URLSearchParams(window.location.search);
+    const id = q.get("resume");
+    if (id) {
+      const key = q.get("key");
+      if (key) saved.setResume({ id: Number(id), access_key: key, owned: false, skills: [], sections: [], warnings: [] });
+      api.resume(id).then(setResume).catch(() => {});
+    }
   }, [setResume]);
 
   // Load the tracker whenever the user changes.

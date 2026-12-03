@@ -35,6 +35,7 @@ class ResumeOut(BaseModel):
     file_type: str
     uploaded_at: str
     owned: bool  # saved to an account
+    access_key: str = ""  # keep it to open this resume again without an account
     contact: dict
     warnings: list[str]
     columns_per_page: list[int]
@@ -59,6 +60,7 @@ def to_out(r: Resume) -> ResumeOut:
         file_type=r.file_type,
         uploaded_at=r.uploaded_at.isoformat(),
         owned=r.user_id is not None,
+        access_key=r.access_key or "",
         contact=r.contact or {},
         warnings=r.warnings or [],
         columns_per_page=[p["columns"] for p in (r.parse_debug or {}).get("pages", [])],

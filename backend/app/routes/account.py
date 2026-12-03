@@ -8,7 +8,7 @@ from sqlalchemy import delete, select
 
 from ..auth import hash_password, make_token, verify_password
 from ..db import ProgressItem, Resume, User
-from ..deps import check_family, current_user, get_db, get_planner, secret
+from ..deps import check_family, current_user, get_db, get_planner, resume_or_404, secret
 
 router = APIRouter(prefix="/api")
 
@@ -71,10 +71,9 @@ def my_resumes(db=Depends(get_db), user=Depends(current_user)):
 
 @router.post("/me/resumes/{resume_id}/claim")
 def claim_resume(resume_id: int, db=Depends(get_db), user=Depends(current_user)):
-    """Save a resume that was uploaded before logging in to this account."""
-    resume = db.get(Resume, resume_id)
-    if resume is None or (resume.user_id is not None and resume.user_id != user.id):
-        raise HTTPException(404, "Resume not found.")
+    """Save a resume that was uploaded before logging in to this account.
+    Needs the resume's key (X-Resume-Key), so nobody can claim someone else's upload."""
+    resume = resume_or_404(db, resume_id, user)
     resume.user_id = user.id
     db.commit()
     return {"ok": True}

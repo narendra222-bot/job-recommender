@@ -1,6 +1,9 @@
 """Shared FastAPI dependencies. Heavy objects (models, indexes, demand tables)
 are built on first use and kept in app.state."""
 
+import hmac
+from contextvars import ContextVar
+
 from fastapi import Depends, HTTPException, Request
 
 from .auth import load_secret, read_token
@@ -106,11 +109,22 @@ def current_user(user: User | None = Depends(current_user_optional)) -> User:
     return user
 
 
-def resume_or_404(db, resume_id: int, user: User | None = None) -> Resume:
-    """A resume that belongs to an account is only visible to that account.
-    Resumes uploaded without logging in (demos, grading) are open by id."""
+# The X-Resume-Key header of the current request (set by a middleware in main.py),
+# so every route that opens a resume checks it without extra parameters.
+resume_key: ContextVar[str | None] = ContextVar("resume_key", default=None)
+
+
+def resume_or_404(db, resume_id: int, user: User | None = None, trusted: bool = False) -> Resume:
+    """A resume saved to an account is only visible to that account. A resume
+    uploaded without an account needs its secret key (X-Resume-Key header).
+    `trusted`: resumes already in the team's evaluation set (team tools)."""
     resume = db.get(Resume, resume_id)
-    if resume is None or (resume.user_id is not None and (user is None or user.id != resume.user_id)):
+    if resume is None:
+        raise HTTPException(404, "Resume not found.")
+    if resume.user_id is not None:
+        if user is None or user.id != resume.user_id:
+            raise HTTPException(404, "Resume not found.")
+    elif not trusted and not (resume.access_key and hmac.compare_digest(resume_key.get() or "", resume.access_key)):
         raise HTTPException(404, "Resume not found.")
     return resume
 

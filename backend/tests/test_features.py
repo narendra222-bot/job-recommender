@@ -31,7 +31,7 @@ def upload(client, headers=None):
     files = {"file": ("ravi.pdf", samples.two_column_pdf(), "application/pdf")}
     res = client.post("/api/resumes", files=files, headers=headers or {})
     assert res.status_code == 201, res.text
-    return res.json()["id"]
+    return samples.remember_key(client, res)["id"]
 
 
 def register(client, email="ravi@example.com"):
@@ -349,3 +349,37 @@ def test_naukri_loader_and_replace_source(tmp_path, tax):
         replace_source(s, recs, tax, "naukri")  # running twice does not double the jobs
         assert s.scalar(_select(Job.id).where(Job.source_id == "keep")) == keep_id
         assert len(s.scalars(_select(Job).where(Job.source == "naukri")).all()) == 2
+
+
+def test_anonymous_resume_needs_its_key(client):
+    files = {"file": ("ravi.pdf", samples.two_column_pdf(), "application/pdf")}
+    out = client.post("/api/resumes", files=files).json()
+    rid, key = out["id"], out["access_key"]
+    assert len(key) >= 24
+    client.headers.pop("X-Resume-Key", None)
+    assert client.get(f"/api/resumes/{rid}").status_code == 404           # guessing the id is not enough
+    assert client.get(f"/api/resumes/{rid}/readiness").status_code == 404
+    bad = {"X-Resume-Key": "x" * 32}
+    assert client.get(f"/api/resumes/{rid}", headers=bad).status_code == 404
+    good = {"X-Resume-Key": key}
+    assert client.get(f"/api/resumes/{rid}", headers=good).status_code == 200
+    assert client.get(f"/api/resumes/{rid}/readiness", headers=good).status_code == 200
+
+
+def test_claim_needs_the_key(client):
+    out = client.post("/api/resumes", files={"file": ("r.pdf", samples.two_column_pdf(), "application/pdf")}).json()
+    client.headers.pop("X-Resume-Key", None)
+    h = register(client, "claimer@example.com")
+    assert client.post(f"/api/me/resumes/{out['id']}/claim", headers=h).status_code == 404
+    ok = client.post(f"/api/me/resumes/{out['id']}/claim", headers={**h, "X-Resume-Key": out["access_key"]})
+    assert ok.status_code == 200
+    assert client.get(f"/api/resumes/{out['id']}", headers=h).json()["owned"] is True
+
+
+def test_explanation_skips_repeated_skill_names():
+    from app.explain import template_text
+    m = {"job": {"title": "Analyst", "company": "", "seniority": "entry", "family_name": "Data"}, "skill_match": 40,
+         "good_match": False, "have": ["SQL"], "implied": [], "missing": ["SAP Business Intelligence", "Tableau", "SAP"],
+         "level": {"note": "Your level matches this job."}}
+    t = template_text(m)
+    assert "followed by Tableau." in t and ", SAP." not in t

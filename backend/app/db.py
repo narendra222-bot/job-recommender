@@ -4,6 +4,7 @@ Rule from the paper: save every middle result with where it came from,
 so a bad parse can be inspected later instead of silently reaching the user.
 """
 
+import secrets
 from datetime import date, datetime, timezone
 from pathlib import Path
 
@@ -11,6 +12,10 @@ from sqlalchemy import (JSON, Boolean, Date, DateTime, ForeignKey, Integer, Stri
                         create_engine, inspect, text)
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship, sessionmaker
 
+
+
+def new_access_key() -> str:
+    return secrets.token_urlsafe(24)
 
 class Base(DeclarativeBase):
     pass
@@ -38,6 +43,9 @@ class Resume(Base):
     user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), nullable=True,
                                                 index=True)
     filename: Mapped[str] = mapped_column(String(255))
+    # Secret for resumes uploaded without an account: only a browser that has
+    # this key can open the resume (ids are easy to guess, keys are not).
+    access_key: Mapped[str] = mapped_column(String(48), default=new_access_key)
     file_type: Mapped[str] = mapped_column(String(10))  # pdf / docx / txt
     stored_path: Mapped[str] = mapped_column(String(500))
     uploaded_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
@@ -237,7 +245,7 @@ class SkillLabel(Base):
 
 def _add_missing_columns(engine) -> None:
     """Tiny migration for old local databases: add columns that newer code expects."""
-    wanted = {"resumes": {"user_id": "INTEGER REFERENCES users(id)"}}
+    wanted = {"resumes": {"user_id": "INTEGER REFERENCES users(id)", "access_key": "VARCHAR(48)"}}
     insp = inspect(engine)
     with engine.begin() as conn:
         for table, cols in wanted.items():
@@ -247,6 +255,9 @@ def _add_missing_columns(engine) -> None:
             for name, ddl in cols.items():
                 if name not in have:
                     conn.execute(text(f"ALTER TABLE {table} ADD COLUMN {name} {ddl}"))
+        if insp.has_table("resumes"):  # old resumes get a key too
+            for (rid,) in conn.execute(text("SELECT id FROM resumes WHERE access_key IS NULL OR access_key = ''")).all():
+                conn.execute(text("UPDATE resumes SET access_key = :k WHERE id = :i"), {"k": new_access_key(), "i": rid})
 
 
 def make_session_factory(database_url: str):

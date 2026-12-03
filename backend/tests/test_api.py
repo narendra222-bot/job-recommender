@@ -36,7 +36,7 @@ def test_upload_and_fetch_resume(client):
     files = {"file": ("ravi.pdf", samples.two_column_pdf(), "application/pdf")}
     res = client.post("/api/resumes", files=files)
     assert res.status_code == 201, res.text
-    body = res.json()
+    body = samples.remember_key(client, res)
     assert body["columns_per_page"] == [2]
     names = [s["name"] for s in body["sections"]]
     assert {"skills", "education", "experience", "projects"} <= set(names)

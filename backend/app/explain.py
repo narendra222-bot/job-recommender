@@ -28,10 +28,20 @@ def _list(xs, n=6):
     return ", ".join(xs[:n]) if xs else "none"
 
 
+def _distinct(names: list[str]) -> list[str]:
+    """Drop names that repeat a longer one ("SAP" after "SAP Business Intelligence")."""
+    out: list[str] = []
+    for n in names:
+        low = n.lower()
+        if not any(low in o.lower() or o.lower() in low for o in out):
+            out.append(n)
+    return out
+
+
 def template_text(m: dict) -> str:
     """Explanation built from the match result without any model."""
     j = m["job"]
-    have, missing = m["have"] + m["implied"], m["missing"]
+    have, missing = _distinct(m["have"] + m["implied"]), _distinct(m["missing"])
     if m["good_match"]:
         first = f"This {j['title']} role is a good match: you already have {m['skill_match']}% of the skills it asks for"
     else:
