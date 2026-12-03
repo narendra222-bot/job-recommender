@@ -10,6 +10,8 @@ export function AppProvider({ children }) {
   const [family, setFamily] = useState("");
   const [grader, setGraderState] = useState(saved.grader);
   const [authOpen, setAuthOpen] = useState(false);
+  // job_id -> status for the logged-in user's application tracker
+  const [applied, setApplied] = useState({});
 
   const setResume = useCallback((r) => {
     setResumeState(r);
@@ -67,6 +69,23 @@ export function AppProvider({ children }) {
     if (id) api.resume(id).then(setResume).catch(() => {});
   }, [setResume]);
 
+  // Load the tracker whenever the user changes.
+  useEffect(() => {
+    if (!user) return setApplied({});
+    api.applications().then((r) => setApplied(Object.fromEntries(r.items.map((a) => [a.job_id, a.status])))).catch(() => {});
+  }, [user]);
+
+  const trackJob = useCallback(async (jobId, status) => {
+    if (status) await api.saveApplication(jobId, { status });
+    else await api.removeApplication(jobId);
+    setApplied((m) => {
+      const next = { ...m };
+      if (status) next[jobId] = status;
+      else delete next[jobId];
+      return next;
+    });
+  }, []);
+
   // Refresh the stored resume (it may have been claimed or changed).
   const refreshResume = useCallback(async () => {
     if (resume) setResume(await api.resume(resume.id));
@@ -76,6 +95,7 @@ export function AppProvider({ children }) {
     resume, setResume, refreshResume,
     user, loginWith, logout,
     family, setFamily,
+    applied, trackJob,
     grader, setGrader,
     authOpen, openAuth: () => setAuthOpen(true), closeAuth: () => setAuthOpen(false),
   };

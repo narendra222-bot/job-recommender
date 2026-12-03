@@ -1,10 +1,11 @@
 """Skill gaps, roadmap, readiness, what-if and the resume-vs-job checker."""
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy import select
 
 from ..db import Job, ProgressItem, Resume, Roadmap, User
 from ..deps import (check_family, current_user_optional, get_db, get_job_index, get_planner, resume_or_404)
+from ..explain import explain
 from ..gaps.insights import GOOD_MATCH, what_if
 from ..gaps.resume_check import quality_checks, quality_score
 from ..jobs.families import FAMILY_NAMES, LEVELS
@@ -156,6 +157,17 @@ def match_check(resume_id: int, job_id: int, db=Depends(get_db), planner=Depends
         "checks": checks,
         "tips": tips[:5],
     }
+
+
+_EXPLAIN_CACHE: dict = {}
+
+
+@router.get("/resumes/{resume_id}/explain/{job_id}")
+def explain_match(resume_id: int, job_id: int, request: Request, db=Depends(get_db), planner=Depends(get_planner),
+                  index=Depends(get_job_index), user=Depends(current_user_optional)):
+    """Plain-English explanation of one match (local LLM if running, else a template)."""
+    m = match_check(resume_id, job_id, db=db, planner=planner, index=index, user=user)
+    return explain(m, request.app.state.settings, _EXPLAIN_CACHE, (resume_id, job_id))
 
 
 @router.get("/catalogue/stats")

@@ -177,6 +177,24 @@ class ProgressItem(Base):
     done_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
 
 
+class Application(Base):
+    """A job the student saved, and how far their application got."""
+
+    __tablename__ = "applications"
+    __table_args__ = (UniqueConstraint("user_id", "job_id"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    job_id: Mapped[int] = mapped_column(ForeignKey("jobs.id", ondelete="CASCADE"), index=True)
+    status: Mapped[str] = mapped_column(String(12), default="saved")  # see APPLICATION_STATUSES
+    note: Mapped[str] = mapped_column(String(1000), default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now, onupdate=_now)
+
+
+APPLICATION_STATUSES = ("saved", "applied", "interview", "offer", "rejected")
+
+
 class EvalProfile(Base):
     """A resume in the evaluation set, with the role family used for its random jobs."""
 

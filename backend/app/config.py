@@ -29,6 +29,11 @@ class Settings(BaseSettings):
     # otherwise a random one is created in secret_file.
     app_secret: str = ""
     secret_file: Path = PROJECT_ROOT / "data" / ".app_secret"
+    # Optional local LLM (Ollama) for plain-English match explanations.
+    # When it is not running, a template explanation is used instead.
+    llm_url: str = "http://localhost:11434"
+    llm_model: str = "qwen2.5:3b"
+    llm_timeout: float = 60.0
 
 
 settings = Settings()

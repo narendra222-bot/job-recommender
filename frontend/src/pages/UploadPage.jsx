@@ -1,17 +1,46 @@
-import { useRef, useState } from "react";
-import { ArrowRight, CheckCircle2, FileText, Lock, UploadCloud } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ArrowRight, Check, CheckCircle2, FileText, Loader2, Lock, UploadCloud } from "lucide-react";
 import { api } from "../api.js";
 import { Button, Card, Chip, ErrorBox, PageHeader, SectionTitle, Spinner } from "../components.jsx";
 import { go, useApp } from "../store.jsx";
 
 const TYPE_LABEL = { tool: "Tools & languages", concept: "Concepts", soft: "Soft skills" };
-const STEPS = ["Reading the file", "Finding sections", "Matching skills"];
+const STEPS = ["Reading the file", "Finding the columns and sections", "Matching skills to 7,636 known skills", "Saving your profile"];
+
+// Step list shown while the resume is being read. The server does it in one
+// call, so steps move on a timer and the last one waits for the answer.
+function ReadingSteps() {
+  const [step, setStep] = useState(0);
+  useEffect(() => {
+    const t = setInterval(() => setStep((x) => Math.min(x + 1, STEPS.length - 1)), 900);
+    return () => clearInterval(t);
+  }, []);
+  return (
+    <div className="mx-auto mt-6 max-w-sm text-left" onClick={(e) => e.stopPropagation()}>
+      <div className="mb-4 h-1.5 overflow-hidden rounded-full bg-dim2">
+        <div className="h-full rounded-full bg-accent transition-[width] duration-700" style={{ width: `${((step + 1) / (STEPS.length + 1)) * 100}%` }} />
+      </div>
+      <ol className="space-y-2.5">
+        {STEPS.map((s, i) => (
+          <li key={s} className={`flex items-center gap-3 text-sm transition duration-500 ${i <= step ? "opacity-100" : "translate-y-1 opacity-30"}`}>
+            <span className={`grid size-6 shrink-0 place-items-center rounded-full text-[11px] font-bold ${
+              i < step ? "bg-ink text-surface" : i === step ? "bg-accent text-ink" : "bg-dim2 text-slate-400"}`}>
+              {i < step ? <Check className="size-3.5" /> : i === step ? <Loader2 className="size-3.5 animate-spin" /> : i + 1}
+            </span>
+            <span className={i === step ? "font-bold text-ink" : "text-slate-600"}>{s}</span>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
 
 export default function UploadPage() {
   const { resume, setResume, user, openAuth } = useApp();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   const [drag, setDrag] = useState(false);
+  const [fresh, setFresh] = useState(false); // just uploaded: animate the skills in
   const input = useRef(null);
 
   async function upload(file) {
@@ -19,7 +48,10 @@ export default function UploadPage() {
     setBusy(true);
     setError(null);
     try {
-      setResume(await api.uploadResume(file));
+      // Keep the steps on screen long enough to read, even when parsing is fast.
+      const [r] = await Promise.all([api.uploadResume(file), new Promise((ok) => setTimeout(ok, 1600))]);
+      setResume(r);
+      setFresh(true);
     } catch (e) {
       setError(e);
     } finally {
@@ -45,13 +77,11 @@ export default function UploadPage() {
       >
         <input ref={input} type="file" accept=".pdf,.docx,.txt" className="hidden" onChange={(e) => upload(e.target.files[0])} />
         <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-50">
-          <UploadCloud className="h-7 w-7 text-brand-600" />
+          <UploadCloud className={`h-7 w-7 text-brand-600 ${busy ? "animate-bounce" : ""}`} />
         </div>
         <p className="font-semibold text-slate-800">Drop your resume here, or click to choose a file</p>
         <p className="mt-1 text-sm text-slate-500">Max 5 MB · {user ? "Saved privately to your account" : "Log in to save it to your account"}</p>
-        {busy && (
-          <div className="mx-auto mt-5 flex max-w-sm justify-center"><Spinner label={`${STEPS.join(" · ")}...`} /></div>
-        )}
+        {busy && <ReadingSteps />}
       </div>
       <ErrorBox error={error} />
 
@@ -92,10 +122,10 @@ export default function UploadPage() {
                   <div key={type}>
                     <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">{TYPE_LABEL[type] || type}</p>
                     <div className="flex flex-wrap gap-1.5">
-                      {skills.map((s) => (
-                        <Chip key={s.skill_id} kind={type === "soft" ? "soft" : "brand"} title={`Written as: ${s.matched.join(", ")} · in ${s.sections.join(", ")}`}>
+                      {skills.map((s, k) => (
+                        <span key={s.skill_id} className={fresh ? "animate-rise" : ""} style={fresh ? { animationDelay: `${k * 70}ms` } : undefined}><Chip kind={type === "soft" ? "soft" : "brand"} title={`Written as: ${s.matched.join(", ")} · in ${s.sections.join(", ")}`}>
                           {s.label}
-                        </Chip>
+                        </Chip></span>
                       ))}
                     </div>
                   </div>

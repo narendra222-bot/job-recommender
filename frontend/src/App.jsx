@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { BarChart3, Briefcase, ClipboardCheck, FileUp, LayoutDashboard, LogIn, LogOut, Map, TrendingUp, X } from "lucide-react";
+import { BarChart3, Briefcase, KanbanSquare, ClipboardCheck, FileUp, LayoutDashboard, LogIn, LogOut, Map, TrendingUp, X } from "lucide-react";
 import AuthModal from "./AuthModal.jsx";
 import { Button, Modal } from "./components.jsx";
 import { AppProvider, go, useApp } from "./store.jsx";
@@ -10,6 +10,7 @@ import RoadmapPage from "./pages/RoadmapPage.jsx";
 import ProgressPage from "./pages/ProgressPage.jsx";
 import MarketPage from "./pages/MarketPage.jsx";
 import EvaluationPage from "./pages/EvaluationPage.jsx";
+import ApplicationsPage from "./pages/ApplicationsPage.jsx";
 import Landing from "./landing/Landing.jsx";
 import LoginPage from "./LoginPage.jsx";
 import sample from "./landing/sample.json";
@@ -20,6 +21,7 @@ const NAV = [
     { id: "jobs", label: "Matching jobs", icon: Briefcase },
     { id: "roadmap", label: "Skill roadmap", icon: Map },
     { id: "progress", label: "Progress", icon: TrendingUp },
+    { id: "applications", label: "Applications", icon: KanbanSquare },
   ] },
   { group: "Explore", items: [
     { id: "market", label: "Job market", icon: BarChart3 },
@@ -29,7 +31,7 @@ const NAV = [
     { id: "evaluation", label: "Evaluation", icon: ClipboardCheck },
   ] },
 ];
-const PAGES = { dashboard: DashboardPage, upload: UploadPage, jobs: JobsPage, roadmap: RoadmapPage, progress: ProgressPage, market: MarketPage, evaluation: EvaluationPage };
+const PAGES = { dashboard: DashboardPage, upload: UploadPage, jobs: JobsPage, roadmap: RoadmapPage, progress: ProgressPage, market: MarketPage, evaluation: EvaluationPage, applications: ApplicationsPage };
 
 function GraderModal({ onClose }) {
   const { setGrader } = useApp();

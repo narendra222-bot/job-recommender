@@ -1,8 +1,26 @@
 // "Check my fit": compare the current resume with one job.
-import { ExternalLink, Lightbulb } from "lucide-react";
+import { ExternalLink, Lightbulb, Sparkles } from "lucide-react";
 import { api } from "./api.js";
+import SaveJob from "./SaveJob.jsx";
 import { Badge, Chip, Drawer, ErrorBox, LEVEL_STYLE, Ring, STATUS_STYLE, SectionTitle, Spinner } from "./components.jsx";
 import { useLoad } from "./store.jsx";
+
+// "Why this job": local AI text when Ollama runs, otherwise a plain summary.
+function WhyCard({ resumeId, jobId }) {
+  const { data, error } = useLoad(() => api.explain(resumeId, jobId), [resumeId, jobId]);
+  if (error) return null;
+  return (
+    <div className="relative overflow-hidden rounded-2xl bg-ink p-5 text-surface">
+      <div className="pointer-events-none absolute -right-10 -top-10 size-36 rounded-full bg-accent/20 animate-[pulse_4s_ease-in-out_infinite]" />
+      <p className="relative mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-accent">
+        <Sparkles className="size-4" /> Why this job
+        {data && <span className="rounded-full bg-white/10 px-2 py-0.5 text-[10px] tracking-normal text-surface/70">{data.source === "llm" ? `AI · ${data.model} (on this computer)` : "Summary"}</span>}
+      </p>
+      {data ? <p className="relative text-[15px] leading-relaxed text-surface/90">{data.text}</p>
+        : <div className="relative space-y-2"><div className="h-3 w-full animate-pulse rounded bg-white/10" /><div className="h-3 w-4/5 animate-pulse rounded bg-white/10" /><div className="h-3 w-3/5 animate-pulse rounded bg-white/10" /></div>}
+    </div>
+  );
+}
 
 export function MatchDrawer({ resumeId, jobId, onClose }) {
   const { data, error } = useLoad(() => api.match(resumeId, jobId), [resumeId, jobId]);
@@ -29,10 +47,12 @@ export function MatchDrawer({ resumeId, jobId, onClose }) {
             </div>
           </div>
 
+          <WhyCard resumeId={resumeId} jobId={jobId} />
+
           {data.tips.length > 0 && (
-            <div className="rounded-2xl bg-amber-50 p-4">
-              <p className="mb-2 flex items-center gap-1.5 text-sm font-semibold text-amber-900"><Lightbulb className="h-4 w-4" /> What to do</p>
-              <ul className="list-disc space-y-1 pl-5 text-sm text-amber-900">
+            <div className="rounded-2xl bg-accent-l p-4">
+              <p className="mb-2 flex items-center gap-1.5 text-sm font-bold text-accent-d"><Lightbulb className="h-4 w-4" /> What to do</p>
+              <ul className="list-disc space-y-1 pl-5 text-sm text-accent-d">
                 {data.tips.map((t) => <li key={t}>{t}</li>)}
               </ul>
             </div>
@@ -94,11 +114,14 @@ export function JobDrawer({ id, onClose }) {
             <h2 className="mt-1 text-xl font-semibold text-slate-900">{job.title}</h2>
             <p className="text-sm text-slate-500">{job.company} · {job.location || job.country}{job.posted_at && ` · posted ${job.posted_at}`}</p>
           </div>
-          {job.url && (
-            <a href={job.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-xl bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700">
-              Apply on company site <ExternalLink className="h-4 w-4" />
-            </a>
-          )}
+          <div className="flex flex-wrap items-center gap-2">
+            {job.url && (
+              <a href={job.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-full bg-ink px-5 py-2.5 text-sm font-bold text-surface hover:-translate-y-0.5 transition">
+                Apply on company site <ExternalLink className="h-4 w-4" />
+              </a>
+            )}
+            <SaveJob jobId={job.id} size="md" />
+          </div>
           <div className="flex flex-wrap gap-1.5">{job.skills.map((s) => <Chip key={s}>{s}</Chip>)}</div>
           <pre className="whitespace-pre-wrap font-sans text-sm leading-relaxed text-slate-700">{job.text}</pre>
           <p className="text-xs text-slate-400">Source dataset: {job.source}</p>

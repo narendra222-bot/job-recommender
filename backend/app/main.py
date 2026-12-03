@@ -10,7 +10,7 @@ from fastapi import FastAPI
 from .config import Settings, settings as default_settings
 from .db import make_session_factory
 from .ranking.rerank import Reranker
-from .routes import account, evaluation, feedback, insights, jobs, resumes
+from .routes import account, evaluation, feedback, insights, jobs, resumes, tracker
 from .search.dense import Encoder
 
 
@@ -33,7 +33,7 @@ def create_app(settings: Settings = default_settings, encoder: Encoder | None = 
         yield
 
     app = FastAPI(title="CareerAI Job Recommender API", version="0.2.0", lifespan=lifespan)
-    for module in (resumes, jobs, insights, feedback, account, evaluation):
+    for module in (resumes, jobs, insights, feedback, account, evaluation, tracker):
         app.include_router(module.router)
     return app
 

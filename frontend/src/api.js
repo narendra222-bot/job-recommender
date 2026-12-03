@@ -73,6 +73,7 @@ export const api = {
   readiness: (id) => request(`/api/resumes/${id}/readiness`),
   whatIf: (id, family, skills) => request(`/api/resumes/${id}/whatif?${qs({ family, skills, top: 8 })}`),
   match: (id, jobId) => request(`/api/resumes/${id}/match/${jobId}`),
+  explain: (id, jobId) => request(`/api/resumes/${id}/explain/${jobId}`),
   job: (id) => request(`/api/jobs/${id}`),
   market: (family) => request(`/api/market?${qs({ family, top: 20 })}`),
   feedback: (id, grader) => request(`/api/resumes/${id}/feedback?${qs({ grader })}`),
@@ -92,4 +93,7 @@ export const api = {
   evalSkills: (id, annotator) => request(`/api/eval/profiles/${id}/skills?${qs({ annotator })}`),
   setSkillLabel: (body) => request("/api/eval/skill-labels", { method: "PUT", body }),
   searchSkills: (q) => request(`/api/skills/search?${qs({ q })}`),
+  applications: () => request("/api/me/applications"),
+  saveApplication: (jobId, body) => request(`/api/me/applications/${jobId}`, { method: "PUT", body }),
+  removeApplication: (jobId) => request(`/api/me/applications/${jobId}`, { method: "DELETE" }),
 };

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Briefcase, FileSearch, MapPin, SlidersHorizontal, ThumbsDown, ThumbsUp } from "lucide-react";
 import { api } from "../api.js";
+import SaveJob from "../SaveJob.jsx";
 import { Badge, Button, Card, Chip, Empty, ErrorBox, LEVEL_STYLE, PageHeader, Skeleton } from "../components.jsx";
 import { useFamilies } from "../hooks.js";
 import { JobDrawer, MatchDrawer } from "../MatchDrawer.jsx";
@@ -93,6 +94,7 @@ function JobCard({ job, resumeId, feedback, setFeedback, grader, onOpen, onCheck
         </div>
         <div className="flex items-center gap-2">
           <Feedback resumeId={resumeId} jobId={job.job_id} value={feedback} onChange={setFeedback} grader={grader} />
+          <SaveJob jobId={job.job_id} />
           <Button size="sm" variant="ghost" onClick={onCheck}><FileSearch className="h-3.5 w-3.5" /> Check my fit</Button>
         </div>
       </div>

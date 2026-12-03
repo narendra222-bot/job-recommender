@@ -172,3 +172,58 @@ def test_progress_raises_readiness(client):
     client.put("/api/me/progress", json={"skill": "Docker", "done": False}, headers=h)
     assert len(client.get("/api/me/progress", headers=h).json()) == 2
     assert client.put("/api/me/progress", json={"skill": "Not a skill", "done": True}, headers=h).status_code == 400
+
+
+def test_application_tracker(client):
+    h = register(client)
+    job_id = client.get("/api/jobs", params={"limit": 1}).json()[0]["id"]
+    assert client.get("/api/me/applications").status_code == 401  # login needed
+    assert client.get("/api/me/applications", headers=h).json()["items"] == []
+
+    res = client.put(f"/api/me/applications/{job_id}", json={}, headers=h)
+    assert res.status_code == 200 and res.json()["status"] == "saved"
+    res = client.put(f"/api/me/applications/{job_id}", json={"status": "interview", "note": " HR call Monday "}, headers=h)
+    assert res.json()["status"] == "interview" and res.json()["note"] == "HR call Monday"
+    # status change keeps the note; one row per job
+    res = client.put(f"/api/me/applications/{job_id}", json={"status": "offer"}, headers=h)
+    assert res.json()["note"] == "HR call Monday"
+    items = client.get("/api/me/applications", headers=h).json()["items"]
+    assert len(items) == 1 and items[0]["job"]["id"] == job_id
+
+    assert client.put(f"/api/me/applications/{job_id}", json={"status": "dreaming"}, headers=h).status_code == 400
+    assert client.put("/api/me/applications/999999", json={}, headers=h).status_code == 404
+    # another student cannot see it
+    other = register(client, "bob@example.com")
+    assert client.get("/api/me/applications", headers=other).json()["items"] == []
+    assert client.delete(f"/api/me/applications/{job_id}", headers=other).status_code == 404
+    assert client.delete(f"/api/me/applications/{job_id}", headers=h).status_code == 204
+    assert client.get("/api/me/applications", headers=h).json()["items"] == []
+
+
+def test_explain_falls_back_and_uses_llm(client, monkeypatch):
+    from app import explain as ex
+    from app.routes import insights
+    rid = upload(client)
+    job_id = client.get("/api/jobs", params={"limit": 1}).json()[0]["id"]
+    insights._EXPLAIN_CACHE.clear()
+
+    monkeypatch.setattr(ex, "llm_text", lambda *a, **k: None)  # model not running
+    out = client.get(f"/api/resumes/{rid}/explain/{job_id}").json()
+    assert out["source"] == "template" and "skills it asks for" in out["text"]
+
+    seen = {}
+    def fake_llm(m, url, model, timeout):
+        seen["facts"] = m
+        return "You fit this job."
+    monkeypatch.setattr(ex, "llm_text", fake_llm)
+    out = client.get(f"/api/resumes/{rid}/explain/{job_id}").json()
+    assert out == {"text": "You fit this job.", "source": "llm", "model": "qwen2.5:3b"}
+    assert seen["facts"]["job"]["id"] == job_id
+    assert client.get(f"/api/resumes/{rid}/explain/999999").status_code == 404
+
+
+def test_llm_text_returns_none_when_ollama_is_down():
+    from app.explain import llm_text
+    m = {"job": {"title": "t", "company": "c", "seniority": "entry", "family_name": "f"}, "skill_match": 50,
+         "have": [], "implied": [], "missing": [], "level": {"note": "ok"}}
+    assert llm_text(m, "http://127.0.0.1:9", "x", 0.5) is None
