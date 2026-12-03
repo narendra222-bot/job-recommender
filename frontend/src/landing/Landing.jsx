@@ -2,7 +2,7 @@
 // numbers come live from the API; the hero cards, what-if demo and sample
 // matches use a saved result for one sample resume (sample.json).
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, ArrowUpRight, FileUp, Gauge, Map, Menu, Minus, Plus, Route, ScanSearch, SlidersHorizontal, Trophy, X } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check, FileUp, Gauge, Map, Menu, Minus, Plus, Route, ScanSearch, SlidersHorizontal, Trophy, X } from "lucide-react";
 import { api } from "../api.js";
 import { go, useApp } from "../store.jsx";
 import sample from "./sample.json";
@@ -11,10 +11,14 @@ const IMG = "/img/";
 const TEAM = [["GN", "Guvvala Venkata Narendra"], ["PK", "Pramod Kashyap"], ["HV", "Amminigari Harsha Vardhan"], ["DS", "Devang Singh"], ["RJ", "Rajveer Jain"]];
 const SKILLS = ["Python", "SQL", "React", "Power BI", "Docker", "AWS", "Figma", "Java", "Tableau", "Kubernetes", "TypeScript", "Excel", "pandas", "Node.js"];
 const STEPS = [
-  { icon: FileUp, title: "Upload", text: "Drop a PDF or DOCX. Two-column layouts are fine." },
-  { icon: ScanSearch, title: "Read skills", text: "Skills like pandas, SQL and Power BI are found in every section." },
-  { icon: Trophy, title: "Rank jobs", text: "5,116 jobs scored by meaning, skills, level and date." },
-  { icon: Route, title: "Plan", text: "Missing skills in order, with free links we checked." },
+  { icon: FileUp, title: "Upload", text: "Drop your resume once. That is the only input we need.", img: "feat-desk",
+    points: ["PDF, DOCX or TXT, up to 5 MB", "Two-column layouts are read in the right order", "Saved privately to your account"] },
+  { icon: ScanSearch, title: "Read skills", text: "We read every section and pick out the skills you have, the way you wrote them.", img: "login",
+    points: ["7,636 known skills with their other names", "Common words are filtered out, so \"Excel\" in a sentence is not a skill", "Finds skills in projects and experience, not only the Skills list"] },
+  { icon: Trophy, title: "Rank jobs", text: "5,116 real tech jobs are scored against your profile, and every score shows its reasons.", img: "feat-dashboard",
+    points: ["Meaning 45% · Skills 35% · Level 15% · Date 5%", "An AI model re-checks the top jobs", "Fresher-friendly jobs are not pushed down"] },
+  { icon: Route, title: "Plan", text: "The skills you are missing, in the order you should learn them, with free links.", img: "cta-mountains",
+    points: ["Basics first, using a prerequisite map", "See how many more jobs each skill opens", "67 learning links checked by a script and by hand"] },
 ];
 const FEATURES = [
   { icon: Gauge, title: "Readiness score", text: "One number per career path. How much of what employers ask for you already have.", to: "dashboard" },
@@ -192,26 +196,132 @@ function Hero({ stats }) {
   );
 }
 
+// "How it works": the section sticks while you scroll. On the right, the steps
+// sit on a half ring that turns, bringing each step to the front in turn;
+// on the left, the details of the step at the front.
 function Steps() {
+  const ref = useRef(null);
+  const [p, setP] = useState(0); // 0..1 scroll progress through the section
+  useEffect(() => {
+    const onScroll = () => {
+      const el = ref.current;
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      const total = r.height - window.innerHeight;
+      setP(total > 0 ? Math.min(1, Math.max(0, -r.top / total)) : 0);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => { window.removeEventListener("scroll", onScroll); window.removeEventListener("resize", onScroll); };
+  }, []);
+  const n = STEPS.length;
+  // Each step rests at the front for a while, then the ring turns to the next.
+  const raw = p * (n - 1);
+  const k = Math.min(Math.floor(raw), n - 2);
+  const f = raw - k;
+  const t = Math.min(1, Math.max(0, (f - 0.35) / 0.3));
+  const pos = k + t * t * (3 - 2 * t); // 0 .. 3 with pauses
+  const active = Math.round(pos);
+  const step = STEPS[active];
+  const GAP = 42; // degrees between steps on the ring
+  const jump = (i) => {
+    const el = ref.current;
+    if (!el) return;
+    const top = el.getBoundingClientRect().top + window.scrollY;
+    window.scrollTo({ top: top + (i / (n - 1)) * (el.offsetHeight - window.innerHeight) + 2, behavior: "smooth" });
+  };
+
   return (
-    <section id="how" className="bg-surface py-[clamp(4rem,9vw,7rem)]">
-      <div className="mx-auto max-w-[90rem] px-[clamp(1.25rem,5vw,5rem)]">
-        <Reveal className="mx-auto max-w-2xl text-center"><Eyebrow>How it works</Eyebrow><H2>Four steps, about one minute</H2></Reveal>
-        <div className="relative mt-14">
-          <div className="absolute left-[12.5%] right-[12.5%] top-8 hidden h-px bg-ink/10 md:block"><span className="absolute inset-y-0 left-0 block bg-accent animate-[stepbar_8s_cubic-bezier(.6,0,.3,1)_infinite]" /></div>
-          <ol className="relative grid gap-5 md:grid-cols-4">
-            {STEPS.map((s, i) => (
-              <Reveal as="li" key={s.title} delay={i * 90} className="flex flex-col items-center text-center">
-                <span className="relative grid size-16 place-items-center rounded-full border bg-surface shadow-[0_10px_30px_-16px_rgba(22,22,22,.35)] animate-[stepon_8s_ease_infinite]" style={{ animationDelay: `${i * 2 - 0.2}s` }}>
-                  <s.icon className="size-6" />
-                  <span className="absolute -right-1 -top-1 grid size-6 place-items-center rounded-full bg-ink text-[0.7rem] font-bold text-surface">{i + 1}</span>
-                </span>
-                <div className="mt-5 w-full rounded-[1.25rem] border bg-surface p-5 animate-[stepon_8s_ease_infinite]" style={{ animationDelay: `${i * 2 - 0.2}s` }}>
-                  <h3 className="text-lg font-bold">{s.title}</h3><p className="mt-2 text-sm leading-relaxed text-slate-500">{s.text}</p>
-                </div>
-              </Reveal>
-            ))}
-          </ol>
+    <section id="how" className="bg-surface">
+      {/* phones: a simple list */}
+      <div className="px-5 py-16 md:hidden">
+        <Eyebrow>How it works</Eyebrow><H2>Four steps, about one minute</H2>
+        <ol className="mt-8 grid gap-4">
+          {STEPS.map((s, i) => (
+            <li key={s.title} className="rounded-[1.25rem] border border-ink/10 p-5">
+              <div className="flex items-center gap-3"><span className="grid size-10 place-items-center rounded-full bg-ink text-surface"><s.icon className="size-5" /></span>
+                <h3 className="text-lg font-bold"><span className="mr-2 text-accent">0{i + 1}</span>{s.title}</h3></div>
+              <p className="mt-3 text-sm text-slate-500">{s.text}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+
+      {/* tablets and up: sticky half ring */}
+      <div ref={ref} className="relative hidden md:block" style={{ height: `${n * 85 + 40}vh` }}>
+        <div className="sticky top-0 grid h-screen grid-cols-[1fr_1fr] overflow-hidden">
+          <div className="flex flex-col justify-center pl-[clamp(1.25rem,5vw,5rem)] pr-6">
+            <Eyebrow>How it works</Eyebrow>
+            <h2 className="text-[clamp(1.8rem,3vw,2.6rem)] font-bold leading-[1.02] tracking-[-0.05em] text-slate-400">Four steps, about one minute</h2>
+
+            <div key={active} className="mt-10 max-w-xl">
+              <div className="flex items-end gap-4 animate-rise">
+                <span className="text-[clamp(4.5rem,9vw,8rem)] font-bold leading-[0.8] tracking-[-0.07em] text-accent">0{active + 1}</span>
+                <span className="pb-2 text-sm font-bold uppercase tracking-[0.16em] text-slate-400">of 0{n}</span>
+              </div>
+              <h3 className="mt-6 text-[clamp(2.2rem,4vw,3.6rem)] font-bold leading-none tracking-[-0.055em] text-ink animate-rise [animation-delay:.06s]">{step.title}</h3>
+              <p className="mt-4 text-lg leading-relaxed text-slate-500 animate-rise [animation-delay:.12s]">{step.text}</p>
+              <ul className="mt-6 grid gap-2.5">
+                {step.points.map((t, i) => (
+                  <li key={t} className="flex items-start gap-3 animate-rise" style={{ animationDelay: `${0.18 + i * 0.07}s` }}>
+                    <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-accent-l text-accent-d"><Check className="size-3.5" /></span>
+                    <span className="text-ink/80">{t}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="mt-10 flex items-center gap-2">
+              {STEPS.map((s, i) => (
+                <button key={s.title} onClick={() => jump(i)} aria-label={`Step ${i + 1}: ${s.title}`}
+                  className={`h-1.5 rounded-full transition-all duration-500 ${i === active ? "w-12 bg-ink" : "w-6 bg-ink/15 hover:bg-ink/30"}`} />
+              ))}
+              <span className="ml-3 text-xs text-slate-400">Scroll to turn the ring</span>
+            </div>
+          </div>
+
+          {/* the ring: its centre sits on the right edge, so only the left half shows */}
+          <div className="relative">
+            <div className="absolute left-full top-1/2 [--R:clamp(15rem,30vw,25rem)]">
+              {/* photo of the step, inside the ring */}
+              <div className="absolute size-[calc(var(--R)*1.3)] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-full bg-ink">
+                {STEPS.map((s, i) => (
+                  <img key={s.img} src={`/img/${s.img}@1080.webp`} alt="" className={`absolute inset-0 size-full object-cover transition duration-700 ${i === active ? "scale-100 opacity-70" : "scale-110 opacity-0"}`} />
+                ))}
+                <div className="absolute inset-0 bg-gradient-to-r from-ink/40 to-transparent" />
+              </div>
+              {/* track, progress arc and a slow dashed loop */}
+              <svg className="absolute -translate-x-1/2 -translate-y-1/2 overflow-visible" style={{ width: "calc(var(--R)*2)", height: "calc(var(--R)*2)" }} viewBox="0 0 200 200">
+                <circle cx="100" cy="100" r="100" fill="none" stroke="#161616" strokeOpacity=".08" strokeWidth="1.2" vectorEffect="non-scaling-stroke" />
+                <circle cx="100" cy="100" r="100" fill="none" stroke="#b98b6e" strokeWidth="3" vectorEffect="non-scaling-stroke" strokeLinecap="round"
+                  pathLength="360" strokeDasharray={`${pos * GAP + 1} 360`} transform="translate(200 0) scale(-1 1)" />
+                <g className="origin-center animate-[spin_60s_linear_infinite]">
+                  <circle cx="100" cy="100" r="80" fill="none" stroke="#b98b6e" strokeOpacity=".5" strokeWidth="1" strokeDasharray="2 6" vectorEffect="non-scaling-stroke" />
+                </g>
+              </svg>
+              {/* the steps on the ring */}
+              <div className="absolute" style={{ transform: `rotate(${-pos * GAP}deg)` }}>
+                {STEPS.map((s, i) => {
+                  const on = i === active;
+                  const a = i * GAP;
+                  return (
+                    <button key={s.title} onClick={() => jump(i)} aria-label={`Step ${i + 1}: ${s.title}`}
+                      className="absolute left-0 top-0" style={{ transform: `rotate(${a}deg) translateX(calc(var(--R) * -1)) rotate(${pos * GAP - a}deg)` }}>
+                      <span className={`relative grid -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border transition-all duration-500 ${
+                        on ? "size-24 border-accent bg-ink text-accent shadow-[0_0_0_10px_rgba(185,139,110,.18),0_24px_50px_-20px_rgba(22,22,22,.6)]"
+                          : "size-16 border-ink/10 bg-surface text-ink/60 shadow-[0_12px_30px_-18px_rgba(22,22,22,.4)] hover:text-ink"}`}>
+                        <s.icon className={on ? "size-9" : "size-6"} />
+                        <span className={`absolute -right-1 -top-1 grid size-7 place-items-center rounded-full text-[11px] font-bold ${on ? "bg-accent text-ink" : "bg-ink text-surface"}`}>{i + 1}</span>
+                        {on && <span className="absolute inset-[-14px] rounded-full border border-accent/40 animate-[ping_2.4s_cubic-bezier(0,0,.2,1)_infinite]" />}
+                      </span>
+                      <span className={`absolute right-[calc(100%+2.5rem)] top-0 -translate-y-1/2 whitespace-nowrap text-sm font-bold transition duration-500 ${on ? "opacity-0" : "text-slate-400 opacity-100"}`}>{s.title}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
