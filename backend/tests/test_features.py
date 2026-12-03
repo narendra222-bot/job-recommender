@@ -253,3 +253,29 @@ def test_plan_endpoint(client):
     out = client.get(f"/api/resumes/{rid}/plan", params={"family": fam, "hours": 8}).json()
     assert out["hours_per_week"] == 8 and out["family"] == fam
     assert all(w["hours"] <= 8 for w in out["weeks"])
+
+
+def test_interview_bank_and_sets():
+    from app.config import Settings
+    from app.gaps.interview import build_set, load_bank, questions_for
+    bank = load_bank(str(Settings().interview_path))
+    sql = questions_for("SQL", bank)
+    assert sql[0]["source"] == "bank" and "JOIN" in sql[0]["q"] and len(sql[0]["points"]) >= 2
+    # aliases share the SQL questions; unknown skills get general questions
+    assert questions_for("PostgreSQL", bank)[0]["q"] == sql[0]["q"]
+    gen = questions_for("Snowflake", bank)
+    assert gen[0]["source"] == "general" and "Snowflake" in gen[0]["q"]
+    out = build_set(["SQL", "Python"], ["PostgreSQL", "Tableau"], bank)
+    have, learn, hr = out["sections"]
+    assert len(have["questions"]) == 4 and hr["kind"] == "hr" and len(hr["questions"]) >= 3
+    assert all(q["skill"] != "PostgreSQL" for q in learn["questions"])  # same questions as SQL: asked once
+    ids = [q["id"] for s in out["sections"] for q in s["questions"]]
+    assert len(ids) == len(set(ids))
+
+
+def test_interview_endpoint(client):
+    rid = upload(client)
+    fam = client.get(f"/api/resumes/{rid}/readiness").json()["roles"][0]["family"]
+    out = client.get(f"/api/resumes/{rid}/interview", params={"family": fam}).json()
+    assert [s["kind"] for s in out["sections"]] == ["have", "learn", "hr"]
+    assert client.get(f"/api/resumes/{rid}/interview", params={"family": "nope"}).status_code in (400, 404, 422)

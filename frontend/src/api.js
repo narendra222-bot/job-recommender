@@ -71,6 +71,7 @@ export const api = {
   recommendations: (id, params) => request(`/api/resumes/${id}/recommendations?${qs(params)}`),
   roadmap: (id, family, maxSteps = 8) => request(`/api/resumes/${id}/roadmap?${qs({ family, max_steps: maxSteps })}`),
   readiness: (id) => request(`/api/resumes/${id}/readiness`),
+  interview: (id, family) => request(`/api/resumes/${id}/interview?${qs({ family })}`),
   plan: (id, family, hours) => request(`/api/resumes/${id}/plan?${qs({ family, hours })}`),
   whatIf: (id, family, skills) => request(`/api/resumes/${id}/whatif?${qs({ family, skills, top: 8 })}`),
   match: (id, jobId) => request(`/api/resumes/${id}/match/${jobId}`),

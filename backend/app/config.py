@@ -25,6 +25,8 @@ class Settings(BaseSettings):
     prerequisites_path: Path = PROJECT_ROOT / "data" / "taxonomy" / "prerequisites.yaml"
     catalogue_path: Path = PROJECT_ROOT / "data" / "catalogue" / "resources.yaml"
     link_checks_path: Path = PROJECT_ROOT / "data" / "catalogue" / "link_checks.json"
+    # Hand-written interview practice questions
+    interview_path: Path = PROJECT_ROOT / "data" / "interview" / "questions.yaml"
     # Login tokens are signed with this. Set JR_APP_SECRET in production;
     # otherwise a random one is created in secret_file.
     app_secret: str = ""

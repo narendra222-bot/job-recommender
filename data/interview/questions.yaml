@@ -1,0 +1,306 @@
+# Interview practice questions. Hand-written for common skills in our job data.
+# level: basic / intermediate. points: what a good answer should mention.
+# aliases: other names the skill list uses for the same skill.
+
+skills:
+  Python:
+    aliases: []
+    questions:
+      - q: What is the difference between a list and a tuple in Python?
+        level: basic
+        points: ["Lists can be changed (mutable), tuples cannot", "Tuples can be dict keys and are a bit faster", "Use a tuple for fixed records and a list for collections that grow"]
+      - q: What does a list comprehension do? Give an example.
+        level: basic
+        points: ["Builds a list from another iterable in one line", "Example: [x * x for x in nums if x > 0]", "Often clearer than a loop with append"]
+      - q: How do you handle errors in Python?
+        level: intermediate
+        points: ["try / except with specific exception types", "finally for clean-up", "Raise your own errors with clear messages", "Do not hide errors with a bare except"]
+  SQL:
+    aliases: [PostgreSQL, MySQL, Microsoft SQL Server]
+    questions:
+      - q: What is the difference between INNER JOIN and LEFT JOIN?
+        level: basic
+        points: ["INNER JOIN keeps only rows that match in both tables", "LEFT JOIN keeps every row from the left table", "Missing right-side values become NULL"]
+      - q: What is the difference between WHERE and HAVING?
+        level: basic
+        points: ["WHERE filters rows before grouping", "HAVING filters groups after GROUP BY", "HAVING can use aggregates like COUNT or SUM"]
+      - q: How would you find the second highest salary in a table?
+        level: intermediate
+        points: ["Use a window function like DENSE_RANK() and pick rank 2", "Or: SELECT MAX(salary) WHERE salary < (SELECT MAX(salary))", "Think about ties and NULLs"]
+  Java:
+    aliases: []
+    questions:
+      - q: What is the difference between an interface and an abstract class?
+        level: basic
+        points: ["A class can implement many interfaces but extend one class", "Abstract classes can hold state and constructors", "Interfaces describe a contract; default methods allow shared code"]
+      - q: What is the difference between == and equals() in Java?
+        level: basic
+        points: ["== compares references for objects", "equals() compares content when overridden", "Strings should be compared with equals()"]
+      - q: How does a HashMap work?
+        level: intermediate
+        points: ["Uses hashCode() to pick a bucket", "equals() to find the key in the bucket", "Average O(1) get and put", "Keys need consistent hashCode and equals"]
+  JavaScript:
+    aliases: []
+    questions:
+      - q: What is the difference between let, const and var?
+        level: basic
+        points: ["let and const are block scoped; var is function scoped", "const cannot be reassigned (objects can still change inside)", "Prefer const then let; avoid var"]
+      - q: What is a Promise and how does async/await relate to it?
+        level: intermediate
+        points: ["A Promise is a value that arrives later (pending, fulfilled or rejected)", "async functions always return Promises", "await pauses until the Promise settles; use try/catch for errors"]
+      - q: What is the difference between == and ===?
+        level: basic
+        points: ["=== checks value and type with no conversion", "== converts types first and can surprise you", "Use === by default"]
+  TypeScript:
+    aliases: []
+    questions:
+      - q: Why use TypeScript instead of plain JavaScript?
+        level: basic
+        points: ["Catches type mistakes before running the code", "Better editor help and refactoring", "Types act as documentation"]
+      - q: What is the difference between an interface and a type alias?
+        level: intermediate
+        points: ["Both describe object shapes", "Interfaces can be extended and merged", "Type aliases can also name unions and other types"]
+  React:
+    aliases: []
+    questions:
+      - q: What are props and state in React?
+        level: basic
+        points: ["Props are inputs passed from the parent and are read-only", "State is data a component owns and can change", "Changing state re-renders the component"]
+      - q: What does useEffect do and when does it run?
+        level: intermediate
+        points: ["Runs side effects after render (fetching data, timers)", "The dependency array controls when it runs again", "Return a clean-up function to undo the effect"]
+      - q: Why do list items need a key?
+        level: basic
+        points: ["Keys help React match items between renders", "Use a stable id, not the array index, if the list can change", "Wrong keys cause bugs and slow updates"]
+  Node.js:
+    aliases: [Express.js]
+    questions:
+      - q: What is the event loop in Node.js?
+        level: intermediate
+        points: ["Node runs JavaScript on one thread", "Slow work like I/O is handed off and its callback runs later", "Never block the loop with heavy CPU work"]
+      - q: How would you build a simple REST API in Node?
+        level: basic
+        points: ["Use a framework like Express", "Define routes for GET / POST / PUT / DELETE", "Validate input and return proper status codes"]
+  HTML:
+    aliases: [CSS]
+    questions:
+      - q: What is semantic HTML and why does it matter?
+        level: basic
+        points: ["Tags that describe meaning: header, nav, main, article, button", "Helps screen readers and search engines", "Easier to style and maintain"]
+      - q: What is the CSS box model?
+        level: basic
+        points: ["Content, then padding, then border, then margin", "box-sizing: border-box puts padding and border inside the width", "Margins between blocks can collapse"]
+  Git:
+    aliases: [GitHub]
+    questions:
+      - q: What is the difference between git merge and git rebase?
+        level: intermediate
+        points: ["Merge joins histories with a merge commit", "Rebase replays your commits on top of another branch for a straight history", "Do not rebase commits others already pulled"]
+      - q: How do you undo your last commit?
+        level: basic
+        points: ["git reset --soft HEAD~1 keeps the changes staged", "git revert makes a new commit that undoes it (safe after pushing)", "Check git log before and after"]
+  Docker:
+    aliases: []
+    questions:
+      - q: What is the difference between an image and a container?
+        level: basic
+        points: ["An image is a read-only template", "A container is a running instance of an image", "Many containers can start from one image"]
+      - q: What goes into a Dockerfile?
+        level: basic
+        points: ["A base image (FROM)", "Copy files and install dependencies (COPY / RUN)", "The start command (CMD)", "Order steps so the cache is reused"]
+  Kubernetes:
+    aliases: []
+    questions:
+      - q: What are a Pod, a Deployment and a Service?
+        level: intermediate
+        points: ["A Pod runs one or more containers together", "A Deployment keeps a number of Pods running and handles updates", "A Service gives Pods a stable address and load balancing"]
+      - q: Why would a team use Kubernetes?
+        level: basic
+        points: ["Runs containers across many machines", "Restarts failed containers and scales up and down", "Rolling updates without downtime"]
+  AWS:
+    aliases: [Amazon Web Services]
+    questions:
+      - q: What are EC2, S3 and Lambda used for?
+        level: basic
+        points: ["EC2 is a virtual server", "S3 stores files (objects)", "Lambda runs code on demand without managing servers"]
+      - q: What is IAM and why does it matter?
+        level: intermediate
+        points: ["Controls who can do what in the account", "Give each user or service the least access it needs", "Never put access keys in code"]
+  Microsoft Azure:
+    aliases: [Azure]
+    questions:
+      - q: Which Azure services would you use to host a web app and its database?
+        level: basic
+        points: ["App Service (or a container service) for the app", "Azure SQL Database or Cosmos DB for data", "Storage accounts for files"]
+  Linux:
+    aliases: [Bash]
+    questions:
+      - q: Which commands would you use to find a file and search inside files?
+        level: basic
+        points: ["find to locate files by name or time", "grep to search text inside files", "Pipes join commands, e.g. ps aux | grep python"]
+      - q: What do file permissions like 755 mean?
+        level: basic
+        points: ["Three digits for owner / group / others", "4 = read, 2 = write, 1 = execute (added up per digit)", "755 = owner can do all; others can read and run"]
+  RESTful API:
+    aliases: [REST, REST API]
+    questions:
+      - q: What makes an API RESTful?
+        level: basic
+        points: ["Resources have URLs", "HTTP verbs say the action (GET POST PUT DELETE)", "Stateless requests", "Proper status codes like 200 201 400 404"]
+      - q: What is the difference between PUT and PATCH?
+        level: intermediate
+        points: ["PUT replaces the whole resource", "PATCH changes only some fields", "PUT should be idempotent"]
+  Machine Learning:
+    aliases: [Artificial Intelligence]
+    questions:
+      - q: What is overfitting and how do you reduce it?
+        level: basic
+        points: ["The model learns the training data too closely and fails on new data", "Use more data, simpler models or regularisation", "Check with a validation set or cross-validation"]
+      - q: What is the difference between classification and regression?
+        level: basic
+        points: ["Classification predicts a category", "Regression predicts a number", "Different metrics: accuracy / F1 vs RMSE / MAE"]
+      - q: Why are precision and recall sometimes better than accuracy?
+        level: intermediate
+        points: ["Accuracy hides problems when classes are unbalanced", "Precision = how many predicted positives are right", "Recall = how many real positives were found"]
+  Statistics:
+    aliases: []
+    questions:
+      - q: What is the difference between mean and median, and when do you prefer the median?
+        level: basic
+        points: ["Mean is the average; median is the middle value", "The median is not pulled by outliers", "Use the median for skewed data like salaries"]
+      - q: What does a p-value tell you?
+        level: intermediate
+        points: ["How likely data this extreme is if there is really no effect", "A small p-value is evidence against the null hypothesis", "It is not the chance that the hypothesis is true"]
+  pandas:
+    aliases: [Pandas]
+    questions:
+      - q: How do you handle missing values in a pandas DataFrame?
+        level: basic
+        points: ["Find them with isna().sum()", "Drop with dropna() or fill with fillna()", "Choose based on why the data is missing"]
+      - q: What is the difference between merge and concat?
+        level: intermediate
+        points: ["merge joins tables on key columns like SQL joins", "concat stacks DataFrames along rows or columns", "Check the result shape after both"]
+  Microsoft Excel:
+    aliases: [Excel]
+    questions:
+      - q: What is the difference between VLOOKUP and XLOOKUP?
+        level: basic
+        points: ["VLOOKUP only looks to the right and needs a column number", "XLOOKUP can look in any direction and returns a default if not found", "XLOOKUP is easier to maintain"]
+      - q: When would you use a pivot table?
+        level: basic
+        points: ["To summarise large data by groups quickly", "e.g. sales by region and month", "Can be refreshed when the data changes"]
+  Microsoft Power BI:
+    aliases: [Power BI]
+    questions:
+      - q: What is the difference between a measure and a calculated column in Power BI?
+        level: intermediate
+        points: ["A calculated column is stored for every row", "A measure is calculated on the fly for the current filters", "Prefer measures for totals and ratios"]
+      - q: How do you build a dashboard that people actually use?
+        level: basic
+        points: ["Start from the questions the users ask", "Few clear visuals with the key number on top", "Filters and drill-down for detail"]
+  Tableau:
+    aliases: []
+    questions:
+      - q: What is the difference between dimensions and measures in Tableau?
+        level: basic
+        points: ["Dimensions are categories (region, product)", "Measures are numbers you aggregate (sales)", "Dimensions split the view; measures fill it"]
+      - q: What is a calculated field? Give an example.
+        level: basic
+        points: ["A new field made from a formula", "e.g. profit ratio = SUM(Profit) / SUM(Sales)", "Used in views and filters like any field"]
+  Data Visualization:
+    aliases: [Data Analysis]
+    questions:
+      - q: How do you choose the right chart?
+        level: basic
+        points: ["Line for change over time", "Bar for comparing categories", "Scatter for relationships between two numbers", "Avoid 3D and too many colours"]
+      - q: Walk me through how you would analyse a new dataset.
+        level: intermediate
+        points: ["Understand the question first", "Clean data and check missing values / outliers", "Explore with summaries and charts", "Share findings with a clear story"]
+  ETL:
+    aliases: [Data Pipelines]
+    questions:
+      - q: What do the three steps of ETL mean?
+        level: basic
+        points: ["Extract data from sources", "Transform it (clean, join, reshape)", "Load it into a warehouse or database"]
+      - q: How do you make a data pipeline reliable?
+        level: intermediate
+        points: ["Make steps safe to re-run (idempotent)", "Validate data and alert on failures", "Log and monitor each run"]
+  Apache Spark:
+    aliases: [PySpark]
+    questions:
+      - q: Why use Spark instead of pandas?
+        level: basic
+        points: ["Spark spreads work over many machines for very large data", "pandas works in the memory of one machine", "Spark is lazy and plans work before running"]
+      - q: What is the difference between a transformation and an action in Spark?
+        level: intermediate
+        points: ["Transformations (filter, map) build a plan and are lazy", "Actions (count, collect, write) run the plan", "Too many collects pull data to the driver"]
+  Agile:
+    aliases: [Scrum, JIRA]
+    questions:
+      - q: What happens in a Scrum sprint?
+        level: basic
+        points: ["Sprint planning picks work for 1-4 weeks", "Daily stand-up for progress and blockers", "Review shows the work; retrospective improves the process"]
+      - q: How do you handle a requirement that changes mid-sprint?
+        level: intermediate
+        points: ["Talk to the product owner about the impact", "Usually add it to the backlog for the next sprint", "Only swap work if the team agrees"]
+  CI/CD:
+    aliases: [Jenkins, GitHub Actions]
+    questions:
+      - q: What is CI/CD?
+        level: basic
+        points: ["Continuous integration builds and tests every change", "Continuous delivery / deployment ships changes automatically", "Catches bugs early and makes releases routine"]
+      - q: What steps would you put in a pipeline for a web app?
+        level: intermediate
+        points: ["Install dependencies and lint", "Run tests", "Build the app or image", "Deploy to staging then production"]
+  Software Testing:
+    aliases: [Test Automation, Selenium, Quality Assurance]
+    questions:
+      - q: What is the difference between unit, integration and end-to-end tests?
+        level: basic
+        points: ["Unit tests check one small piece alone", "Integration tests check parts working together", "End-to-end tests check a full user flow in the app"]
+      - q: How would you write a good bug report?
+        level: basic
+        points: ["Clear title", "Steps to reproduce", "Expected vs actual result", "Screenshots / logs and environment details"]
+  Cybersecurity:
+    aliases: [Information Security, Network Security]
+    questions:
+      - q: What is the difference between authentication and authorisation?
+        level: basic
+        points: ["Authentication checks who you are", "Authorisation checks what you may do", "Both are needed for every protected action"]
+      - q: What is SQL injection and how do you prevent it?
+        level: intermediate
+        points: ["User input is run as part of a SQL query", "Use parameterised queries / ORM", "Validate input and give the database user least privilege"]
+  Figma:
+    aliases: [User Experience, UX Design, Wireframing]
+    questions:
+      - q: Walk me through your design process.
+        level: basic
+        points: ["Understand users and the problem", "Sketch and wireframe ideas", "Prototype and test with users", "Improve from feedback"]
+      - q: How do you hand a design over to developers?
+        level: intermediate
+        points: ["Use components and consistent spacing / colours", "Share specs and states (hover, error, empty)", "Stay available for questions"]
+
+# For skills not listed above.
+generic:
+  - q: "What is {skill}, and when would you use it?"
+    level: basic
+    points: ["A one-line definition in your own words", "A real situation where it helps", "One thing it is not good for"]
+  - q: "Tell me about a project where you used {skill}."
+    level: basic
+    points: ["The problem you solved", "What you did with the skill (be specific)", "The result or what you learned"]
+  - q: "What was hard when you learned {skill}, and how did you get past it?"
+    level: intermediate
+    points: ["One honest difficulty", "The steps you took (docs, practice, asking for help)", "What you would do differently now"]
+
+# For freshers: HR and behaviour questions.
+hr:
+  - q: Tell me about yourself.
+    points: ["Two lines on your studies", "One or two projects that match this job", "Why you want this role"]
+  - q: Why should we hire you as a fresher?
+    points: ["Skills that match the job (name them)", "A project that proves it", "You learn fast; give an example"]
+  - q: Tell me about a time you worked in a team and something went wrong.
+    points: ["Use STAR: situation, task, action, result", "Your own part in fixing it", "What you learned"]
+  - q: Where do you see yourself in three years?
+    points: ["Growing in this field", "Skills you want to build", "Taking more responsibility"]
+  - q: Do you have any questions for us?
+    points: ["Ask about the team and the first months in the role", "How success is measured", "Never say you have no questions"]

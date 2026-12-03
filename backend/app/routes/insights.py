@@ -7,6 +7,7 @@ from ..db import Job, ProgressItem, Resume, Roadmap, User
 from ..deps import (check_family, current_user_optional, get_db, get_job_index, get_planner, resume_or_404)
 from ..explain import explain
 from ..gaps.insights import GOOD_MATCH, what_if
+from ..gaps.interview import build_set, load_bank
 from ..gaps.study_plan import build_plan
 from ..gaps.resume_check import quality_checks, quality_score
 from ..jobs.families import FAMILY_NAMES, LEVELS
@@ -77,6 +78,21 @@ def study_plan(resume_id: int, family: str, hours: int = 6, max_steps: int = 8, 
     road = roadmap(resume_id, family, max_steps=max_steps, db=db, planner=planner, index=index, user=user)
     plan = build_plan(road.get("steps", []), hours)
     return {"family": family, "family_name": road.get("family_name", family), **plan}
+
+
+@router.get("/resumes/{resume_id}/interview")
+def interview(resume_id: int, family: str, request: Request, db=Depends(get_db), planner=Depends(get_planner),
+              user=Depends(current_user_optional)):
+    """Practice questions for a role: on the skills you have and the ones you are missing."""
+    check_family(family)
+    resume = resume_or_404(db, resume_id, user)
+    roles = planner.readiness_all(skills_of(db, resume, user, True))
+    role = next((r for r in roles if r["family"] == family), None)
+    if role is None:
+        raise HTTPException(404, "Role not found.")
+    bank = load_bank(str(request.app.state.settings.interview_path))
+    out = build_set(role["covered"][:6], role["missing"][:5], bank)
+    return {"family": family, "family_name": FAMILY_NAMES.get(family, family), **out}
 
 
 @router.get("/resumes/{resume_id}/readiness")
