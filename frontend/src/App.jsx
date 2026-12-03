@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { BarChart3, CalendarDays, GitCompareArrows, MessageSquareText, Briefcase, KanbanSquare, ClipboardCheck, FileUp, LayoutDashboard, LogIn, LogOut, Map, MoreHorizontal, PanelLeftClose, PanelLeftOpen, TrendingUp, X } from "lucide-react";
+import { BarChart3, CalendarDays, FileDown, GitCompareArrows, MessageSquareText, Briefcase, KanbanSquare, ClipboardCheck, FileUp, LayoutDashboard, LogIn, LogOut, Map, MoreHorizontal, PanelLeftClose, PanelLeftOpen, TrendingUp, X } from "lucide-react";
 import { ThemeToggle } from "./theme.jsx";
 import AuthModal from "./AuthModal.jsx";
 import { Button, Modal } from "./components.jsx";
@@ -15,6 +15,7 @@ import ApplicationsPage from "./pages/ApplicationsPage.jsx";
 import PlanPage from "./pages/PlanPage.jsx";
 import InterviewPage from "./pages/InterviewPage.jsx";
 import ComparePage from "./pages/ComparePage.jsx";
+import ReportPage from "./pages/ReportPage.jsx";
 import Landing from "./landing/Landing.jsx";
 import LoginPage from "./LoginPage.jsx";
 import sample from "./landing/sample.json";
@@ -32,6 +33,7 @@ const NAV = [
   { group: "Explore", items: [
     { id: "market", label: "Job market", icon: BarChart3 },
     { id: "compare", label: "Compare roles", icon: GitCompareArrows },
+    { id: "report", label: "PDF report", icon: FileDown },
     { id: "upload", label: "Upload resume", icon: FileUp },
   ] },
   { group: "Team tools", items: [
@@ -244,6 +246,7 @@ function Router() {
     return () => window.removeEventListener("hashchange", onHash);
   }, []);
   if (route === "login" || route === "signup") return <LoginPage mode={route} />;
+  if (route === "report") return <ReportPage />;
   if (PAGES[route]) return <Shell page={route} />;
   return <Landing />;
 }

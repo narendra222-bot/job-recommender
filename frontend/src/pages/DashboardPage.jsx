@@ -1,4 +1,4 @@
-import { ArrowRight, Briefcase, FileCheck2, FileUp, Sparkles, Target, Zap } from "lucide-react";
+import { ArrowRight, Briefcase, FileCheck2, FileDown, FileUp, Sparkles, Target, Zap } from "lucide-react";
 import { api } from "../api.js";
 import { Badge, Button, Card, Empty, ErrorBox, LEVEL_STYLE, PageHeader, Ring, STATUS_STYLE, SectionTitle, Skeleton, Stat, scoreColor } from "../components.jsx";
 import { go, useApp, useLoad } from "../store.jsx";
@@ -52,6 +52,7 @@ export default function DashboardPage() {
               <div className="mt-6 flex flex-wrap gap-2">
                 <button onClick={() => openRole(best.family)} className="inline-flex items-center gap-2 rounded-full bg-accent px-5 py-2.5 text-sm font-bold text-ink transition hover:-translate-y-0.5">View my roadmap <ArrowRight className="h-4 w-4" /></button>
                 <button onClick={() => openRole(best.family, "jobs")} className="rounded-full border border-surface/30 px-5 py-2.5 text-sm font-bold transition hover:border-surface">See {best.name} jobs</button>
+                <button onClick={() => go("report")} className="inline-flex items-center gap-1.5 rounded-full px-4 py-2.5 text-sm text-surface/70 hover:text-surface"><FileDown className="h-4 w-4" /> PDF report</button>
                 <button onClick={() => go("upload")} className="inline-flex items-center gap-1.5 rounded-full px-4 py-2.5 text-sm text-surface/70 hover:text-surface"><FileUp className="h-4 w-4" /> New resume</button>
               </div>
             </div>
