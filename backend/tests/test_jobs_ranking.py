@@ -208,6 +208,7 @@ def test_recommendations_are_cached(client):
 
 def test_numpy_search_matches_faiss():
     import numpy as np
+
     from app.search.dense import DenseIndex, faiss
     rng = np.random.default_rng(0)
     vecs = rng.normal(size=(500, 16)).astype("float32")

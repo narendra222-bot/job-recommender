@@ -16,7 +16,6 @@ from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
 
-
 from .clean import clean_text
 from .families import family_of, job_level
 
