@@ -149,10 +149,17 @@ export default function JobsPage() {
   const [checkId, setCheckId] = useState(null);
   const [feedback, setFeedback] = useState({});
 
-  const { data, error, loading } = useLoad(
-    () => (resume ? api.recommendations(resume.id, { k: 15, family, remote_only: remoteOnly || undefined, country: country || undefined, hide_old: hideOld || undefined, rerank }) : null),
-    [resume?.id, family, remoteOnly, country, hideOld, rerank],
-  );
+  // Two steps: the fast first-stage ranking shows at once; when "AI rerank" is on, the
+  // AI-ordered list (a few seconds on a laptop CPU) replaces it when ready.
+  const params = { k: 15, family, remote_only: remoteOnly || undefined, country: country || undefined, hide_old: hideOld || undefined };
+  const fast = useLoad(() => (resume ? api.recommendations(resume.id, { ...params, rerank: false }) : null),
+    [resume?.id, family, remoteOnly, country, hideOld]);
+  const slow = useLoad(() => (resume && rerank ? api.recommendations(resume.id, { ...params, rerank: true }) : null),
+    [resume?.id, family, remoteOnly, country, hideOld, rerank]);
+  const reordering = rerank && slow.loading && !!fast.data;
+  const data = rerank && slow.data ? slow.data : fast.data;
+  const error = fast.error || (rerank ? slow.error : null);
+  const loading = !data && (fast.loading || slow.loading);
   useEffect(() => {
     if (resume) api.feedback(resume.id, grader).then(setFeedback).catch(() => setFeedback({}));
   }, [resume, grader]);
@@ -186,6 +193,7 @@ export default function JobsPage() {
         </label>
         <label className="flex items-center gap-2 text-sm text-slate-600" title="Re-score the top 50 with a cross-encoder model">
           <input type="checkbox" checked={rerank} onChange={(e) => setRerank(e.target.checked)} className="accent-brand-600" /> AI rerank
+          {reordering && <span className="ml-1 inline-flex items-center gap-1 rounded-full bg-accent-l px-2 py-0.5 text-[11px] font-bold text-accent-d"><span className="size-1.5 animate-pulse rounded-full bg-accent" /> improving order…</span>}
         </label>
         <div className="ml-auto inline-flex rounded-full bg-dim p-1" role="group" aria-label="Layout">
           {[["grid", LayoutGrid], ["list", List]].map(([v, Icon]) => (

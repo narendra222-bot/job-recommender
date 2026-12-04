@@ -1,6 +1,8 @@
 """Jobs, recommendations and market numbers."""
 
-from fastapi import APIRouter, Depends, HTTPException
+import time
+
+from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy import func, select
 
 from ..db import Job, RankingRun
@@ -11,6 +13,7 @@ from ..jobs.families import FAMILY_NAMES
 from ..ranking.profile import build_profile
 
 from ..jobs.trends import skill_trends
+from .insights import warm_explanations
 
 router = APIRouter(prefix="/api")
 
@@ -47,13 +50,20 @@ def get_job(job_id: int, db=Depends(get_db)):
 
 
 @router.get("/resumes/{resume_id}/recommendations")
-def recommend(resume_id: int, k: int = 10, family: str | None = None, remote_only: bool = False,
+def recommend(resume_id: int, request: Request, k: int = 10, family: str | None = None, remote_only: bool = False,
               country: str | None = None, hide_old: bool = False, rerank: bool = True, db=Depends(get_db),
               rec=Depends(get_recommender), planner=Depends(get_planner), tax=Depends(get_taxonomy),
               user=Depends(current_user_optional)):
     check_family(family)
     resume = resume_or_404(db, resume_id, user)
     profile = build_profile([(s.name, s.text) for s in resume.sections], {s.skill_id: s.label for s in resume.skills})
+    # Same resume + same filters within 15 minutes: reuse the answer (reranking takes seconds).
+    cache = getattr(request.app.state, "rec_cache", None)
+    key = (resume.id, str(resume.uploaded_at), k, family, remote_only, country, hide_old, rerank)
+    hit = cache.get(key) if cache is not None else None
+    if hit and time.monotonic() - hit[0] < 900:
+        return {"resume_id": resume.id, "your_level": profile.level, "notes": profile.notes, "results": hit[1],
+                "cached": True}
     results = rec.recommend(profile, k=min(k, 50), family=family, remote_only=remote_only, country=country,
                             rerank=rerank, hide_old=hide_old)
     # "Missing" lists learnable skills only, the same way the roadmap does:
@@ -68,6 +78,11 @@ def recommend(resume_id: int, k: int = 10, family: str | None = None, remote_onl
               "level": profile.level, "reranked": rerank and rec.reranker is not None}
     db.add(RankingRun(resume_id=resume.id, config=config, results=results))
     db.commit()
+    if cache is not None:
+        if len(cache) > 500:
+            cache.clear()
+        cache[key] = (time.monotonic(), results)
+    warm_explanations(request.app, resume.id, [r["job_id"] for r in results[:3]])
     return {"resume_id": resume.id, "your_level": profile.level, "notes": profile.notes, "results": results}
 
 

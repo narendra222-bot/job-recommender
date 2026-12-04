@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { BarChart3, CalendarDays, FileDown, GitCompareArrows, MessageSquareText, Briefcase, KanbanSquare, ClipboardCheck, FileUp, LayoutDashboard, LogIn, LogOut, Map, MoreHorizontal, PanelLeftClose, PanelLeftOpen, TrendingUp, X } from "lucide-react";
 import { ThemeToggle } from "./theme.jsx";
 import { useJobCount } from "./hooks.js";
@@ -6,20 +6,20 @@ import AuthModal from "./AuthModal.jsx";
 import { api, saved } from "./api.js";
 import { Button, Modal } from "./components.jsx";
 import { AppProvider, go, useApp } from "./store.jsx";
-import DashboardPage from "./pages/DashboardPage.jsx";
-import UploadPage from "./pages/UploadPage.jsx";
-import JobsPage from "./pages/JobsPage.jsx";
-import RoadmapPage from "./pages/RoadmapPage.jsx";
-import ProgressPage from "./pages/ProgressPage.jsx";
-import MarketPage from "./pages/MarketPage.jsx";
-import EvaluationPage from "./pages/EvaluationPage.jsx";
-import ApplicationsPage from "./pages/ApplicationsPage.jsx";
-import PlanPage from "./pages/PlanPage.jsx";
-import InterviewPage from "./pages/InterviewPage.jsx";
-import ComparePage from "./pages/ComparePage.jsx";
-import ReportPage from "./pages/ReportPage.jsx";
-import Landing from "./landing/Landing.jsx";
-import LoginPage from "./LoginPage.jsx";
+const DashboardPage = lazy(() => import("./pages/DashboardPage.jsx"));
+const UploadPage = lazy(() => import("./pages/UploadPage.jsx"));
+const JobsPage = lazy(() => import("./pages/JobsPage.jsx"));
+const RoadmapPage = lazy(() => import("./pages/RoadmapPage.jsx"));
+const ProgressPage = lazy(() => import("./pages/ProgressPage.jsx"));
+const MarketPage = lazy(() => import("./pages/MarketPage.jsx"));
+const EvaluationPage = lazy(() => import("./pages/EvaluationPage.jsx"));
+const ApplicationsPage = lazy(() => import("./pages/ApplicationsPage.jsx"));
+const PlanPage = lazy(() => import("./pages/PlanPage.jsx"));
+const InterviewPage = lazy(() => import("./pages/InterviewPage.jsx"));
+const ComparePage = lazy(() => import("./pages/ComparePage.jsx"));
+const ReportPage = lazy(() => import("./pages/ReportPage.jsx"));
+const Landing = lazy(() => import("./landing/Landing.jsx"));
+const LoginPage = lazy(() => import("./LoginPage.jsx"));
 import sample from "./landing/sample.json";
 
 const NAV = [
@@ -181,6 +181,18 @@ function SideCard() {
   );
 }
 
+// Shown for the moment a page's code is loading (pages load on first visit).
+function PageLoading({ full = false }) {
+  return (
+    <div className={`grid place-items-center ${full ? "min-h-dvh bg-surface" : "py-24"}`} aria-busy="true">
+      <span className="relative grid size-10 place-items-center">
+        <span className="absolute inset-0 rounded-full border-2 border-dim2" />
+        <span className="absolute inset-0 animate-spin rounded-full border-2 border-transparent border-t-accent" />
+      </span>
+    </div>
+  );
+}
+
 const MOBILE_TABS = ["dashboard", "jobs", "roadmap", "applications"];
 const SHORT = { dashboard: "Home", jobs: "Jobs", roadmap: "Roadmap", applications: "Tracker" };
 
@@ -268,7 +280,7 @@ function Shell({ page }) {
           </div>
         </div>
         <main key={page} className="mx-auto w-full max-w-6xl flex-1 px-4 pb-28 pt-6 md:px-10 md:pb-16">
-          <Page />
+          <Suspense fallback={<PageLoading />}><Page /></Suspense>
         </main>
       </div>
 
@@ -318,10 +330,10 @@ function Router() {
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
   }, []);
-  if (route === "login" || route === "signup") return <LoginPage mode={route} />;
-  if (route === "report") return <ReportPage />;
+  if (route === "login" || route === "signup") return <Suspense fallback={<PageLoading full />}><LoginPage mode={route} /></Suspense>;
+  if (route === "report") return <Suspense fallback={<PageLoading full />}><ReportPage /></Suspense>;
   if (PAGES[route]) return <Shell page={route} />;
-  return <Landing />;
+  return <Suspense fallback={<PageLoading full />}><Landing /></Suspense>;
 }
 
 export default function App() {

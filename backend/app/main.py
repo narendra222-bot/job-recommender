@@ -3,6 +3,7 @@
 Routes live in app/routes/, shared dependencies in app/deps.py.
 """
 
+import threading
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
@@ -12,7 +13,7 @@ from fastapi.staticfiles import StaticFiles
 from .config import Settings, settings as default_settings
 from .db import make_session_factory
 from .ranking.rerank import Reranker
-from .deps import resume_key, team_key
+from .deps import resume_key, team_key, warm_up
 from .ratelimit import RateLimiter, client_ip
 from .routes import account, evaluation, feedback, insights, jobs, resumes, tracker
 from .search.dense import Encoder
@@ -34,6 +35,11 @@ def create_app(settings: Settings = default_settings, encoder: Encoder | None = 
         app.state.planner = None
         app.state.job_index = None
         app.state.secret = None
+        app.state.rec_cache = {}
+        # Real models (not the small fakes used in tests): load them now, in the background,
+        # so the server answers at once and the first visitor does not wait.
+        if encoder is None:
+            threading.Thread(target=warm_up, args=(app,), daemon=True).start()
         yield
 
     app = FastAPI(title="CareerAI Job Recommender API", version="0.2.0", lifespan=lifespan)

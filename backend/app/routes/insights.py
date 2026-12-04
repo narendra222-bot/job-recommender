@@ -1,5 +1,8 @@
 """Skill gaps, roadmap, readiness, what-if and the resume-vs-job checker."""
 
+from concurrent.futures import ThreadPoolExecutor
+from types import SimpleNamespace
+
 from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy import select
 
@@ -134,6 +137,11 @@ def match_check(resume_id: int, job_id: int, db=Depends(get_db), planner=Depends
                 index=Depends(get_job_index), user=Depends(current_user_optional)):
     """Compare a resume with one job: skill coverage, what to add, and a resume quality checklist."""
     resume = resume_or_404(db, resume_id, user)
+    return match_facts(db, resume, job_id, planner, index)
+
+
+def match_facts(db, resume, job_id: int, planner, index) -> dict:
+    """The comparison itself (the caller has already checked access to the resume)."""
     job = db.get(Job, job_id)
     if job is None:
         raise HTTPException(404, "Job not found.")
@@ -193,10 +201,47 @@ def explain_match(resume_id: int, job_id: int, request: Request, db=Depends(get_
                   index=Depends(get_job_index), user=Depends(current_user_optional)):
     """Plain-English explanation of one match (local LLM if running, else a template)."""
     m = match_check(resume_id, job_id, db=db, planner=planner, index=index, user=user)
-    # Advice is about learnable skills: leave soft skills ("Multitask") out of "what to add".
+    return explain(_learnable(m, planner), request.app.state.settings, _EXPLAIN_CACHE, (resume_id, job_id))
+
+
+def _learnable(m: dict, planner) -> dict:
+    """Advice is about learnable skills: leave soft skills ("Multitask") out of "what to add"."""
     soft = {s.name for s in planner.tax.skills.values() if s.type == "soft"} if planner.tax else set()
-    m = {**m, "missing": [x for x in m["missing"] if x not in soft]}
-    return explain(m, request.app.state.settings, _EXPLAIN_CACHE, (resume_id, job_id))
+    return {**m, "missing": [x for x in m["missing"] if x not in soft]}
+
+
+# One background worker: explanations for the top jobs are written while the student
+# reads the list, one at a time, so the laptop is never asked for several at once.
+_WARM = ThreadPoolExecutor(max_workers=1, thread_name_prefix="explain-warm")
+
+
+def warm_explanations(app, resume_id: int, job_ids: list[int]) -> None:
+    """Queue explanations for these jobs (only with the real models, not in tests)."""
+    if app.state.encoder is not None or not job_ids:
+        return
+    todo = [j for j in job_ids if (resume_id, j) not in _EXPLAIN_CACHE]
+    if todo:
+        _WARM.submit(_warm, app, resume_id, todo)
+
+
+def _warm(app, resume_id: int, job_ids: list[int]) -> None:
+    state = app.state
+    if state.planner is None:
+        return
+    try:
+        req = SimpleNamespace(app=app)
+        index = get_job_index(req, state.planner.tax)
+        with state.Session() as db:
+            resume = db.get(Resume, resume_id)
+            if resume is None:
+                return
+            for job_id in job_ids:
+                if (resume_id, job_id) in _EXPLAIN_CACHE:
+                    continue
+                m = match_facts(db, resume, job_id, state.planner, index)
+                explain(_learnable(m, state.planner), state.settings, _EXPLAIN_CACHE, (resume_id, job_id))
+    except Exception:  # noqa: BLE001 - warming is best effort; the drawer asks again if needed
+        pass
 
 
 @router.get("/catalogue/stats")

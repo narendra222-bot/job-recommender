@@ -193,3 +193,12 @@ def test_non_english_posts_are_spotted():
     en = "We are looking for a developer to join our team. You will build the platform and the tools with the product team in a growing company."
     assert looks_non_english(fr) and not looks_non_english(en)
     assert not looks_non_english("Java, SQL, Spring Boot")  # short skill lists stay
+
+
+def test_recommendations_are_cached(client):
+    rid = samples.remember_key(client, client.post("/api/resumes", files={"file": ("r.pdf", samples.two_column_pdf(), "application/pdf")}))["id"]
+    first = client.get(f"/api/resumes/{rid}/recommendations", params={"k": 5}).json()
+    again = client.get(f"/api/resumes/{rid}/recommendations", params={"k": 5}).json()
+    other = client.get(f"/api/resumes/{rid}/recommendations", params={"k": 5, "remote_only": True}).json()
+    assert "cached" not in first and again.get("cached") is True and "cached" not in other
+    assert again["results"] == first["results"]

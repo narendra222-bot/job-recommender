@@ -2,7 +2,9 @@
 are built on first use and kept in app.state."""
 
 import hmac
+import threading
 from contextvars import ContextVar
+from types import SimpleNamespace
 
 from fastapi import Depends, HTTPException, Request
 
@@ -46,9 +48,21 @@ def get_taxonomy(request: Request) -> Taxonomy:
     return tax
 
 
+# Heavy objects are built once; the lock stops the start-up warm-up thread and a first
+# request from building the same thing twice at the same time.
+_build_lock = threading.RLock()
+
+
 def get_recommender(request: Request) -> Recommender:
     """Loaded on first use (the embedding model takes a few seconds to load)."""
     state = request.app.state
+    if state.recommender is not None:
+        return state.recommender
+    with _build_lock:
+        return _build_recommender(request, state)
+
+
+def _build_recommender(request: Request, state) -> Recommender:
     if state.recommender is None:
         settings = get_settings(request)
         if not indexes_exist(settings.index_dir):
@@ -64,6 +78,13 @@ def get_recommender(request: Request) -> Recommender:
 
 def get_planner(request: Request, tax: Taxonomy = Depends(get_taxonomy)) -> Planner:
     state = request.app.state
+    if state.planner is not None:
+        return state.planner
+    with _build_lock:
+        return _build_planner(request, state, tax)
+
+
+def _build_planner(request: Request, state, tax: Taxonomy) -> Planner:
     if state.planner is None:
         settings = get_settings(request)
         with state.Session() as s:
@@ -78,6 +99,13 @@ def get_planner(request: Request, tax: Taxonomy = Depends(get_taxonomy)) -> Plan
 
 def get_job_index(request: Request, tax: Taxonomy = Depends(get_taxonomy)) -> JobSkillIndex:
     state = request.app.state
+    if state.job_index is not None:
+        return state.job_index
+    with _build_lock:
+        return _build_job_index(state, tax)
+
+
+def _build_job_index(state, tax: Taxonomy) -> JobSkillIndex:
     if state.job_index is None:
         with state.Session() as s:
             state.job_index = JobSkillIndex.load(s, tax)
@@ -145,3 +173,19 @@ def resume_or_404(db, resume_id: int, user: User | None = None, trusted: bool = 
 def check_family(family: str | None) -> None:
     if family and family not in FAMILY_NAMES:
         raise HTTPException(400, f"Unknown family. Use one of: {', '.join(FAMILY_NAMES)}")
+
+
+def warm_up(app) -> None:
+    """Build the models, indexes and tables before the first visitor needs them
+    (run in a background thread at start-up; errors are left for the first request)."""
+    req = SimpleNamespace(app=app)
+    try:
+        rec = get_recommender(req)
+        tax = get_taxonomy(req)
+        get_planner(req, tax)
+        get_job_index(req, tax)
+        rec.encoder.encode(["warm up"])
+        if rec.reranker is not None:
+            rec.reranker.score("warm up", ["warm up"])
+    except Exception:  # noqa: BLE001 - a missing index etc. is reported by the first real request
+        pass

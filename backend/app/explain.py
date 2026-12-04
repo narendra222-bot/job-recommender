@@ -6,6 +6,8 @@ skills, level, score), and is told not to add anything else, so it rewords
 our result instead of inventing one.
 """
 
+import threading
+
 import httpx
 
 PROMPT = """You help a student understand one job match. Use ONLY the facts below.
@@ -75,9 +77,21 @@ def llm_text(m: dict, url: str, model: str, timeout: float) -> str | None:
         return None
 
 
+# One model call at a time: a laptop CPU gets slower for everyone when several run together,
+# and a request for an explanation that is being written waits for it instead of starting again.
+_LLM_LOCK = threading.Lock()
+
+
 def explain(m: dict, settings, cache: dict, key) -> dict:
     if key in cache:
         return cache[key]
+    with _LLM_LOCK:
+        if key in cache:
+            return cache[key]
+        return _explain(m, settings, cache, key)
+
+
+def _explain(m: dict, settings, cache: dict, key) -> dict:
     text = llm_text(m, settings.llm_url, settings.llm_model, settings.llm_timeout)
     out = ({"text": text, "source": "llm", "model": settings.llm_model} if text
            else {"text": template_text(m), "source": "template", "model": None})
