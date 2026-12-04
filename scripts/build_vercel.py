@@ -74,8 +74,8 @@ from app.main import create_app  # noqa: E402
 app = create_app()
 ''')
 
-req = subprocess.run(["uv", "export", "--no-dev", "--no-group", "data", "--no-hashes", "--no-emit-project",
-                      "--format", "requirements-txt"], cwd=ROOT, capture_output=True, text=True, check=True).stdout
+cmd = ["uv", "export", "--no-dev", "--no-group", "data", "--no-hashes", "--no-emit-project", "--format", "requirements-txt"]
+req = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, check=True).stdout
 lines = []
 for line in req.splitlines():
     line = line.split(" ;")[0].strip()
@@ -89,7 +89,8 @@ for line in req.splitlines():
     "regions": ["sin1"],
     "functions": {"api/index.py": {"maxDuration": 60, "excludeFiles": "{public/**,.vercel/**}"}},
     "rewrites": [{"source": "/api/(.*)", "destination": "/api/index"}],
-    "headers": [{"source": "/assets/(.*)", "headers": [{"key": "Cache-Control", "value": "public, max-age=31536000, immutable"}]}],
+    "headers": [{"source": "/assets/(.*)",
+                 "headers": [{"key": "Cache-Control", "value": "public, max-age=31536000, immutable"}]}],
 }, indent=2))
 (OUT / ".vercelignore").write_text("__pycache__\n*.pyc\n")
 
