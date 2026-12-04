@@ -62,7 +62,7 @@ for extra in ("files_metadata.json",):
         shutil.copy2(src_model / extra, dst_model / extra)
 
 (OUT / "api").mkdir()
-(OUT / "api" / "index.py").write_text('''"""Vercel entry point: the FastAPI app (settings come from JR_* environment variables)."""
+(OUT / "api" / "index.py").write_text('''"""Vercel entry point: the FastAPI app (settings from JR_* environment variables)."""
 
 import sys
 from pathlib import Path
