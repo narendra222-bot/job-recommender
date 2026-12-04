@@ -84,9 +84,9 @@ def layout_table_docx() -> bytes:
 
 def plain_text() -> bytes:
     return (
-        "Sai Teja\nsai@example.com\n\n1. Career Objective:\nWant to work as a QA engineer.\n\n"
-        "2. Technical Skills:\nSelenium, Java, Manual Testing\n\n3. Education:\nB.Sc Computers\n"
-    ).encode()
+        b"Sai Teja\nsai@example.com\n\n1. Career Objective:\nWant to work as a QA engineer.\n\n"
+        b"2. Technical Skills:\nSelenium, Java, Manual Testing\n\n3. Education:\nB.Sc Computers\n"
+    )
 
 
 def scanned_pdf() -> bytes:

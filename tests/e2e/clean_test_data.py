@@ -4,7 +4,7 @@ import os
 import sqlite3
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 c = sqlite3.connect(ROOT / "data" / "app.db")
 users = [r[0] for r in c.execute("select id from users where email like 'audit-%@example.com'")]
 samples = ("two_column.pdf", "single_column_dates.pdf", "layout_table.docx", "numbered_headings.txt", "scanned.pdf",

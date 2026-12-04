@@ -17,6 +17,8 @@ jobs:
           enable-cache: true
       - name: Install Python packages
         run: uv sync --frozen
+      - name: Lint (ruff)
+        run: uvx ruff check backend scripts tests
       - name: Tests
         run: uv run pytest -q
 
@@ -36,4 +38,6 @@ jobs:
           cache: pnpm
           cache-dependency-path: frontend/pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm test
       - run: pnpm build

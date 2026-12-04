@@ -277,7 +277,10 @@ explanations (Ollama) work too, because everything runs on the laptop.
 ## For the team
 - [Grading guide](docs/team/grading-guide.md): how to collect resumes (with permission) and grade jobs 0–3.
 - [User survey](docs/team/user-survey.md): questions for a 10–20 student pilot study.
-- Tests run on every push (GitHub Actions: backend tests with OCR, frontend build).
+- Tests run on every push (GitHub Actions): ruff + pytest for the backend (with OCR), ESLint + Vitest + build
+  for the frontend. Locally: `uv run pytest`, `uvx ruff check backend scripts tests`,
+  `cd frontend && pnpm lint && pnpm test`.
+- Browser and API checks against the real data: see [tests/e2e](tests/e2e/README.md).
 
 ## Data credits
 This project uses O*NET 31.0 data from the U.S. Department of Labor, Employment and Training

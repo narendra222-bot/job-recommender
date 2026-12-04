@@ -73,7 +73,7 @@ export default function LoginPage({ mode: startMode = "login" }) {
 
           <div className="mt-8 inline-flex rounded-full border border-ink/10 bg-dim p-1 text-sm font-bold">
             {[["login", "Log in"], ["signup", "Sign up"]].map(([m, l]) => (
-              <button key={m} onClick={() => { go(m); setError(""); }} className={`rounded-full px-5 py-2 transition ${mode === m ? "bg-ink text-surface" : "text-slate-500"}`}>{l}</button>
+              <button type="button" key={m} onClick={() => { go(m); setError(""); }} className={`rounded-full px-5 py-2 transition ${mode === m ? "bg-ink text-surface" : "text-slate-500"}`}>{l}</button>
             ))}
           </div>
 

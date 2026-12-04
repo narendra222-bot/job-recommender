@@ -1,4 +1,4 @@
-import { AlertCircle, Loader2, X } from "lucide-react";
+import { AlertCircle, X } from "lucide-react";
 
 export function Card({ className = "", children, ...rest }) {
   return (

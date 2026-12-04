@@ -19,11 +19,10 @@ from sqlalchemy.orm import selectinload  # noqa: E402
 
 from app.config import settings  # noqa: E402
 from app.db import Job, JobSkill, Resume, ResumeSkill, make_session_factory  # noqa: E402
-from app.ranking.store import build_indexes  # noqa: E402
+from app.ranking.store import build_indexes, job_sections  # noqa: E402
 from app.search.dense import default_encoder  # noqa: E402
 from app.skills.extract import extract_skills, summarize  # noqa: E402
 from app.skills.taxonomy import load_taxonomy  # noqa: E402
-from app.ranking.store import job_sections  # noqa: E402
 
 tax = load_taxonomy(str(settings.taxonomy_path))
 if tax is None:

@@ -32,7 +32,8 @@ def quality_checks(sections: dict[str, str], contact: dict, columns: list[int], 
                                                    if not ok) + " at the top."))
     links = contact.get("links") or []
     checks.append(_check("links", "LinkedIn / GitHub", "good" if links else "warn",
-                         f"Found: {', '.join(links)}." if links else "Add a LinkedIn or GitHub link so recruiters can see your work."))
+                         f"Found: {', '.join(links)}." if links
+                         else "Add a LinkedIn or GitHub link so recruiters can see your work."))
 
     checks.append(_check("skills_section", "Skills section", "good" if "skills" in sections else "bad",
                          "Clear Skills section found." if "skills" in sections

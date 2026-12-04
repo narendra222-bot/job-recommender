@@ -162,6 +162,7 @@ def test_recommendations_without_indexes(tmp_path, taxonomy_path):
 
 def test_diversify_drops_repeats_and_caps_companies():
     from datetime import date
+
     from app.ranking.recommender import JobMeta, diversify
     def job(i, title, company):
         return JobMeta(id=i, title=title, company=company, location="", country="", remote=None, family="web_development",
@@ -176,6 +177,7 @@ def test_diversify_drops_repeats_and_caps_companies():
 
 def test_freshness_moves_old_posts_down():
     from datetime import date
+
     from app.ranking.recommender import JobMeta, Recommender
     r = Recommender.__new__(Recommender)
     r.ref_date = date(2026, 11, 1)

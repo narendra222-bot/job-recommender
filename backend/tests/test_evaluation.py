@@ -13,7 +13,6 @@ from app.ranking.store import build_indexes, load_recommender, save_jobs
 from . import samples
 from .test_jobs_ranking import FakeEncoder, FakeReranker, _records
 
-
 # --- metrics -----------------------------------------------------------------------
 
 def test_ranking_metrics():

@@ -24,7 +24,8 @@ found: dict[tuple[str, str], str] = {}
 p = RAW / "tech-job-postings-9-ats.parquet"
 if p.exists():
     for r in pd.read_parquet(p).to_dict("records"):
-        found[("ats9", str(r["job_id"]).strip())] = salary_text(r["salary_min"], r["salary_max"], r["salary_currency"], r["salary_period"])
+        found[("ats9", str(r["job_id"]).strip())] = salary_text(r["salary_min"], r["salary_max"], r["salary_currency"],
+                                                                r["salary_period"])
 p = RAW / "nextgig_jobs_2026-06.parquet"
 if p.exists():
     for i, r in enumerate(pd.read_parquet(p).to_dict("records")):

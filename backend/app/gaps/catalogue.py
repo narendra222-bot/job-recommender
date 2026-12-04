@@ -8,7 +8,7 @@ from showing courses that do not exist.
 import json
 import re
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -40,7 +40,7 @@ def site(host: str) -> str:
 def check_url(client: httpx.Client, url: str) -> dict:
     """Does the link load, without being a "not found" page or a jump to another site?"""
     result = {"url": url, "ok": False, "status": None, "final_url": None, "reason": "",
-              "checked_at": datetime.now(timezone.utc).isoformat(timespec="seconds")}
+              "checked_at": datetime.now(UTC).isoformat(timespec="seconds")}
     try:
         r = client.get(url, follow_redirects=True)
     except httpx.HTTPError as exc:

@@ -30,7 +30,8 @@ def skill_trends(db, label, kind, family: str | None = None, periods: int = 3, t
     skills_of: dict[int, set[str]] = defaultdict(set)
     ids = [r.id for r in dated]
     for chunk in range(0, len(ids), 900):
-        for job_id, sid in db.execute(select(JobSkill.job_id, JobSkill.skill_id).where(JobSkill.job_id.in_(ids[chunk:chunk + 900]))):
+        part = ids[chunk:chunk + 900]
+        for job_id, sid in db.execute(select(JobSkill.job_id, JobSkill.skill_id).where(JobSkill.job_id.in_(part))):
             skills_of[job_id].add(sid)
 
     size = len(dated) / periods
@@ -41,9 +42,12 @@ def skill_trends(db, label, kind, family: str | None = None, periods: int = 3, t
         overall.update(c)
     keep = [s for s, _ in overall.most_common(top * 2) if kind(s) != "soft"][:top]
 
-    out_periods = [{"label": f"{b[0].posted_at:%b %Y} – {b[-1].posted_at:%b %Y}" if b[0].posted_at.strftime("%b %Y") != b[-1].posted_at.strftime("%b %Y")
-                    else f"{b[0].posted_at:%b %Y}", "from": b[0].posted_at.isoformat(), "to": b[-1].posted_at.isoformat(), "jobs": len(b)}
-                   for b in buckets]
+    def period_label(b) -> str:
+        first, last = f"{b[0].posted_at:%b %Y}", f"{b[-1].posted_at:%b %Y}"
+        return first if first == last else f"{first} – {last}"
+
+    out_periods = [{"label": period_label(b), "from": b[0].posted_at.isoformat(), "to": b[-1].posted_at.isoformat(),
+                    "jobs": len(b)} for b in buckets]
     rows = []
     for s in keep:
         shares = [round(c[s] / len(b), 3) for c, b in zip(counts, buckets)]

@@ -1,6 +1,17 @@
 """E2E for the real React app (Nova theme) against the live backend."""
-import base64, json, subprocess, tempfile, time, urllib.request, websocket, sys
+import base64
+import json
+import os
+import subprocess
+import tempfile
+import time
+import urllib.request
+
+import websocket
+
 B = "http://localhost:5173"
+SHOTS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "shots")
+os.makedirs(SHOTS, exist_ok=True)
 PORT = 9339
 chrome = subprocess.Popen(["chromium", "--headless=new", "--no-sandbox", "--disable-gpu", f"--remote-debugging-port={PORT}", "--remote-allow-origins=*",
                            f"--user-data-dir={tempfile.mkdtemp()}", "--hide-scrollbars", "about:blank"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -23,7 +34,7 @@ def shot(name, full=False):
         for y in range(0, h, 600): js(f"scrollTo(0,{y})"); time.sleep(0.25)
         js("scrollTo(0,0)"); time.sleep(1)
         cmd("Emulation.setDeviceMetricsOverride", width=1440, height=min(h, 14000), deviceScaleFactor=1, mobile=False); time.sleep(1.5)
-    open(f"design/nova-shots/{name}.png", "wb").write(base64.b64decode(cmd("Page.captureScreenshot", format="png")["data"]))
+    open(os.path.join(SHOTS, f"{name}.png"), "wb").write(base64.b64decode(cmd("Page.captureScreenshot", format="png")["data"]))
     if full: cmd("Emulation.setDeviceMetricsOverride", width=1440, height=900, deviceScaleFactor=1, mobile=False)
 click = lambda text, sel="button": js(f"const e=[...document.querySelectorAll({sel!r})].find(x=>x.textContent.trim().startsWith({text!r})); if(!e) return 'MISSING'; e.click(); return 'ok'")
 h1 = lambda: js("return document.querySelector('h1')?.textContent")
@@ -33,7 +44,7 @@ cmd("Page.navigate", url=B + "/"); time.sleep(4)
 print("landing h1:", h1(), "| roles live:", js("return document.querySelectorAll('#roles button').length"))
 shot("r-landing", full=True)
 print("nav Log in:", click("Log in")); time.sleep(1.5); print("->", js("return location.hash"), h1())
-print("bad email:", click("Log in", "form button"), js("return document.querySelector('[role=alert]').textContent")); 
+print("bad email:", click("Log in", "form button"), js("return document.querySelector('[role=alert]').textContent"))
 print("demo:", click("Use the demo")); time.sleep(3)
 print("after login ->", js("return location.hash"), "| user:", js("return document.querySelector('[title*=\"@\"]')?.title"))
 shot("r-login-after")

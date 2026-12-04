@@ -5,6 +5,7 @@ import { Check, ChevronLeft, ChevronRight, List, MessageSquareText, RotateCcw, S
 import { api } from "../api.js";
 import { Button, Empty, ErrorBox, PageHeader, Skeleton } from "../components.jsx";
 import { useFamilies } from "../hooks.js";
+import { shuffle } from "../lib/helpers.js";
 import { go, useApp, useLoad } from "../store.jsx";
 
 const KEY = "careerai.interview";
@@ -108,7 +109,7 @@ export default function InterviewPage() {
     if (onlyPractice) d = d.filter((q) => marks[q.id] === "practice");
     if (order) d = shuffle(d, order);
     return d;
-  }, [data.data, tab, onlyPractice, order]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [data.data, tab, onlyPractice, order]);
   const knew = all.filter((q) => marks[q.id] === "knew").length;
   const practice = all.filter((q) => marks[q.id] === "practice").length;
 
@@ -183,14 +184,4 @@ export default function InterviewPage() {
   );
 }
 
-// Fisher-Yates with a small seeded generator, so a shuffle is stable until the next click.
-function shuffle(list, seed) {
-  const out = [...list];
-  let x = seed * 2654435761 % 4294967296 || 1;
-  const rand = () => ((x = (x * 1664525 + 1013904223) % 4294967296) / 4294967296);
-  for (let i = out.length - 1; i > 0; i--) {
-    const j = Math.floor(rand() * (i + 1));
-    [out[i], out[j]] = [out[j], out[i]];
-  }
-  return out;
-}
+

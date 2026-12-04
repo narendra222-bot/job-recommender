@@ -54,9 +54,11 @@ def build_set(have: list[str], learn: list[str], bank: dict, per_skill: int = 2)
     hr = [{"id": _qid("hr", q["q"]), "skill": "HR", "q": q["q"], "level": "basic", "points": q.get("points", []),
            "source": "bank"} for q in bank["hr"]]
     return {"sections": [
-        {"kind": "have", "title": "Skills you have", "hint": "Interviewers will check these first. Be ready with an example from a project.",
+        {"kind": "have", "title": "Skills you have",
+         "hint": "Interviewers will check these first. Be ready with an example from a project.",
          "questions": section(have)},
-        {"kind": "learn", "title": "Skills you are learning", "hint": "Asked often for this role. Know the basics even before you are an expert.",
+        {"kind": "learn", "title": "Skills you are learning",
+         "hint": "Asked often for this role. Know the basics even before you are an expert.",
          "questions": section(learn)},
         {"kind": "hr", "title": "HR and behaviour", "hint": "Asked in almost every fresher interview.", "questions": hr},
     ]}

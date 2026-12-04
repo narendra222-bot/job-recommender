@@ -7,12 +7,12 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy import select
 
 from ..db import Job, ProgressItem, Resume, Roadmap, User
-from ..deps import (check_family, current_user_optional, get_db, get_job_index, get_planner, resume_or_404)
+from ..deps import check_family, current_user_optional, get_db, get_job_index, get_planner, resume_or_404
 from ..explain import explain
 from ..gaps.insights import GOOD_MATCH, what_if
 from ..gaps.interview import build_set, load_bank
-from ..gaps.study_plan import build_plan
 from ..gaps.resume_check import quality_checks, quality_score
+from ..gaps.study_plan import build_plan
 from ..jobs.families import FAMILY_NAMES, LEVELS
 from ..ranking.profile import resume_level
 

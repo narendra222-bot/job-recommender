@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import { Briefcase, FileSearch, LayoutGrid, List, Wallet, MapPin, SlidersHorizontal, ThumbsDown, ThumbsUp } from "lucide-react";
 import { api } from "../api.js";
 import SaveJob from "../SaveJob.jsx";
-import { Badge, Button, Card, Chip, Empty, ErrorBox, LEVEL_STYLE, PageHeader, Skeleton } from "../components.jsx";
+import { companyInitials, nameHash } from "../lib/helpers.js";
+import { Badge, Button, Card, Chip, Empty, ErrorBox, LEVEL_STYLE, PageHeader } from "../components.jsx";
 import { useFamilies } from "../hooks.js";
 import { JobDrawer, MatchDrawer } from "../MatchDrawer.jsx";
 import { go, useApp, useLoad } from "../store.jsx";
@@ -69,10 +70,8 @@ function JobSkeleton() {
 // Company "logo": initials on a colour picked from the company name.
 const LOGO_COLORS = ["#b98b6e", "#657a4a", "#8a6248", "#5d5751", "#c79d6a", "#a9523b", "#4f6239", "#6c4b37"];
 export function CompanyLogo({ name = "", size = 44 }) {
-  const words = name.replace(/[^\p{L}\p{N} ]/gu, " ").trim().split(/\s+/).filter(Boolean);
-  const initials = (words.length > 1 ? words[0][0] + words[1][0] : (words[0] || "?").slice(0, 2)).toUpperCase();
-  let h = 0;
-  for (const c of name) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  const initials = companyInitials(name);
+  const h = nameHash(name);
   return (
     <span className="grid shrink-0 place-items-center rounded-2xl font-bold text-white shadow-[inset_0_-8px_16px_rgba(0,0,0,.15)]"
       style={{ width: size, height: size, background: LOGO_COLORS[h % LOGO_COLORS.length], fontSize: size * 0.36 }}>{initials}</span>

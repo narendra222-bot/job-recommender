@@ -29,3 +29,22 @@ dev = [
 [tool.pytest.ini_options]
 pythonpath = ["backend"]
 testpaths = ["backend/tests"]
+
+[tool.ruff]
+line-length = 130
+target-version = "py312"
+extend-exclude = ["design", "frontend"]
+
+[tool.ruff.lint]
+# Errors, likely bugs, import order and modern syntax. B008 is how FastAPI declares
+# dependencies (Depends(...) in defaults), so it is allowed.
+select = ["E", "F", "W", "I", "B", "UP", "BLE"]
+ignore = ["B008", "B905"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["app"]
+
+[tool.ruff.lint.per-file-ignores]
+# Throw-away style browser/API check scripts: compact on purpose.
+"backend/tests/*" = ["E501"]
+"tests/e2e/*" = ["E401", "E501", "E701", "E702", "E731", "E741", "BLE001", "B023"]

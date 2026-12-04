@@ -6,6 +6,7 @@ import { CalendarDays, CalendarPlus, CheckCircle2, Clock, ExternalLink, Flag, Pr
 import { api } from "../api.js";
 import { Button, Empty, ErrorBox, PageHeader, Skeleton } from "../components.jsx";
 import { useFamilies } from "../hooks.js";
+import { planToIcs } from "../lib/helpers.js";
 import { go, useApp, useLoad } from "../store.jsx";
 
 const fmt = (iso, opts = { day: "numeric", month: "short" }) => new Date(iso + "T00:00:00").toLocaleDateString("en-IN", opts);
@@ -25,20 +26,7 @@ function useTicks(key) {
 
 // One all-day event per week, for Google Calendar / phone calendars.
 function downloadIcs(plan, roleName) {
-  const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+/, "");
-  const esc = (t) => t.replace(/([,;\\])/g, "\\$1").replace(/\n/g, "\\n");
-  const day = (iso) => iso.replace(/-/g, "");
-  const events = plan.weeks.map((w) => {
-    const end = new Date(w.starts + "T00:00:00");
-    end.setDate(end.getDate() + 1);
-    const desc = w.items.map((i) => `${i.skill} (${i.hours} h${i.parts > 1 ? `, part ${i.part} of ${i.parts}` : ""})\n- ${i.tasks.join("\n- ")}`).join("\n\n");
-    return ["BEGIN:VEVENT", `UID:careerai-${plan.family}-w${w.week}-${w.starts}@careerai.local`, `DTSTAMP:${stamp}`,
-      `DTSTART;VALUE=DATE:${day(w.starts)}`, `DTEND;VALUE=DATE:${end.toISOString().slice(0, 10).replace(/-/g, "")}`,
-      `SUMMARY:${esc(`CareerAI week ${w.week}: ${[...new Set(w.items.map((i) => i.skill))].join(", ")}`)}`,
-      `DESCRIPTION:${esc(`${roleName} study plan, ${w.hours} hours this week.\n\n${desc}`)}`, "END:VEVENT"].join("\r\n");
-  });
-  const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//CareerAI//Study plan//EN", "CALSCALE:GREGORIAN", ...events, "END:VCALENDAR"].join("\r\n");
-  const url = URL.createObjectURL(new Blob([ics], { type: "text/calendar" }));
+  const url = URL.createObjectURL(new Blob([planToIcs(plan, roleName)], { type: "text/calendar" }));
   const a = Object.assign(document.createElement("a"), { href: url, download: `careerai-${plan.family}-plan.ics` });
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);

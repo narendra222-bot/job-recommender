@@ -158,11 +158,11 @@ def test_private_resumes(client):
 def test_progress_raises_readiness(client):
     h = register(client)
     rid = upload(client, h)
-    before = client.get(f"/api/me/timeline?family=devops_cloud", headers=h).json()
+    before = client.get("/api/me/timeline?family=devops_cloud", headers=h).json()
     for skill in ("Docker", "Kubernetes", "AWS"):
         assert client.put("/api/me/progress", json={"skill": skill, "done": True, "family": "devops_cloud"},
                           headers=h).is_success
-    after = client.get(f"/api/me/timeline?family=devops_cloud", headers=h).json()
+    after = client.get("/api/me/timeline?family=devops_cloud", headers=h).json()
     assert after["learned"] == 3 and after["now"] > before["now"]
     roles = {r["family"]: r for r in client.get(f"/api/resumes/{rid}/readiness", headers=h).json()["roles"]}
     assert roles["devops_cloud"]["score_with_progress"] > roles["devops_cloud"]["score"]
@@ -231,6 +231,7 @@ def test_llm_text_returns_none_when_ollama_is_down():
 
 def test_study_plan_splits_into_weeks():
     from datetime import date
+
     from app.gaps.study_plan import build_plan, hours_for
     steps = [{"skill": "Python", "skill_id": "a", "more_jobs": 5, "resource": {"title": "T", "provider": "P", "type": "course"}},
              {"skill": "Git", "skill_id": "b", "more_jobs": 1, "done": True},
@@ -283,6 +284,7 @@ def test_interview_endpoint(client):
 
 def test_skill_trends_equal_periods(tmp_path):
     from datetime import date, timedelta
+
     from app.db import Job, JobSkill
     from app.jobs.trends import skill_trends
     Session = make_session_factory(f"sqlite:///{tmp_path / 'tr.db'}")
@@ -317,7 +319,9 @@ def test_trends_endpoint(client):
 
 def test_naukri_loader_and_replace_source(tmp_path, tax):
     import json as _json
+
     from sqlalchemy import select as _select
+
     from app.db import Job
     from app.jobs.ingest import load_naukri
     from app.ranking.store import replace_source
@@ -448,6 +452,7 @@ def test_old_posts_flag_and_filter(client):
 
 def test_rate_limits():
     from types import SimpleNamespace
+
     from app.ratelimit import RateLimiter, client_ip, group_of
     rl = RateLimiter()
     assert all(rl.check("1.1.1.1", "POST", "/api/auth/login") is None for _ in range(10))

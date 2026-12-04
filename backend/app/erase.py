@@ -8,8 +8,19 @@ from pathlib import Path
 
 from sqlalchemy import delete, select
 
-from .db import (Application, EvalProfile, Feedback, ProgressItem, RankingRun, Resume, ResumeSection, ResumeSkill,
-                 Roadmap, SkillLabel, User)
+from .db import (
+    Application,
+    EvalProfile,
+    Feedback,
+    ProgressItem,
+    RankingRun,
+    Resume,
+    ResumeSection,
+    ResumeSkill,
+    Roadmap,
+    SkillLabel,
+    User,
+)
 
 
 def erase_resume(db, resume: Resume) -> None:

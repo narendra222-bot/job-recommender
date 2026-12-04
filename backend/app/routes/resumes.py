@@ -6,8 +6,8 @@ from fastapi import APIRouter, Depends, HTTPException, UploadFile
 from pydantic import BaseModel
 
 from ..db import EvalProfile, Resume, ResumeSection, ResumeSkill, User
-from ..erase import erase_resume
 from ..deps import current_user_optional, get_db, get_settings, get_taxonomy, get_taxonomy_or_none, resume_or_404
+from ..erase import erase_resume
 from ..parsing import file_type_of, parse_resume
 from ..skills.extract import extract_skills, summarize
 

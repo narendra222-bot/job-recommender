@@ -1,5 +1,10 @@
 """Call every API endpoint against the running backend (real data) and report status + time."""
-import json, time, urllib.request, urllib.error, uuid
+import json
+import time
+import urllib.error
+import urllib.request
+import uuid
+
 B = "http://localhost:8000"
 def call(method, path, body=None, token=None, form=None):
     h = {"Authorization": f"Bearer {token}"} if token else {}

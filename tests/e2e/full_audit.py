@@ -1,14 +1,22 @@
 """Full click-through audit of the React app against the live backend.
 
-    uv run --with websocket-client python design/full_audit.py
+    uv run --with websocket-client python tests/e2e/full_audit.py
 Prints one line per check (OK / BAD), unexpected HTTP errors and JS errors.
 Creates one throwaway account (audit-*@example.com).
 """
-import base64, json, os, subprocess, tempfile, time, urllib.request, uuid
+import base64
+import json
+import os
+import subprocess
+import tempfile
+import time
+import urllib.request
+import uuid
+
 import websocket
 
 B = "http://localhost:5173"
-OUT = os.path.join(os.path.dirname(__file__), "nova-shots", "audit")
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "shots")
 os.makedirs(OUT, exist_ok=True)
 PORT = 9350
 DL = tempfile.mkdtemp()
@@ -153,7 +161,7 @@ ok("jobs: India + remote filter", wait("[...document.querySelectorAll('main .gri
 js("document.querySelector('[title=List]').click()"); time.sleep(0.5)
 ok("jobs: list view", js("return !document.querySelector('main .grid.md\\\\:grid-cols-2')"))
 js("document.querySelector('[title=Grid]').click()"); time.sleep(0.5)
-click("Check my fit", "main");
+click("Check my fit", "main")
 ok("fit drawer opens", wait("document.body.innerText.includes('Resume check')", 15))
 ok("fit drawer: why-this-job text (AI or summary)", wait("document.body.innerText.toLowerCase().includes('why this job') && /AI · |SUMMARY|Summary/.test(document.body.innerText) && !document.body.innerText.includes('Writing your explanation')", 60))
 js("document.querySelector('[aria-label=Close]').click()"); time.sleep(0.6)

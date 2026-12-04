@@ -9,8 +9,20 @@ from sqlalchemy.orm import Session
 from ..db import EvalProfile, Feedback, Resume, SkillLabel
 from ..ranking.profile import build_profile
 from ..ranking.recommender import Recommender
-from .metrics import (cohen_kappa, combine_grades, mcnemar_exact, mean, mrr, ndcg_at, paired_bootstrap, precision_at,
-                      prf, recall_at, top1_hit, wilson)
+from .metrics import (
+    cohen_kappa,
+    combine_grades,
+    mcnemar_exact,
+    mean,
+    mrr,
+    ndcg_at,
+    paired_bootstrap,
+    precision_at,
+    prf,
+    recall_at,
+    top1_hit,
+    wilson,
+)
 from .rankers import CONFIGS, LABELS, rank
 
 COMPARE = [("bm25", "hybrid"), ("minilm", "hybrid"), ("hybrid", "hybrid_skills"), ("hybrid_skills", "rerank")]

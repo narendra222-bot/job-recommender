@@ -10,10 +10,11 @@ from fastapi import FastAPI
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from .config import Settings, settings as default_settings
+from .config import Settings
+from .config import settings as default_settings
 from .db import make_session_factory
-from .ranking.rerank import Reranker
 from .deps import resume_key, team_key, warm_up
+from .ranking.rerank import Reranker
 from .ratelimit import RateLimiter, client_ip
 from .routes import account, evaluation, feedback, insights, jobs, resumes, tracker
 from .search.dense import Encoder

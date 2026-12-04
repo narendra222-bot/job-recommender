@@ -1,6 +1,6 @@
 import { ArrowRight, Briefcase, FileCheck2, FileDown, FileUp, Sparkles, Target, Zap } from "lucide-react";
 import { api } from "../api.js";
-import { Badge, Button, Card, Empty, ErrorBox, LEVEL_STYLE, PageHeader, Ring, STATUS_STYLE, SectionTitle, Skeleton, Stat, scoreColor } from "../components.jsx";
+import { Badge, Button, Card, Empty, ErrorBox, LEVEL_STYLE, Ring, STATUS_STYLE, SectionTitle, Skeleton, Stat, scoreColor } from "../components.jsx";
 import { go, useApp, useLoad } from "../store.jsx";
 
 export default function DashboardPage() {

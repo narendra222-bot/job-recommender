@@ -6,13 +6,11 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy import func, select
 
 from ..db import Job, RankingRun
-from ..deps import (check_family, current_user_optional, get_db, get_planner, get_recommender, get_taxonomy,
-                    resume_or_404)
+from ..deps import check_family, current_user_optional, get_db, get_planner, get_recommender, get_taxonomy, resume_or_404
 from ..gaps.planner import TOO_BROAD
 from ..jobs.families import FAMILY_NAMES
-from ..ranking.profile import build_profile
-
 from ..jobs.trends import skill_trends
+from ..ranking.profile import build_profile
 from .insights import warm_explanations
 
 router = APIRouter(prefix="/api")

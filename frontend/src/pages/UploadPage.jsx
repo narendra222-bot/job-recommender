@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, Check, CheckCircle2, FileText, Loader2, Lock, UploadCloud } from "lucide-react";
 import { api } from "../api.js";
-import { Button, Card, Chip, ErrorBox, PageHeader, SectionTitle, Spinner } from "../components.jsx";
+import { Button, Card, Chip, ErrorBox, PageHeader, SectionTitle } from "../components.jsx";
 import { go, useApp } from "../store.jsx";
 
 const TYPE_LABEL = { tool: "Tools & languages", concept: "Concepts", soft: "Soft skills" };

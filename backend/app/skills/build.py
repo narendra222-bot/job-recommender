@@ -60,7 +60,7 @@ GENERIC_FIRST_WORDS = COMMON_WORDS | {
     "payroll", "medical", "graphics", "imaging", "mapping", "simulation", "statistical", "analysis",
     "messaging", "communication", "collaboration", "compliance", "configuration", "backup",
     "antivirus", "encryption", "firewall", "ticketing", "survey", "translation", "transcription",
-    "navigation", "dictation", "diagramming", "presentation", "procurement", "point", "word",
+    "navigation", "dictation", "diagramming", "procurement", "point", "word",
 }
 
 

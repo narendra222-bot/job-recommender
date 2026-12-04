@@ -8,8 +8,8 @@ from sqlalchemy import delete, select
 
 from ..auth import hash_password, make_token, verify_password
 from ..db import ProgressItem, Resume, User
-from ..erase import erase_user
 from ..deps import check_family, current_user, get_db, get_planner, resume_or_404, secret
+from ..erase import erase_user
 
 router = APIRouter(prefix="/api")
 
