@@ -2,18 +2,21 @@
 
 from pathlib import Path
 
-from pydantic import field_validator
+from pydantic import AliasChoices, Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_prefix="JR_", env_file=PROJECT_ROOT / ".env", extra="ignore")
+    model_config = SettingsConfigDict(env_prefix="JR_", env_file=PROJECT_ROOT / ".env", extra="ignore",
+                                      populate_by_name=True)
 
     # SQLite for local dev. For Postgres use:
     # JR_DATABASE_URL=postgresql+psycopg://user:pass@localhost:5432/jobrec
-    database_url: str = f"sqlite:///{PROJECT_ROOT / 'data' / 'app.db'}"
+    # JR_DATABASE_URL, or DATABASE_URL as set by hosting add-ons (Vercel + Neon).
+    database_url: str = Field(default=f"sqlite:///{PROJECT_ROOT / 'data' / 'app.db'}",
+                              validation_alias=AliasChoices("JR_DATABASE_URL", "DATABASE_URL", "database_url"))
     # Load models in the background at start-up (scripts and serverless can switch it off).
     warm_start: bool = True
     # Load the cross-encoder for "AI rerank" (needs ~90 MB more; off on Vercel).

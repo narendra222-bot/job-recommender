@@ -92,7 +92,7 @@ for line in req.splitlines():
     "headers": [{"source": "/assets/(.*)",
                  "headers": [{"key": "Cache-Control", "value": "public, max-age=31536000, immutable"}]}],
 }, indent=2))
-(OUT / ".vercelignore").write_text("__pycache__\n*.pyc\n")
+(OUT / ".vercelignore").write_text("__pycache__\n*.pyc\n.env*\n")
 
 size = sum(f.stat().st_size for f in OUT.rglob("*") if f.is_file() and ".vercel/" not in str(f)) / 1e6
 print(f"Wrote {OUT} ({size:.0f} MB of files, plus the Python packages Vercel installs from requirements.txt)")
