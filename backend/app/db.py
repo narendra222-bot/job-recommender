@@ -279,7 +279,13 @@ def make_session_factory(database_url: str):
         connect_args = {"check_same_thread": False}
         if database_url.startswith("sqlite:///"):
             Path(database_url.removeprefix("sqlite:///")).parent.mkdir(parents=True, exist_ok=True)
-    engine = create_engine(database_url, connect_args=connect_args)
+    for prefix in ("postgres://", "postgresql://"):
+        if database_url.startswith(prefix):
+            database_url = "postgresql+psycopg://" + database_url[len(prefix):]
+    if database_url.startswith("sqlite"):
+        engine = create_engine(database_url, connect_args=connect_args)
+    else:  # hosted Postgres: check connections before use (serverless databases drop idle ones)
+        engine = create_engine(database_url, pool_pre_ping=True, pool_size=3, max_overflow=2, pool_recycle=300)
     Base.metadata.create_all(engine)
     _add_missing_columns(engine)
     return sessionmaker(bind=engine, expire_on_commit=False)

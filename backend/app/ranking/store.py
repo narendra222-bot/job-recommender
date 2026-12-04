@@ -83,7 +83,7 @@ def build_indexes(session: Session, index_dir: Path, encoder: Encoder) -> int:
 
 
 def indexes_exist(index_dir: Path) -> bool:
-    return (index_dir / "bm25" / "job_ids.npy").exists() and (index_dir / "dense" / "jobs.faiss").exists()
+    return (index_dir / "bm25" / "job_ids.npy").exists() and (index_dir / "dense" / "vectors.npy").exists()
 
 
 def load_recommender(session: Session, index_dir: Path, encoder: Encoder,

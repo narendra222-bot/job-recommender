@@ -8,8 +8,7 @@ dependencies = [
     "fastapi>=0.165.0",
     "fastembed>=0.9.1",
     "httpx>=0.29.0",
-    "pandas>=3.1.2",
-    "pyarrow>=26.0.1",
+    "psycopg[binary]>=3.2",
     "pydantic-settings>=2.16.3",
     "pymupdf>=2.2",
     "python-docx>=1.2.0",
@@ -17,7 +16,6 @@ dependencies = [
     "pyyaml>=6.0.4",
     "sqlalchemy>=2.1.9",
     "uvicorn[standard]>=0.55.0",
-    "wordfreq>=3.1.1",
 ]
 
 [dependency-groups]
@@ -25,6 +23,15 @@ dev = [
     "httpx>=0.29.0",
     "pytest>=9.2.0",
 ]
+# Only for building the data (scripts/), not needed by the web app itself.
+data = [
+    "pandas>=3.1.2",
+    "pyarrow>=26.0.1",
+    "wordfreq>=3.1.1",
+]
+
+[tool.uv]
+default-groups = ["dev", "data"]
 
 [tool.pytest.ini_options]
 pythonpath = ["backend"]

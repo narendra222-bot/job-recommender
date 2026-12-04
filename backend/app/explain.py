@@ -60,7 +60,9 @@ def template_text(m: dict) -> str:
 
 
 def llm_text(m: dict, url: str, model: str, timeout: float) -> str | None:
-    """Ask the local model; return None when it is not available."""
+    """Ask the local model; return None when it is not available (or switched off)."""
+    if not url or not url.startswith("http"):  # "", "off": no model
+        return None
     j = m["job"]
     prompt = PROMPT.format(title=j["title"], company=j["company"] or "a company", seniority=j["seniority"],
                            family=j["family_name"], score=m["skill_match"], have=_list(m["have"]),

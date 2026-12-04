@@ -68,7 +68,10 @@ def _build_recommender(request: Request, state) -> Recommender:
         if not indexes_exist(settings.index_dir):
             raise HTTPException(503, "Job indexes are not built. Run: uv run python scripts/build_jobs.py")
         enc = state.encoder or default_encoder(str(settings.model_dir))
-        rr = default_reranker(str(settings.model_dir)) if state.reranker == "default" else state.reranker
+        if state.reranker == "default":
+            rr = default_reranker(str(settings.model_dir)) if settings.rerank_model else None
+        else:
+            rr = state.reranker
         with state.Session() as s:
             state.recommender = load_recommender(s, settings.index_dir, enc, rr)
         if state.recommender is None:

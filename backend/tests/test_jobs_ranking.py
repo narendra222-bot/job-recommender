@@ -204,3 +204,21 @@ def test_recommendations_are_cached(client):
     other = client.get(f"/api/resumes/{rid}/recommendations", params={"k": 5, "remote_only": True}).json()
     assert "cached" not in first and again.get("cached") is True and "cached" not in other
     assert again["results"] == first["results"]
+
+
+def test_numpy_search_matches_faiss():
+    import numpy as np
+    from app.search.dense import DenseIndex, faiss
+    rng = np.random.default_rng(0)
+    vecs = rng.normal(size=(500, 16)).astype("float32")
+    vecs /= np.linalg.norm(vecs, axis=1, keepdims=True)
+    ids = np.arange(1000, 1500)
+    q = vecs[7] * 0.9 + vecs[3] * 0.1
+    plain = DenseIndex(None, ids, vecs).search(q, 20)
+    assert plain[0][0] == 1007 and len(plain) == 20
+    assert all(a[1] >= b[1] for a, b in zip(plain, plain[1:]))
+    if faiss is not None:
+        index = faiss.IndexFlatIP(16)
+        index.add(vecs)
+        with_faiss = DenseIndex(index, ids, vecs).search(q, 20)
+        assert [j for j, _ in with_faiss] == [j for j, _ in plain]

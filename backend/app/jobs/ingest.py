@@ -16,7 +16,6 @@ from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
 
-import pandas as pd
 
 from .clean import clean_text
 from .families import family_of, job_level
@@ -68,6 +67,8 @@ def _date(v) -> date | None:
     s = _s(v)
     if not s:
         return None
+    import pandas as pd  # only needed when loading datasets, not in the web app
+
     d = pd.to_datetime(s, errors="coerce", format="mixed")
     return None if pd.isna(d) else d.date()
 
@@ -150,6 +151,8 @@ def _record(source, source_id, title, company, location, country, remote, emp, p
 
 
 def load_ats9(path: Path) -> list[JobRecord]:
+    import pandas as pd
+
     df = pd.read_parquet(path)
     out = []
     for r in df.to_dict("records"):
@@ -164,6 +167,8 @@ def load_ats9(path: Path) -> list[JobRecord]:
 
 
 def load_nextgig(path: Path) -> list[JobRecord]:
+    import pandas as pd
+
     df = pd.read_parquet(path)
     out = []
     for i, r in enumerate(df.to_dict("records")):

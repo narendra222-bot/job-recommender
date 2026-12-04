@@ -20,8 +20,11 @@ RULES: list[tuple[str, str, str, int, int]] = [
 LOCAL = {"127.0.0.1", "::1", "localhost"}
 
 
-def client_ip(request) -> str:
+def client_ip(request, trust_forwarded_for: bool = False) -> str:
     host = request.client.host if request.client else "?"
+    if trust_forwarded_for:  # behind a platform proxy (Vercel): its header has the visitor's address
+        fwd = request.headers.get("x-forwarded-for", "").split(",")[0].strip()
+        return fwd or host
     if host in LOCAL:
         fwd = request.headers.get("cf-connecting-ip") or request.headers.get("x-forwarded-for", "").split(",")[0].strip()
         if fwd:

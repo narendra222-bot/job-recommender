@@ -5,7 +5,7 @@ import urllib.error
 import urllib.request
 import uuid
 
-B = "http://localhost:8000"
+B = __import__("os").environ.get("API_BASE", "http://localhost:8000")
 def call(method, path, body=None, token=None, form=None):
     h = {"Authorization": f"Bearer {token}"} if token else {}
     data = None

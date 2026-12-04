@@ -24,8 +24,7 @@ def create_app(settings: Settings = default_settings, encoder: Encoder | None = 
                reranker: Reranker | None | str = "default") -> FastAPI:
     """encoder / reranker: models for search. Tests pass small fake ones (or reranker=None)."""
 
-    @asynccontextmanager
-    async def lifespan(app: FastAPI):
+    def init_state(app: FastAPI) -> None:
         settings.upload_dir.mkdir(parents=True, exist_ok=True)
         app.state.settings = settings
         app.state.Session = make_session_factory(settings.database_url)
@@ -37,19 +36,27 @@ def create_app(settings: Settings = default_settings, encoder: Encoder | None = 
         app.state.job_index = None
         app.state.secret = None
         app.state.rec_cache = {}
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI):
+        # Serverless hosts may not send start-up events, so the state is also made eagerly
+        # below; here it is made again only if a test or server restarted the app.
+        if getattr(app.state, "Session", None) is None:
+            init_state(app)
         # Real models (not the small fakes used in tests): load them now, in the background,
         # so the server answers at once and the first visitor does not wait.
-        if encoder is None:
+        if encoder is None and settings.warm_start:
             threading.Thread(target=warm_up, args=(app,), daemon=True).start()
         yield
 
     app = FastAPI(title="CareerAI Job Recommender API", version="0.2.0", lifespan=lifespan)
+    init_state(app)
 
     limiter = RateLimiter(settings.rate_limits)
 
     @app.middleware("http")
     async def limit_requests(request, call_next):
-        wait = limiter.check(client_ip(request), request.method, request.url.path)
+        wait = limiter.check(client_ip(request, settings.trust_forwarded_for), request.method, request.url.path)
         if wait is not None:
             return JSONResponse({"detail": f"Too many requests. Please try again in {wait} seconds."},
                                 status_code=429, headers={"Retry-After": str(wait)})

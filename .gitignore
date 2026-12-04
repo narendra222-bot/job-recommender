@@ -19,3 +19,6 @@ data/public.db
 data/public_uploads/
 data/.team_password
 tests/e2e/shots/
+.env.deploy
+.vercel/
+.vercel-build/

@@ -2,6 +2,7 @@
 
 from pathlib import Path
 
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -13,6 +14,12 @@ class Settings(BaseSettings):
     # SQLite for local dev. For Postgres use:
     # JR_DATABASE_URL=postgresql+psycopg://user:pass@localhost:5432/jobrec
     database_url: str = f"sqlite:///{PROJECT_ROOT / 'data' / 'app.db'}"
+    # Load models in the background at start-up (scripts and serverless can switch it off).
+    warm_start: bool = True
+    # Load the cross-encoder for "AI rerank" (needs ~90 MB more; off on Vercel).
+    rerank_model: bool = True
+    # Take the client address from X-Forwarded-For (only behind a trusted proxy such as Vercel).
+    trust_forwarded_for: bool = False
     upload_dir: Path = PROJECT_ROOT / "data" / "uploads"
     max_upload_mb: int = 10  # phone scans of a 2-page resume can be 5-8 MB
     # Built by scripts/build_taxonomy.py
@@ -41,9 +48,19 @@ class Settings(BaseSettings):
     team_password: str = ""
     # Optional local LLM (Ollama) for plain-English match explanations.
     # When it is not running, a template explanation is used instead.
-    llm_url: str = "http://localhost:11434"
+    llm_url: str = "http://localhost:11434"  # empty = no LLM, template explanations only
     llm_model: str = "qwen2.5:3b"
     llm_timeout: float = 60.0
+
+
+    @field_validator("database_url")
+    @classmethod
+    def _driver(cls, v: str) -> str:
+        """Hosted Postgres gives "postgres://" or "postgresql://" URLs; use the psycopg 3 driver."""
+        for prefix in ("postgres://", "postgresql://"):
+            if v.startswith(prefix):
+                return "postgresql+psycopg://" + v[len(prefix):]
+        return v
 
 
 settings = Settings()
