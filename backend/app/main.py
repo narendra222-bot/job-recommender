@@ -6,12 +6,14 @@ Routes live in app/routes/, shared dependencies in app/deps.py.
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
+from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from .config import Settings, settings as default_settings
 from .db import make_session_factory
 from .ranking.rerank import Reranker
 from .deps import resume_key, team_key
+from .ratelimit import RateLimiter, client_ip
 from .routes import account, evaluation, feedback, insights, jobs, resumes, tracker
 from .search.dense import Encoder
 
@@ -35,6 +37,16 @@ def create_app(settings: Settings = default_settings, encoder: Encoder | None = 
         yield
 
     app = FastAPI(title="CareerAI Job Recommender API", version="0.2.0", lifespan=lifespan)
+
+    limiter = RateLimiter(settings.rate_limits)
+
+    @app.middleware("http")
+    async def limit_requests(request, call_next):
+        wait = limiter.check(client_ip(request), request.method, request.url.path)
+        if wait is not None:
+            return JSONResponse({"detail": f"Too many requests. Please try again in {wait} seconds."},
+                                status_code=429, headers={"Retry-After": str(wait)})
+        return await call_next(request)
 
     @app.middleware("http")
     async def read_resume_key(request, call_next):

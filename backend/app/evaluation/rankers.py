@@ -6,6 +6,10 @@ minilm        meaning search only (MiniLM embeddings)
 hybrid        joined candidate list, score without the skill-overlap term
 hybrid_skills full first-stage score (meaning + skill overlap + level + recency)
 rerank        hybrid_skills + cross-encoder on the top 50
+final         what the app shows: rerank + old posts moved down + no repeated jobs / max 2 per company
+              + English posts only
+
+hybrid, hybrid_skills and rerank switch the last two steps off, so each row adds one idea.
 """
 
 import random
@@ -13,11 +17,15 @@ import random
 from ..ranking.profile import Profile
 from ..ranking.recommender import Recommender
 
-CONFIGS = ["keywords", "bm25", "minilm", "hybrid", "hybrid_skills", "rerank"]
+CONFIGS = ["keywords", "bm25", "minilm", "hybrid", "hybrid_skills", "rerank", "final"]
 LABELS = {
     "keywords": "Keyword overlap", "bm25": "BM25", "minilm": "MiniLM (dense)", "hybrid": "Hybrid",
     "hybrid_skills": "Hybrid + skills", "rerank": "Hybrid + skills + rerank",
+    "final": "Final (+ freshness, variety)",
 }
+
+
+PLAIN = {"age_decay": False, "diverse": False, "english_only": False}
 
 
 def rank(rec: Recommender, profile: Profile, config: str, k: int = 10) -> list[int]:
@@ -34,10 +42,12 @@ def rank(rec: Recommender, profile: Profile, config: str, k: int = 10) -> list[i
         return [jid for jid, _ in rec.dense.search(vec, k)]
     if config == "hybrid":
         weights = {**rec.weights, "skills": 0.0}
-        return [r["job_id"] for r in rec.recommend(profile, k=k, weights=weights, rerank=False)]
+        return [r["job_id"] for r in rec.recommend(profile, k=k, weights=weights, rerank=False, **PLAIN)]
     if config == "hybrid_skills":
-        return [r["job_id"] for r in rec.recommend(profile, k=k, rerank=False)]
+        return [r["job_id"] for r in rec.recommend(profile, k=k, rerank=False, **PLAIN)]
     if config == "rerank":
+        return [r["job_id"] for r in rec.recommend(profile, k=k, rerank=True, **PLAIN)]
+    if config == "final":
         return [r["job_id"] for r in rec.recommend(profile, k=k, rerank=True)]
     raise ValueError(f"unknown config: {config}")
 

@@ -158,3 +158,38 @@ def test_recommendations_without_indexes(tmp_path, taxonomy_path):
     with TestClient(create_app(settings, encoder=FakeEncoder(), reranker=None)) as c:
         rid = samples.remember_key(c, c.post("/api/resumes", files={"file": ("r.txt", samples.plain_text(), "text/plain")}))["id"]
         assert c.get(f"/api/resumes/{rid}/recommendations").status_code == 503
+
+
+def test_diversify_drops_repeats_and_caps_companies():
+    from datetime import date
+    from app.ranking.recommender import JobMeta, diversify
+    def job(i, title, company):
+        return JobMeta(id=i, title=title, company=company, location="", country="", remote=None, family="web_development",
+                       seniority="entry", min_years=None, posted_at=date(2026, 1, 1), url="")
+    rows = [(0.9, job(1, "MERN Developer", "Acme"), {}, []), (0.89, job(2, "Developer, MERN", "acme "), {}, []),
+            (0.8, job(3, "React Developer", "Acme"), {}, []), (0.7, job(4, "Node Developer", "Acme"), {}, []),
+            (0.6, job(5, "Web Developer", "Beta"), {}, [])]
+    out = [r[1].id for r in diversify(rows, k=3)]
+    assert out[:3] == [1, 3, 5]      # repeat of job 1 dropped; Acme's 3rd job moved below the top 3
+    assert 2 not in out and out[3:] == [4]
+
+
+def test_freshness_moves_old_posts_down():
+    from datetime import date
+    from app.ranking.recommender import JobMeta, Recommender
+    r = Recommender.__new__(Recommender)
+    r.ref_date = date(2026, 11, 1)
+    mk = lambda d: JobMeta(id=1, title="t", company="c", location="", country="", remote=None, family="f",  # noqa: E731
+                           seniority="entry", min_years=None, posted_at=d, url="")
+    assert r.freshness(mk(date(2026, 6, 1))) == 1.0
+    assert r.freshness(mk(date(2025, 6, 1))) == 0.92
+    assert r.freshness(mk(date(2023, 6, 1))) == 0.85
+    assert r.freshness(mk(None)) == 1.0
+
+
+def test_non_english_posts_are_spotted():
+    from app.jobs.clean import looks_non_english
+    fr = "Nous recherchons un développeur pour notre équipe. Vous serez en charge de la plateforme et des outils avec les équipes du produit dans une entreprise."
+    en = "We are looking for a developer to join our team. You will build the platform and the tools with the product team in a growing company."
+    assert looks_non_english(fr) and not looks_non_english(en)
+    assert not looks_non_english("Java, SQL, Spring Boot")  # short skill lists stay

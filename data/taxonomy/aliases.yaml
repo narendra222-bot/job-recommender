@@ -151,6 +151,17 @@ blocked_labels:
   - ChemSW Chemical Inventory System CIS
   - Design of experiments DOE software
   - Component object model COM software
+  # Found in the Dec 2026 review of the 400 most common job skills (word in brackets = what it matched):
+  - Force sensitive applications FSA software            # "healthcare FSA" (a benefit)
+  - Tool center point TCP setting software               # "TCP/IP"
+  - Hewlett Packard HP Project Portfolio Management Solution  # "Hewlett Packard Enterprise" (a company)
+  - Autodesk Building Systems                            # "building a search engine"
+  - Surface water modeling system SMS software           # "email, SMS, WhatsApp"
+  - Algorithmic software                                 # "algorithmic thinking"
+  - Corel Presentation                                   # "presentation skills"
+  - ESRI What if?                                        # "What you'll do"
+  - Point of sale POS bookstore software                 # "POS systems"
+  - QA Software QMS Materials Management                 # "QA specialist"
 
 # Short names that must never stand for a skill on their own. The full name
 # still matches ("Google Analytics", "Oracle Reports"), these words alone do not.
@@ -167,3 +178,9 @@ blocked_aliases:
   - Multitask
   - PI
   - Plant Information
+  - Workspace        # "remote workspace stipend"; "Google Workspace" still matches
+  - EE               # "CS, EE" (electrical engineering); "Java EE" still matches
+  - Enterprise Edition
+  - MDM              # usually Mobile Device Management, not Oracle MDM
+  - Building Systems
+  - Presentation

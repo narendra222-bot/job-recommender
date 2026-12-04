@@ -444,3 +444,57 @@ def test_old_posts_flag_and_filter(client):
     assert all("salary" in r and "old" in r for r in out)
     kept = client.get(f"/api/resumes/{rid}/recommendations", params={"k": 50, "rerank": False, "hide_old": True}).json()["results"]
     assert not any(r["old"] for r in kept)
+
+
+def test_rate_limits():
+    from types import SimpleNamespace
+    from app.ratelimit import RateLimiter, client_ip, group_of
+    rl = RateLimiter()
+    assert all(rl.check("1.1.1.1", "POST", "/api/auth/login") is None for _ in range(10))
+    wait = rl.check("1.1.1.1", "POST", "/api/auth/login")
+    assert wait is not None and wait > 0                      # 11th login in a minute is refused
+    assert rl.check("2.2.2.2", "POST", "/api/auth/login") is None  # another person is fine
+    assert group_of("GET", "/api/resumes/5/explain/9")[0] == "explain"
+    assert group_of("GET", "/api/resumes/5/readiness")[0] == "api"
+    assert group_of("GET", "/") is None                       # the web app itself is not limited
+    assert RateLimiter(enabled=False).check("x", "POST", "/api/auth/login") is None
+    assert all(rl.check("127.0.0.1", "POST", "/api/auth/login") is None for _ in range(50))  # on this laptop
+    # the tunnel's header is trusted only from this machine
+    req = lambda host, h: SimpleNamespace(client=SimpleNamespace(host=host), headers=h)  # noqa: E731
+    assert client_ip(req("127.0.0.1", {"cf-connecting-ip": "9.9.9.9"})) == "9.9.9.9"
+    assert client_ip(req("5.5.5.5", {"cf-connecting-ip": "9.9.9.9"})) == "5.5.5.5"
+
+
+def test_rate_limit_returns_429(client):
+    for _ in range(10):
+        client.post("/api/auth/login", json={"email": "x@example.com", "password": "nope"})
+    res = client.post("/api/auth/login", json={"email": "x@example.com", "password": "nope"})
+    assert res.status_code == 429 and int(res.headers["Retry-After"]) > 0
+
+
+def test_delete_resume_and_account(client):
+    from pathlib import Path
+    h = register(client, "del@example.com")
+    rid = upload(client, h)
+    job_id = client.get("/api/jobs", params={"limit": 1}).json()[0]["id"]
+    client.put(f"/api/me/applications/{job_id}", json={}, headers=h)
+    client.put("/api/me/progress", json={"skill": "SQL", "done": True, "family": "data_analysis"}, headers=h)
+    assert client.delete(f"/api/resumes/{rid}").status_code == 404              # not the owner
+    assert client.request("DELETE", "/api/auth/me", headers=h, json={"password": "wrong"}).status_code == 401
+    rid2 = upload(client, h)
+    stored = Path(client.app.state.settings.upload_dir)
+    files_before = len(list(stored.glob("*")))
+    assert client.delete(f"/api/resumes/{rid}", headers=h).status_code == 204
+    assert client.get(f"/api/resumes/{rid}", headers=h).status_code == 404
+    assert len(list(stored.glob("*"))) == files_before - 1                     # the file is gone too
+    out = client.request("DELETE", "/api/auth/me", headers=h, json={"password": "secret-pass-1"}).json()
+    assert out == {"ok": True, "resumes_deleted": 1}
+    assert client.get("/api/auth/me", headers=h).status_code == 401
+    assert client.post("/api/auth/login", json={"email": "del@example.com", "password": "secret-pass-1"}).status_code == 401
+    assert client.get(f"/api/resumes/{rid2}", headers=h).status_code == 404
+
+
+def test_anonymous_resume_deleted_with_key(client):
+    rid = upload(client)  # helper keeps the key on the client
+    assert client.delete(f"/api/resumes/{rid}").status_code == 204
+    assert client.get(f"/api/resumes/{rid}").status_code == 404

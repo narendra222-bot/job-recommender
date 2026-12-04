@@ -23,7 +23,7 @@ for _ in range(60):
 ws = websocket.create_connection(page["webSocketDebuggerUrl"], timeout=180)
 n = 0
 js_errors, http_errors, results = [], [], []
-EXPECTED_4XX = set()  # (status, path-fragment) pairs we trigger on purpose
+EXPECTED_4XX = {(401, "/api/auth/login")}  # login with the deleted account, on purpose
 
 
 def cmd(method, **params):
@@ -247,6 +247,20 @@ ok("saved resume opens again after login", wait("JSON.parse(localStorage.getItem
 nav("applications")
 ok("tracker remembers the job", wait("document.querySelectorAll('article[draggable]').length === 1", 10))
 click("Log in", "main")  # no-op if hidden
+
+# ---------------- delete resume, then delete account ----------------
+nav("upload"); wait("document.body.innerText.includes('Skills we found')", 15)
+js("window.confirm = () => true")
+click("Delete", "main", exact=True)
+ok("delete resume clears it", wait("!document.body.innerText.includes('Skills we found')", 10))
+js("document.querySelector('[aria-label=\"Account menu\"]').click()"); time.sleep(0.5)
+click("Delete my account", "body"); time.sleep(0.5)
+set_input(".fixed input[type=password]", "audit-pass-123")
+click("Delete everything", ".fixed")
+ok("delete account logs out", wait("document.querySelector('h1')?.textContent.includes('Find the jobs')", 15))
+nav("login"); set_input("input[type=email]", email); set_input("input[type=password]", "audit-pass-123")
+js("document.querySelector('form button[type=submit]').click()"); time.sleep(2)
+ok("deleted account cannot log in", js("return document.querySelector('[role=alert]')?.textContent.includes('Wrong')"))
 
 # ---------------- dark mode + mobile sweep ----------------
 js("document.documentElement.dataset.theme='dark'; localStorage.setItem('careerai.theme','dark')")

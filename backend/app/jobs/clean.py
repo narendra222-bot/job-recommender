@@ -30,3 +30,23 @@ def clean_text(text: str) -> str:
         if good:
             kept.append(" ".join(good))
     return "\n".join(kept)
+
+
+# Common short words per language, for a quick "is this post in English?" check.
+_STOP = {
+    "en": set("the and to of in for with you we our is are be on as your will this that".split()),
+    "fr": set("le la les des et pour une est vous nous dans sur avec du au".split()),
+    "de": set("und der die das mit für wir sie ist ein eine auf im zu den von".split()),
+    "es": set("el los las y para con una es del que por se su al".split()),
+    "pt": set("o os as e para com uma é em do da que por seu na no".split()),
+    "nl": set("het een en van voor met wij je op te dat".split()),
+}
+_WORD = re.compile(r"[a-zàâçéèêëîïôûùüÿñæœäöüß]+")
+
+
+def looks_non_english(text: str) -> bool:
+    """True only when another language clearly dominates (short or mixed texts count as English)."""
+    words = _WORD.findall(text.lower())[:400]
+    score = {k: sum(1 for w in words if w in v) for k, v in _STOP.items()}
+    other = max((k for k in score if k != "en"), key=score.get)
+    return score[other] >= 8 and score[other] > score["en"] * 1.2

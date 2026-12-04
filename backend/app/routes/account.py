@@ -8,6 +8,7 @@ from sqlalchemy import delete, select
 
 from ..auth import hash_password, make_token, verify_password
 from ..db import ProgressItem, Resume, User
+from ..erase import erase_user
 from ..deps import check_family, current_user, get_db, get_planner, resume_or_404, secret
 
 router = APIRouter(prefix="/api")
@@ -55,6 +56,19 @@ def login(body: LoginIn, request: Request, db=Depends(get_db)):
     if user is None or not verify_password(body.password, user.password_hash):
         raise HTTPException(401, "Wrong email or password.")
     return {"token": make_token(user.id, secret(request)), "user": user_out(user)}
+
+
+class DeleteIn(BaseModel):
+    password: str
+
+
+@router.delete("/auth/me")
+def delete_account(body: DeleteIn, db=Depends(get_db), user=Depends(current_user)):
+    """Delete the account and its data. Needs the password again."""
+    if not verify_password(body.password, user.password_hash):
+        raise HTTPException(401, "Wrong password.")
+    removed = erase_user(db, user)
+    return {"ok": True, "resumes_deleted": removed}
 
 
 @router.get("/auth/me")

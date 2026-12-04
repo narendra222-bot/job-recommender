@@ -44,6 +44,57 @@ const NAV = [
 ];
 const PAGES = { dashboard: DashboardPage, upload: UploadPage, jobs: JobsPage, roadmap: RoadmapPage, progress: ProgressPage, market: MarketPage, evaluation: EvaluationPage, applications: ApplicationsPage, plan: PlanPage, interview: InterviewPage, compare: ComparePage };
 
+// Small account menu: who is logged in, and deleting the account (password again).
+function AccountMenu({ user, initials, onLogout }) {
+  const [open, setOpen] = useState(false);
+  const [confirm, setConfirm] = useState(false);
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  async function remove(e) {
+    e.preventDefault();
+    setBusy(true);
+    setError("");
+    try {
+      await api.deleteAccount(password);
+      saved.setResume(null);
+      onLogout();
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <div className="relative">
+      <button onClick={() => setOpen((o) => !o)} aria-label="Account menu" aria-expanded={open}
+        className="grid size-9 place-items-center rounded-full bg-accent-l text-xs font-bold text-accent-d ring-accent/40 hover:ring-2" title={user.email}>{initials}</button>
+      {open && (
+        <div className="absolute right-0 top-11 z-40 w-64 rounded-2xl border border-ink/10 bg-surface p-2 shadow-xl animate-rise">
+          <p className="px-3 pt-2 text-sm font-bold text-ink">{user.name}</p>
+          <p className="truncate px-3 pb-2 text-xs text-slate-500">{user.email}</p>
+          <button onClick={() => { setOpen(false); setConfirm(true); }} className="w-full rounded-xl px-3 py-2 text-left text-sm text-rose-600 hover:bg-rose-50">Delete my account…</button>
+        </div>
+      )}
+      {confirm && (
+        <Modal onClose={() => setConfirm(false)}>
+          <h2 className="text-lg font-bold text-ink">Delete your account?</h2>
+          <p className="mt-1 text-sm text-slate-500">This deletes your account, your saved resumes, progress and applications. It cannot be undone.</p>
+          <form onSubmit={remove} className="mt-4 space-y-3">
+            <input type="password" autoFocus value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Your password" autoComplete="current-password"
+              className="w-full rounded-xl border border-ink/15 bg-surface px-3 py-2 text-sm outline-none focus:border-accent" />
+            {error && <p className="text-sm text-rose-600" role="alert">{error}</p>}
+            <div className="flex justify-end gap-2">
+              <Button type="button" variant="ghost" onClick={() => setConfirm(false)}>Cancel</Button>
+              <button type="submit" disabled={!password || busy} className="rounded-full bg-rose-600 px-5 py-2 text-sm font-bold text-white disabled:opacity-50">{busy ? "Deleting…" : "Delete everything"}</button>
+            </div>
+          </form>
+        </Modal>
+      )}
+    </div>
+  );
+}
+
 function GraderModal({ onClose }) {
   const { setGrader } = useApp();
   const [name, setName] = useState("");
@@ -203,7 +254,7 @@ function Shell({ page }) {
             <ThemeToggle />
             {user ? (
               <div className="flex items-center gap-2">
-                <div className="grid size-9 place-items-center rounded-full bg-accent-l text-xs font-bold text-accent-d" title={user.email}>{initials}</div>
+                <AccountMenu user={user} initials={initials} onLogout={() => { logout(); go(""); }} />
                 <span className="hidden text-sm font-bold text-ink lg:block">{user.name}</span>
                 <button onClick={() => { logout(); go(""); }} className="ml-1 rounded-full border border-ink/15 px-3.5 py-1.5 text-xs font-bold hover:border-accent" title="Log out">
                   <LogOut className="inline size-3.5 sm:mr-1" /><span className="hidden sm:inline">Log out</span>

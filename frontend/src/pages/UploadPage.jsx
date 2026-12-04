@@ -59,6 +59,16 @@ export default function UploadPage() {
     }
   }
 
+  async function removeResume() {
+    if (!window.confirm(`Delete ${resume.filename}? Its matches and roadmap go too.`)) return;
+    try {
+      await api.deleteResume(resume.id);
+      setResume(null);
+    } catch (e) {
+      setError(e);
+    }
+  }
+
   const groups = {};
   for (const s of resume?.skills || []) (groups[s.type] ||= []).push(s);
 
@@ -103,6 +113,7 @@ export default function UploadPage() {
               {!resume.owned && !user && (
                 <Button variant="ghost" onClick={openAuth}><Lock className="h-4 w-4" /> Save to account</Button>
               )}
+              <Button variant="ghost" onClick={removeResume} title="Delete this resume and everything made from it">Delete</Button>
               <Button onClick={() => go("dashboard")}>See my dashboard <ArrowRight className="h-4 w-4" /></Button>
             </div>
           </Card>

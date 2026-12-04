@@ -33,7 +33,7 @@ parser.add_argument("--no-rerank", action="store_true", help="skip the cross-enc
 parser.add_argument("--out", default=str(ROOT / "data" / "eval"))
 args = parser.parse_args()
 
-configs = [c for c in CONFIGS if not (args.no_rerank and c == "rerank")]
+configs = [c for c in CONFIGS if not (args.no_rerank and c in ("rerank", "final"))]
 Session = make_session_factory(settings.database_url)
 t = time.time()
 with Session() as s:

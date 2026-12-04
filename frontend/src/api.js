@@ -108,4 +108,6 @@ export const api = {
   applications: () => request("/api/me/applications"),
   saveApplication: (jobId, body) => request(`/api/me/applications/${jobId}`, { method: "PUT", body }),
   removeApplication: (jobId) => request(`/api/me/applications/${jobId}`, { method: "DELETE" }),
+  deleteResume: (id) => request(`/api/resumes/${id}`, { method: "DELETE" }),
+  deleteAccount: (password) => request("/api/auth/me", { method: "DELETE", body: { password } }),
 };

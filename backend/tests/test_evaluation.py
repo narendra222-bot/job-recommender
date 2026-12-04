@@ -111,7 +111,7 @@ def test_eval_flow(env):
         r = ranking_report(s, rec)
         sk = skill_report(s)
     assert r["profiles"] == 1
-    assert {row["config"] for row in r["table"]} == {"keywords", "bm25", "minilm", "hybrid", "hybrid_skills", "rerank"}
+    assert {row["config"] for row in r["table"]} == {"keywords", "bm25", "minilm", "hybrid", "hybrid_skills", "rerank", "final"}
     assert r["grades"]["agreement"][0]["kappa"] == 1.0
     assert all(0 <= row["ndcg10"] <= 1 for row in r["table"])
     assert sk["overall"]["tp"] == 1 and sk["overall"]["fp"] == 1 and sk["overall"]["fn"] == 1

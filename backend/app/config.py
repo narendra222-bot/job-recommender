@@ -34,6 +34,8 @@ class Settings(BaseSettings):
     # Built frontend (cd frontend && pnpm build). When it exists the API also serves the
     # web app, so one server (or one Docker container) runs everything.
     static_dir: Path = PROJECT_ROOT / "frontend" / "dist"
+    # Per-IP request limits (see ratelimit.py). Keep on for any public link.
+    rate_limits: bool = True
     # Password for the team tools (evaluation, grading, feedback export). Empty = open,
     # which is fine on a laptop; ALWAYS set JR_TEAM_PASSWORD before putting the app online.
     team_password: str = ""

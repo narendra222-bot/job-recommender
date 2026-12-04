@@ -5,7 +5,8 @@ import uuid
 from fastapi import APIRouter, Depends, HTTPException, UploadFile
 from pydantic import BaseModel
 
-from ..db import Resume, ResumeSection, ResumeSkill, User
+from ..db import EvalProfile, Resume, ResumeSection, ResumeSkill, User
+from ..erase import erase_resume
 from ..deps import current_user_optional, get_db, get_settings, get_taxonomy, get_taxonomy_or_none, resume_or_404
 from ..parsing import file_type_of, parse_resume
 from ..skills.extract import extract_skills, summarize
@@ -141,3 +142,13 @@ def get_resume_debug(resume_id: int, db=Depends(get_db), user=Depends(current_us
     """Every parsed line with page, column, position and font. For debugging."""
     resume = resume_or_404(db, resume_id, user)
     return {"id": resume.id, "raw_text": resume.raw_text, **(resume.parse_debug or {})}
+
+
+@router.delete("/resumes/{resume_id}", status_code=204)
+def delete_resume(resume_id: int, db=Depends(get_db), user: User | None = Depends(current_user_optional)):
+    """Delete a resume and everything made from it (needs the account or the resume's key)."""
+    resume = resume_or_404(db, resume_id, user)
+    if db.get(EvalProfile, resume_id):
+        raise HTTPException(409, "This resume is in the team's evaluation set. Ask the team to remove it first.")
+    erase_resume(db, resume)
+    db.commit()

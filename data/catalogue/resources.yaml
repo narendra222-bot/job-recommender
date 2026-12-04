@@ -88,3 +88,69 @@ resources:
   - {skill: Agile, title: Agile coach, provider: Atlassian, type: docs, url: "https://www.atlassian.com/agile"}
   - {skill: Scrum, title: The Scrum Guide, provider: scrumguides.org, type: docs, url: "https://scrumguides.org/scrum-guide.html"}
   - {skill: Atlassian JIRA, title: Jira guides, provider: Atlassian, type: docs, url: "https://www.atlassian.com/software/jira/guides"}
+
+  # --- Added Dec 2026: most-asked skills in our 11,116 jobs that had no resource ---
+  - {skill: Computer Science, title: "CS50: Introduction to Computer Science", provider: Harvard, type: course, url: "https://cs50.harvard.edu/x/"}
+  - {skill: Artificial Intelligence, title: Elements of AI, provider: University of Helsinki, type: course, url: "https://www.elementsofai.com/"}
+  - {skill: Web Development, title: Learn web development, provider: MDN Web Docs, type: course, url: "https://developer.mozilla.org/en-US/docs/Learn_web_development"}
+  - {skill: Data Science, title: Intro to Machine Learning, provider: Kaggle, type: course, url: "https://www.kaggle.com/learn/intro-to-machine-learning"}
+  - {skill: DevOps, title: DevOps roadmap, provider: roadmap.sh, type: tutorial, url: "https://roadmap.sh/devops"}
+  - {skill: PHP, title: Getting started, provider: php.net, type: docs, url: "https://www.php.net/manual/en/getting-started.php"}
+  - {skill: jQuery, title: jQuery Learning Center, provider: jquery.com, type: tutorial, url: "https://learn.jquery.com/"}
+  - {skill: C#, title: A tour of the C# language, provider: Microsoft Learn, type: docs, url: "https://learn.microsoft.com/en-us/dotnet/csharp/tour-of-csharp/"}
+  - {skill: .NET, title: Learn .NET, provider: Microsoft, type: course, url: "https://dotnet.microsoft.com/en-us/learn"}
+  - {skill: Microsoft ASP.NET, title: Overview of ASP.NET Core, provider: Microsoft Learn, type: docs, url: "https://learn.microsoft.com/en-us/aspnet/core/introduction-to-aspnet-core"}
+  - {skill: Google Android, title: Android courses, provider: Android Developers, type: course, url: "https://developer.android.com/courses"}
+  - {skill: Android Development, title: Android courses, provider: Android Developers, type: course, url: "https://developer.android.com/courses"}
+  - {skill: Apple iOS, title: Develop in Swift tutorials, provider: Apple, type: tutorial, url: "https://developer.apple.com/tutorials/swiftui"}
+  - {skill: Swift, title: The Swift Programming Language, provider: swift.org, type: docs, url: "https://docs.swift.org/swift-book/documentation/the-swift-programming-language/"}
+  - {skill: Data Structures and Algorithms, title: Algorithms, provider: Khan Academy, type: course, url: "https://www.khanacademy.org/computing/computer-science/algorithms"}
+  - {skill: Object-Oriented Programming, title: Classes (Python tutorial), provider: Python.org, type: docs, url: "https://docs.python.org/3/tutorial/classes.html"}
+  - {skill: C, title: Learn C, provider: learn-c.org, type: practice, url: "https://www.learn-c.org/"}
+  - {skill: JSON, title: Working with JSON, provider: MDN Web Docs, type: tutorial, url: "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/JSON"}
+  - {skill: XML, title: XML introduction, provider: MDN Web Docs, type: docs, url: "https://developer.mozilla.org/en-US/docs/Web/XML/Guides/XML_introduction"}
+  - {skill: Microsoft SQL Server, title: Writing Transact-SQL statements, provider: Microsoft Learn, type: tutorial, url: "https://learn.microsoft.com/en-us/sql/t-sql/tutorial-writing-transact-sql-statements"}
+  - {skill: NoSQL, title: NoSQL explained, provider: MongoDB, type: docs, url: "https://www.mongodb.com/resources/basics/databases/nosql-explained"}
+  - {skill: Oracle Database, title: Oracle Live SQL, provider: Oracle, type: practice, url: "https://livesql.oracle.com/"}
+  - {skill: Unit Testing, title: unittest, provider: Python.org, type: docs, url: "https://docs.python.org/3/library/unittest.html"}
+  - {skill: Jenkins CI, title: Jenkins tutorials, provider: jenkins.io, type: tutorial, url: "https://www.jenkins.io/doc/tutorials/"}
+  - {skill: ETL, title: Extract, transform, load (ETL), provider: Microsoft Learn, type: docs, url: "https://learn.microsoft.com/en-us/azure/architecture/data-guide/relational-data/etl"}
+  - {skill: Generative AI, title: LLM Course, provider: Hugging Face, type: course, url: "https://huggingface.co/learn/llm-course"}
+  - {skill: Retrieval-Augmented Generation, title: Build a RAG app, provider: LangChain, type: tutorial, url: "https://python.langchain.com/docs/tutorials/rag/"}
+  - {skill: LangChain, title: LangChain tutorials, provider: LangChain, type: tutorial, url: "https://python.langchain.com/docs/tutorials/"}
+  - {skill: Prompt Engineering, title: Prompt Engineering Guide, provider: promptingguide.ai, type: docs, url: "https://www.promptingguide.ai/"}
+  - {skill: Bootstrap, title: Get started with Bootstrap, provider: getbootstrap.com, type: docs, url: "https://getbootstrap.com/docs/5.3/getting-started/introduction/"}
+  - {skill: Microsoft Playwright, title: Installation and first test, provider: playwright.dev, type: docs, url: "https://playwright.dev/docs/intro"}
+  - {skill: Operating Systems, title: "Operating Systems: Three Easy Pieces", provider: University of Wisconsin, type: docs, url: "https://pages.cs.wisc.edu/~remzi/OSTEP/"}
+  - {skill: GraphQL, title: Learn GraphQL, provider: graphql.org, type: tutorial, url: "https://graphql.org/learn/"}
+  - {skill: Spring Framework, title: Spring guides, provider: spring.io, type: tutorial, url: "https://spring.io/guides"}
+  - {skill: Ansible, title: Getting started with Ansible, provider: Ansible docs, type: docs, url: "https://docs.ansible.com/ansible/latest/getting_started/index.html"}
+  - {skill: AJAX, title: Making network requests, provider: MDN Web Docs, type: tutorial, url: "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/Network_requests"}
+  - {skill: GitLab, title: GitLab tutorials, provider: GitLab Docs, type: tutorial, url: "https://docs.gitlab.com/tutorials/"}
+  - {skill: Scala, title: Tour of Scala, provider: scala-lang.org, type: tutorial, url: "https://docs.scala-lang.org/tour/tour-of-scala.html"}
+  - {skill: Flutter, title: Write your first Flutter app, provider: flutter.dev, type: tutorial, url: "https://docs.flutter.dev/get-started/codelab"}
+  - {skill: PySpark, title: PySpark getting started, provider: spark.apache.org, type: docs, url: "https://spark.apache.org/docs/latest/api/python/getting_started/index.html"}
+  - {skill: React Native, title: Get started, provider: reactnative.dev, type: docs, url: "https://reactnative.dev/docs/getting-started"}
+  - {skill: Prometheus, title: First steps with Prometheus, provider: prometheus.io, type: tutorial, url: "https://prometheus.io/docs/introduction/first_steps/"}
+  - {skill: SQLite, title: SQLite in 5 minutes, provider: sqlite.org, type: docs, url: "https://www.sqlite.org/quickstart.html"}
+  - {skill: Shell Scripting, title: Shell scripting tutorial, provider: shellscript.sh, type: tutorial, url: "https://www.shellscript.sh/"}
+  - {skill: Redis, title: Redis learn, provider: redis.io, type: course, url: "https://redis.io/learn"}
+  - {skill: R, title: R for Data Science (2e), provider: Hadley Wickham et al., type: docs, url: "https://r4ds.hadley.nz/"}
+  - {skill: Ruby, title: Ruby in twenty minutes, provider: ruby-lang.org, type: tutorial, url: "https://www.ruby-lang.org/en/documentation/quickstart/"}
+  - {skill: Microsoft PowerShell, title: PowerShell 101, provider: Microsoft Learn, type: tutorial, url: "https://learn.microsoft.com/en-us/powershell/scripting/learn/ps101/00-introduction"}
+  - {skill: Apache Hadoop, title: Single node setup, provider: hadoop.apache.org, type: docs, url: "https://hadoop.apache.org/docs/stable/hadoop-project-dist/hadoop-common/SingleCluster.html"}
+  - {skill: BigQuery, title: BigQuery sandbox, provider: Google Cloud, type: practice, url: "https://cloud.google.com/bigquery/docs/sandbox"}
+  - {skill: Computer Vision, title: OpenCV tutorials, provider: opencv.org, type: tutorial, url: "https://docs.opencv.org/4.x/d9/df8/tutorial_root.html"}
+  - {skill: Amazon Redshift, title: Get started with Redshift Serverless, provider: AWS Docs, type: tutorial, url: "https://docs.aws.amazon.com/redshift/latest/gsg/new-user-serverless.html"}
+  - {skill: Apache Maven, title: Maven in 5 minutes, provider: maven.apache.org, type: docs, url: "https://maven.apache.org/guides/getting-started/maven-in-five-minutes.html"}
+  - {skill: Rust programming language, title: The Rust Programming Language, provider: rust-lang.org, type: docs, url: "https://doc.rust-lang.org/book/"}
+  - {skill: AWS CloudFormation, title: Getting started with CloudFormation, provider: AWS Docs, type: docs, url: "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/GettingStarted.html"}
+  - {skill: SEO, title: SEO starter guide, provider: Google Search Central, type: docs, url: "https://developers.google.com/search/docs/fundamentals/seo-starter-guide"}
+  - {skill: WordPress, title: Learn WordPress, provider: wordpress.org, type: course, url: "https://learn.wordpress.org/"}
+  - {skill: Drupal, title: Drupal user guide, provider: drupal.org, type: docs, url: "https://www.drupal.org/docs/user_guide/en/index.html"}
+  - {skill: Salesforce, title: Trailhead, provider: Salesforce, type: course, url: "https://trailhead.salesforce.com/"}
+  - {skill: SAP, title: SAP Learning (free courses), provider: SAP, type: course, url: "https://learning.sap.com/"}
+  - {skill: Microservices, title: Microservice architecture pattern, provider: microservices.io, type: docs, url: "https://microservices.io/patterns/microservices.html"}
+  - {skill: Adobe Photoshop, title: Photoshop tutorials, provider: Adobe, type: tutorial, url: "https://helpx.adobe.com/photoshop/tutorials.html"}
+  - {skill: Microsoft Visual Studio, title: Tour of the Visual Studio IDE, provider: Microsoft Learn, type: docs, url: "https://learn.microsoft.com/en-us/visualstudio/get-started/visual-studio-ide"}
+  - {skill: Confluence, title: Confluence guides, provider: Atlassian, type: docs, url: "https://www.atlassian.com/software/confluence/guides"}

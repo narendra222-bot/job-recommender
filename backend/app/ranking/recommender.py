@@ -10,9 +10,11 @@ BM25 is only used to find candidates; it is not part of the score.
 """
 
 import math
+import re
 from dataclasses import dataclass, field
 from datetime import date, timedelta
 
+from ..jobs.clean import looks_non_english
 from ..jobs.families import LEVELS
 from ..search.bm25 import BM25Index
 from ..search.dense import DenseIndex, Encoder
@@ -62,6 +64,32 @@ def seniority_match(candidate: str, job: str) -> float:
     return {0: 1.0, 1: 0.5}.get(gap, 0.0)
 
 
+_WORDS = re.compile(r"[a-z0-9+#.]+")
+
+
+def _same_job_key(job: JobMeta) -> tuple[str, str]:
+    """Same title words (any order, ignoring punctuation and case) at the same company."""
+    return (" ".join(sorted(_WORDS.findall(job.title.lower()))), job.company.strip().lower())
+
+
+def diversify(results: list, k: int, per_company: int = 2) -> list:
+    """Keep the order, but skip repeats of the same job and push a company's third and
+    later jobs below the first k results, so one employer cannot fill the list."""
+    seen, count, top, later = set(), {}, [], []
+    for r in results:
+        key = _same_job_key(r[1])
+        if key in seen:
+            continue
+        seen.add(key)
+        company = key[1]
+        if company and count.get(company, 0) >= per_company and len(top) < k:
+            later.append(r)
+            continue
+        count[company] = count.get(company, 0) + 1
+        (top if len(top) < k else later).append(r)
+    return top + later
+
+
 class Recommender:
     def __init__(self, jobs: list[JobMeta], bm25: BM25Index, dense: DenseIndex, encoder: Encoder,
                  weights: dict[str, float] | None = None, texts: dict[int, str] | None = None,
@@ -75,10 +103,22 @@ class Recommender:
         self.texts = {jid: f"{self.jobs[jid].title}. " + first_words(t, 200)
                       for jid, t in (texts or {}).items() if jid in self.jobs}
         self.reranker = reranker
+        # Posts written in another language (a few French, German, Portuguese ones) are not
+        # useful to our students, so they are left out of recommendations.
+        self.non_english = {jid for jid, t in (texts or {}).items()
+                            if jid in self.jobs and looks_non_english(self.jobs[jid].title + "\n" + t)}
         self.idf = compute_idf(jobs)
         dates = [j.posted_at for j in jobs if j.posted_at]
         # The data is a snapshot, so "recent" means close to the newest posting.
         self.ref_date = max(dates) if dates else None
+
+    def freshness(self, job: JobMeta) -> float:
+        """Score multiplier for old posts: they may be closed, so they move down a little
+        (not removed). 1.0 up to a year old or with no date, 0.92 at 1-2 years, 0.85 older."""
+        if not (self.ref_date and job.posted_at):
+            return 1.0
+        age = (self.ref_date - job.posted_at).days
+        return 1.0 if age <= 365 else 0.92 if age <= 730 else 0.85
 
     def is_old(self, job: JobMeta) -> bool:
         """Posted more than a year before the newest post in the data (unknown dates are not old)."""
@@ -98,8 +138,11 @@ class Recommender:
     def recommend(self, profile: Profile, k: int = 10, family: str | None = None, remote_only: bool = False,
                   country: str | None = None, pool: int = 60, weights: dict[str, float] | None = None,
                   rerank: bool = True, rerank_top: int = 50, ce_weight: float = 0.5,
-                  hide_old: bool = False) -> list[dict]:
+                  hide_old: bool = False, age_decay: bool = True, diverse: bool = True,
+                  english_only: bool = True) -> list[dict]:
         """hide_old: leave out posts more than a year older than the newest post.
+        age_decay: move old posts down a little (see freshness).
+        diverse: drop repeats of the same job and keep at most 2 jobs per company near the top.
         rerank: rescore the top `rerank_top` jobs with the cross-encoder (if one is loaded).
         Final score = (1 - ce_weight) * first-stage score + ce_weight * cross-encoder score."""
         w = dict(weights or self.weights)
@@ -122,6 +165,8 @@ class Recommender:
                 continue
             if hide_old and self.is_old(job):
                 continue
+            if english_only and jid in self.non_english:
+                continue
             parts = {
                 "semantic": max(0.0, self.dense.cosine(query_vec, jid)),
                 "skills": skill_overlap(resume_skills, set(job.skills), self.idf),
@@ -142,6 +187,11 @@ class Recommender:
             head.sort(key=lambda r: (-r[0], r[1].id))
             results = head + tail
 
+        if age_decay:
+            results = [(total * self.freshness(job), job, parts, found_by) for total, job, parts, found_by in results]
+            results.sort(key=lambda r: (-r[0], r[1].id))
+        if diverse:
+            results = diversify(results, k)
         return [self.explain(rank + 1, total, job, parts, found_by, profile)
                 for rank, (total, job, parts, found_by) in enumerate(results[:k])]
 
