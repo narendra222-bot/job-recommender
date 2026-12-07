@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CareerAI Project Report</title>
+<style>
+  @page { size: A4; margin: 14mm 16mm 15mm 18mm; }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font-family: "Liberation Serif", "Times New Roman", "DejaVu Serif", serif; font-size: 10.4pt; line-height: 1.3; color: #111; margin: 0; }
+  h1, h2, h3 { font-family: "Liberation Serif", "Times New Roman", serif; color: #111; }
+  h2 { font-size: 13pt; margin: 9pt 0 4pt; padding-bottom: 2pt; border-bottom: 0.8pt solid #444; text-transform: uppercase; letter-spacing: .3pt; }
+  h3 { font-size: 11pt; margin: 6pt 0 2pt; }
+  p { margin: 0 0 4pt; text-align: justify; hyphens: auto; }
+  ul, ol { margin: 0 0 6pt; padding-left: 16pt; }
+  li { margin-bottom: 1pt; text-align: justify; }
+  table { width: 100%; border-collapse: collapse; margin: 4pt 0 6pt; font-size: 9.4pt; line-height: 1.25; }
+  th, td { border: 0.6pt solid #666; padding: 2pt 4pt; vertical-align: top; text-align: left; }
+  th { background: #e9e9e9; }
+  caption { caption-side: bottom; font-size: 9.5pt; font-style: italic; padding-top: 3pt; }
+  .page { break-before: page; }
+  figure { margin: 6pt 0 8pt; text-align: center; break-inside: avoid; }
+  figure img { width: 100%; border: 0.6pt solid #999; }
+  figcaption { font-size: 9.5pt; font-style: italic; margin-top: 3pt; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8pt; }
+  .grid2 figure { margin: 0 0 6pt; }
+  .formula { text-align: center; font-style: italic; margin: 4pt 0 7pt; font-size: 11.5pt; }
+  code { font-family: "DejaVu Sans Mono", monospace; font-size: 9.3pt; }
+  .refs li { font-size: 9.3pt; margin-bottom: 1pt; text-align: left; }
+  .note { font-size: 10pt; border-left: 2.5pt solid #777; padding: 3pt 7pt; background: #f4f4f4; margin: 5pt 0 7pt; }
+
+  /* title page */
+  .title { height: 240mm; display: flex; flex-direction: column; align-items: center; text-align: center; padding-top: 18mm; }
+  .title .kind { font-size: 13pt; letter-spacing: 2pt; text-transform: uppercase; }
+  .title h1 { font-size: 24pt; line-height: 1.25; margin: 14mm 0 4mm; }
+  .title .sub { font-size: 13pt; font-style: italic; }
+  .title .rule { width: 60%; border-top: 1pt solid #111; margin: 12mm 0; }
+  .title .by { font-size: 12pt; margin-bottom: 3mm; }
+  .title .names { font-size: 13.5pt; line-height: 1.7; font-weight: bold; }
+  .title .foot { margin-top: auto; font-size: 12pt; line-height: 1.6; }
+  .title .logo { font-family: "DejaVu Sans", sans-serif; font-weight: bold; letter-spacing: 4pt; font-size: 15pt; margin-top: 12mm; }
+  .title .logo span { color: #9a6a4c; }
+</style>
+</head>
+<body>
+
+<!-- ============ PAGE 1: TITLE ============ -->
+<section class="title">
+  <div class="kind">A Project Report on</div>
+  <h1>CareerAI: An AI-Powered Job Recommendation<br>and Career Intelligence Platform</h1>
+  <div class="sub">Explainable job matching, skill-gap analysis and learning roadmaps<br>for students, running on a laptop CPU</div>
+  <div class="logo">CAREER<span>AI</span></div>
+  <div class="rule"></div>
+  <div class="by">Submitted by</div>
+  <div class="names">
+    Guvvala Venkata Narendra<br>
+    Pramod Kashyap<br>
+    Amminigari Harsha Vardhan<br>
+    Devang Singh<br>
+    Rajveer Jain
+  </div>
+  <div class="foot">
+    Live system: careerai-plum-six.vercel.app<br>
+    December 2026
+  </div>
+</section>
+
+<!-- ============ PAGE 2 ============ -->
+<section class="page">
+<h2>Abstract</h2>
+<p>Students and fresh graduates often apply for jobs without knowing which roles fit their current skills or what to learn next. Most job portals match keywords and give no reason for a recommendation. This report presents <b>CareerAI</b>, a web platform that reads a student's resume, extracts their skills, and recommends matching jobs from <b>11,116 real technology job postings</b> (including 6,000 Indian postings), with an explanation for every match. It then shows the missing skills for a target role, an ordered learning roadmap with verified free resources, a week-by-week study plan, a role-readiness score, interview practice and an application tracker.</p>
+<p>The recommender is a <b>hybrid retrieval system</b>: BM25 keyword search and MiniLM sentence embeddings collect candidate jobs, which are scored by meaning, IDF-weighted skill overlap, seniority and recency, and the top 50 are re-ranked by a cross-encoder. A small local language model (Qwen 2.5, 3B parameters) writes the "Why this job" text using only facts computed by the system, which keeps the explanations grounded. The full system runs <b>offline on a laptop CPU</b>, with no GPU and no paid API, and a reduced version is hosted free of cost on Vercel with a Neon Postgres database. The implementation is covered by 88 backend tests, 8 frontend tests and a 60-check API test. A graded evaluation (NDCG@10, Precision@5, MRR and skill-level F1 across seven ranking setups) has been built and is being carried out by the team.</p>
+<p><b>Keywords:</b> job recommendation, hybrid retrieval, BM25, sentence embeddings, cross-encoder re-ranking, explainable AI, skill-gap analysis, resume parsing.</p>
+
+<h2>1. Introduction</h2>
+<h3>1.1 Problem statement</h3>
+<p>Every year a large number of students enter the job market. Job portals list thousands of postings, but they rank them mainly by keywords and do not answer the two questions a student actually has: <i>"Which jobs fit me today?"</i> and <i>"What should I learn next to get the jobs I want?"</i> Resumes are also hard for software to read: two-column layouts get mixed line by line, and scanned resumes contain no text at all. Commercial AI tools that could help are paid, need internet access, and send personal resume data to an outside company.</p>
+<h3>1.2 Objectives</h3>
+<ol>
+  <li>Parse resumes in PDF (including two-column and scanned layouts), DOCX, TXT and phone photos.</li>
+  <li>Extract skills reliably using a standard skill taxonomy.</li>
+  <li>Recommend relevant jobs with a transparent score and a plain-language reason.</li>
+  <li>Identify skill gaps for a target role and produce an ordered roadmap and study plan with verified resources.</li>
+  <li>Run on limited hardware (laptop CPU, no paid services), protect user privacy, and be deployable for free.</li>
+</ol>
+<h3>1.3 Scope</h3>
+<p>The system targets English resumes and technology jobs grouped into nine families: software engineering, web development, product &amp; design, data analysis, data science &amp; ML, DevOps &amp; cloud, QA, data engineering and security. No model is trained; the work lies in system design, data preparation, ranking, explanation and evaluation.</p>
+</section>
+
+<!-- ============ PAGE 3 ============ -->
+<section class="page">
+<h2>2. Literature Survey</h2>
+<ul>
+  <li><b>Keyword retrieval.</b> BM25 [1] ranks documents by term frequency, inverse document frequency (IDF) and length normalisation. It is precise for exact skill names but misses synonyms ("frontend engineer" vs. "web developer").</li>
+  <li><b>Dense retrieval.</b> Sentence-BERT [2] maps sentences to vectors so that texts with similar meaning are close under cosine similarity. MiniLM [3] is a distilled model that keeps most of this quality at a fraction of the cost, which suits CPU-only systems. FAISS [5] provides fast vector search.</li>
+  <li><b>Re-ranking.</b> Cross-encoders read the query and the document together and are more accurate than separate encoders, but slower; the standard practice is to re-rank only a short list [4].</li>
+  <li><b>Grounded generation.</b> Large language models can hallucinate. Giving the model retrieved or computed facts and asking it to write only from them reduces this risk [11]. Small open models such as Qwen 2.5 [6] can run locally when quantised.</li>
+  <li><b>Skill taxonomies and OCR.</b> O*NET [7] is a public occupational database with standard skill names. Tesseract [8] is a widely used open-source OCR engine.</li>
+</ul>
+<p><b>Research gap.</b> Existing portals and most academic recommenders return a ranked list only. Few systems combine explainable matching, skill-gap analysis and a learning plan in one tool, and fewer still run fully offline on student hardware. CareerAI addresses this combination.</p>
+
+<h2>3. System Architecture</h2>
+<p>CareerAI is a three-tier web application: a React single-page frontend, a FastAPI backend that holds the AI pipeline, and a relational database (SQLite on the laptop, Postgres online). Figure 1 shows the processing pipeline from resume to career guidance.</p>
+<figure>
+<svg viewBox="0 0 660 330" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Liberation Sans, Arial, sans-serif" font-size="9.6">
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker></defs>
+  <g stroke="#333" stroke-width="1.1" fill="#f3efe9">
+    <rect x="10" y="12" width="140" height="46" rx="6"/>
+    <rect x="182" y="12" width="140" height="46" rx="6"/>
+    <rect x="354" y="12" width="140" height="46" rx="6"/>
+    <rect x="526" y="12" width="124" height="46" rx="6"/>
+    <rect x="526" y="104" width="124" height="54" rx="6"/>
+    <rect x="354" y="104" width="140" height="54" rx="6"/>
+    <rect x="182" y="104" width="140" height="54" rx="6"/>
+    <rect x="10" y="104" width="140" height="54" rx="6"/>
+  </g>
+  <g text-anchor="middle" fill="#111">
+    <text x="80" y="32" font-weight="bold">Resume upload</text><text x="80" y="47">PDF · DOCX · TXT · photo</text>
+    <text x="252" y="32" font-weight="bold">1. Parsing</text><text x="252" y="47">PyMuPDF · Tesseract OCR</text>
+    <text x="424" y="32" font-weight="bold">2. Skill extraction</text><text x="424" y="47">O*NET 7,603 skills + aliases</text>
+    <text x="588" y="32" font-weight="bold">3. Retrieval</text><text x="588" y="47">BM25 60 + MiniLM 60</text>
+    <text x="588" y="124" font-weight="bold">4. Hybrid scoring</text><text x="588" y="139">meaning·skills·level·</text><text x="588" y="151">recency, diversity</text>
+    <text x="424" y="124" font-weight="bold">5. Re-ranking</text><text x="424" y="139">cross-encoder on top 50</text><text x="424" y="151">blended 50/50</text>
+    <text x="252" y="124" font-weight="bold">6. Explanation</text><text x="252" y="139">Qwen 2.5 3B (Ollama)</text><text x="252" y="151">facts only · template fallback</text>
+    <text x="80" y="124" font-weight="bold">7. Career guidance</text><text x="80" y="139">gaps · roadmap · plan</text><text x="80" y="151">readiness · what-if</text>
+  </g>
+  <g stroke="#333" stroke-width="1.2" marker-end="url(#a)">
+    <line x1="150" y1="35" x2="180" y2="35"/><line x1="322" y1="35" x2="352" y2="35"/><line x1="494" y1="35" x2="524" y2="35"/>
+    <line x1="588" y1="58" x2="588" y2="102"/><line x1="526" y1="131" x2="496" y2="131"/><line x1="354" y1="131" x2="324" y2="131"/><line x1="182" y1="131" x2="152" y2="131"/>
+  </g>
+  <!-- tiers -->
+  <g stroke="#555" stroke-width="1" fill="#fff">
+    <rect x="10" y="196" width="200" height="120" rx="6"/>
+    <rect x="230" y="196" width="200" height="120" rx="6"/>
+    <rect x="450" y="196" width="200" height="120" rx="6"/>
+  </g>
+  <g fill="#111">
+    <text x="110" y="214" text-anchor="middle" font-weight="bold">Frontend (React 19, Vite, Tailwind)</text>
+    <text x="22" y="234">Landing, login, upload</text><text x="22" y="250">Jobs, roadmap, study plan</text><text x="22" y="266">Dashboard, interview, compare</text><text x="22" y="282">Tracker, market trends, PDF report</text><text x="22" y="298">Evaluation (team tools)</text>
+    <text x="330" y="214" text-anchor="middle" font-weight="bold">Backend (Python 3.12, FastAPI)</text>
+    <text x="242" y="234">43 REST endpoints</text><text x="242" y="250">AI pipeline above (steps 1–7)</text><text x="242" y="266">Auth: scrypt + HMAC tokens</text><text x="242" y="282">Rate limits, private resumes</text><text x="242" y="298">Cache (15 min), background warm-up</text>
+    <text x="550" y="214" text-anchor="middle" font-weight="bold">Data</text>
+    <text x="462" y="234">SQLite (laptop) / Neon Postgres</text><text x="462" y="250">11,116 jobs, users, resumes</text><text x="462" y="266">BM25 + vector indexes</text><text x="462" y="282">Skill taxonomy, prerequisites</text><text x="462" y="298">125 checked resource links</text>
+  </g>
+  <g stroke="#333" stroke-width="1.2" marker-end="url(#a)"><line x1="210" y1="256" x2="228" y2="256"/><line x1="430" y1="256" x2="448" y2="256"/></g>
+  <text x="330" y="182" text-anchor="middle" fill="#444" font-style="italic">JSON over HTTP · SQLAlchemy ORM</text>
+</svg>
+<figcaption>Figure 1. CareerAI pipeline (top) and three-tier architecture (bottom).</figcaption>
+</figure>
+</section>
+
+<!-- ============ PAGE 4 ============ -->
+<section class="page">
+<h2>4. Methodology</h2>
+<h3>4.1 Resume parsing</h3>
+<p>PDFs are read with PyMuPDF, which gives every word with its position on the page. A vertical gap between columns is detected so that the left column is read fully before the right one; without this, two-column resumes produce mixed lines. If a PDF has almost no text layer but contains images, it is treated as a scan: each page is rendered at 300 dpi and read with Tesseract OCR, and the same column-gap logic is applied to the OCR word boxes. JPG/PNG photos follow the same path. DOCX files (including tables) and plain text are also supported. Sections (education, experience, skills) and contact details are identified, and uploads are limited to safe file types and 10 MB.</p>
+<h3>4.2 Skill extraction</h3>
+<p>Skills are found with a dictionary built from O*NET 31.0 (7,603 skills after filtering) plus hand-written aliases such as "JS" → JavaScript. Matching uses the <i>longest phrase first</i>, so "machine learning" is preferred over "learning". Skill names that are also common English words (e.g. "Go", "Excel") require supporting context, decided with a word-frequency table, and names that produced false matches during review (e.g. "Multitask") are blocked. A dictionary was chosen over a trained model because no labelled training data was available, and it is fast, explainable and CPU-friendly.</p>
+<h3>4.3 Candidate retrieval and hybrid scoring</h3>
+<p>The resume text is used as a query in two ways: BM25 over job texts returns the top 60 keyword matches, and the 384-dimensional MiniLM embedding of the resume returns the 60 nearest job embeddings by cosine similarity. The union (up to 120 jobs) is scored by:</p>
+<p class="formula">score = 0.45 · semantic + 0.35 · skill overlap + 0.15 · seniority + 0.05 · recency</p>
+<p>Skill overlap is <b>IDF-weighted</b>, so rare, specific skills such as Kubernetes count more than skills almost every job lists. Seniority compares the student's level (entry/mid/senior, from experience) with the job's level from its title and required years. Recency rewards posts from the last seven days, and older posts are multiplied by 0.92 (one to two years) or 0.85 (older). Finally the list is diversified: duplicate postings are removed, at most two jobs per company are kept, and non-English posts are excluded. The weights were chosen by hand and checked on test resumes; tuning them on graded data is future work.</p>
+<h3>4.4 Cross-encoder re-ranking</h3>
+<p>The first-stage score encodes the resume and each job separately. A cross-encoder (ms-marco-MiniLM-L-6-v2) reads the resume and the job together, which is more accurate but too slow for all jobs, so it re-scores only the top 50. The final score blends the first-stage and cross-encoder scores 50/50 so that neither model dominates. In the interface the first-stage list appears immediately and is replaced by the re-ranked list when it is ready.</p>
+<h3>4.5 Grounded "Why this job" explanations</h3>
+<p>Each recommendation shows its score parts (meaning, skills, level, recency, re-rank). In addition, Qwen 2.5 (3B, instruction-tuned, 4-bit quantised) runs locally through Ollama. The prompt contains only facts computed by the system: the match score, the skills the student has, the missing skills and the level comparison. The model turns these into two or three friendly sentences; it never ranks jobs, so it cannot change a result or invent qualifications. Only one model call runs at a time, explanations for the top three jobs are prepared in the background and cached, and if the model is unavailable a template sentence built from the same facts is shown.</p>
+<h3>4.6 Career guidance</h3>
+<ul>
+  <li><b>Skill gaps and roadmap:</b> skills frequently requested in the target role but missing from the resume, ordered by a prerequisite graph (e.g. Python before pandas). Each step states why it matters (e.g. "asked in 27% of data analysis jobs") and links to a free resource; all 125 links are checked automatically.</li>
+  <li><b>Readiness score:</b> the share of a role's 20 most-requested skills that the student has, weighted by how often jobs ask for each (0–100%).</li>
+  <li><b>What-if simulator:</b> how many more jobs become a <i>good match</i> (≥ 50% of the job's IDF-weighted skills and level within one step) if a given skill is learned.</li>
+  <li><b>Study plan:</b> the roadmap divided into weeks for 2–20 study hours per week, with calendar (.ics) export.</li>
+</ul>
+</section>
+
+<!-- ============ PAGE 5 ============ -->
+<section class="page">
+<h2>5. Implementation</h2>
+<h3>5.1 Technology stack</h3>
+<table>
+  <tr><th style="width:24%">Layer</th><th>Technologies</th></tr>
+  <tr><td>Frontend</td><td>React 19, Vite, Tailwind CSS 4, hash-based routing, lazy-loaded pages, light/dark theme</td></tr>
+  <tr><td>Backend</td><td>Python 3.12, FastAPI (43 endpoints), SQLAlchemy, Pydantic settings</td></tr>
+  <tr><td>Search &amp; AI</td><td>bm25s, fastembed (ONNX Runtime, all-MiniLM-L6-v2), FAISS, cross-encoder ms-marco-MiniLM-L-6-v2, Ollama + Qwen 2.5 3B</td></tr>
+  <tr><td>Documents</td><td>PyMuPDF, python-docx, Tesseract OCR</td></tr>
+  <tr><td>Database</td><td>SQLite (laptop), Postgres on Neon (online) through the same ORM code</td></tr>
+  <tr><td>Quality &amp; deployment</td><td>pytest, Vitest, ESLint, ruff, GitHub Actions CI; Vercel (static site + Python function), Docker image</td></tr>
+</table>
+<h3>5.2 Data</h3>
+<table>
+  <tr><th>Source</th><th>Postings</th><th>Licence</th></tr>
+  <tr><td>Hugging Face: tech-job-postings-9-ats [12]</td><td>1,444</td><td>CC BY 4.0</td></tr>
+  <tr><td>Hugging Face: global-job-postings-multi-ats [13]</td><td>3,672</td><td>CC BY 4.0</td></tr>
+  <tr><td>Hugging Face: naukri-jobs-dataset (Indian posts, 2019–2024) [14]</td><td>6,000</td><td>CC BY-NC 4.0 (non-commercial)</td></tr>
+  <tr><td><b>Total</b></td><td><b>11,116</b></td><td></td></tr>
+</table>
+<p>Postings were filtered to technology roles, de-duplicated, assigned to one of nine job families from their titles, given a seniority level, and passed through the same skill extractor as resumes. The largest families are software engineering (6,141), web development (1,023), product &amp; design (716) and data analysis (687). Salary is shown for the 2,386 postings that state one.</p>
+<h3>5.3 Privacy and security</h3>
+<ul>
+  <li>Passwords are hashed with scrypt; sessions use HMAC-signed tokens.</li>
+  <li>Resumes are private to their owner. A resume uploaded without an account can only be opened with a secret key kept by that browser.</li>
+  <li>Users can delete a resume or their whole account, which removes the stored files and records.</li>
+  <li>Rate limits (e.g. 10 login attempts per minute per IP) and a team password for grading tools prevent misuse.</li>
+  <li>All AI models run locally, so resume text is never sent to an external AI service.</li>
+</ul>
+<h3>5.4 Deployment</h3>
+<p><b>Full version (laptop):</b> one command starts the backend, which also serves the built frontend. Every model and dataset is stored locally, so the system works with no internet connection; this was verified by running the complete API test with networking disabled (60/60 checks passed, including re-ranking and OCR).</p>
+<p><b>Online version:</b> hosted free of cost on Vercel with a Neon Postgres database. To fit Vercel's 500 MB function limit, the online build leaves out the language model, the cross-encoder and OCR, and replaces FAISS with an exact NumPy search that returns identical results. Explanations online use the template text.</p>
+</section>
+
+<!-- ============ PAGE 6 ============ -->
+<section class="page">
+<h2>6. Results</h2>
+<h3>6.1 User interface</h3>
+<p>Figures 2–5 show the system running on the laptop with a sample resume (demo account) for a data analysis profile.</p>
+<figure><img src="img/dashboard.png" alt="Dashboard"><figcaption>Figure 2. Dashboard: readiness for the best-fit role, skills found, good-match jobs and readiness by role.</figcaption></figure>
+<figure><img src="img/jobs.png" alt="Matching jobs"><figcaption>Figure 3. Matching jobs with match score, skills the student has (✓) and lacks (✗), level note and score parts.</figcaption></figure>
+</section>
+
+<!-- ============ PAGE 7 ============ -->
+<section class="page">
+<div class="grid2">
+  <figure><img src="img/why.png" alt="Why this job"><figcaption>Figure 4. Resume check with the grounded "Why this job" text written by the local Qwen 2.5 model.</figcaption></figure>
+  <figure><img src="img/roadmap.png" alt="Roadmap"><figcaption>Figure 5. Skill roadmap: readiness, what-if gains and missing skills ordered by demand.</figcaption></figure>
+</div>
+<h3>6.2 Testing</h3>
+<table>
+  <tr><th style="width:30%">Test type</th><th>What it covers</th><th style="width:13%">Result</th></tr>
+  <tr><td>Backend unit/integration (pytest)</td><td>parsing, skills, ranking, NumPy-vs-FAISS search, gaps, auth, privacy, deletion, rate limits</td><td>88 / 88 pass</td></tr>
+  <tr><td>Frontend (Vitest)</td><td>helpers, calendar export, login form</td><td>8 / 8 pass</td></tr>
+  <tr><td>API smoke test</td><td>every endpoint with real data and real models</td><td>60 / 60 pass</td></tr>
+  <tr><td>Offline test</td><td>same 60 checks with networking switched off</td><td>60 / 60 pass</td></tr>
+  <tr><td>Online deployment</td><td>same checks against Vercel + Neon (3 grading checks correctly refused without team password)</td><td>57 / 60 (as designed)</td></tr>
+  <tr><td>Continuous integration</td><td>lint + all tests + production build on every push (GitHub Actions)</td><td>passing</td></tr>
+</table>
+<h3>6.3 Performance on a laptop CPU</h3>
+<table>
+  <tr><th>Operation</th><th style="width:38%">Time</th></tr>
+  <tr><td>Parse resume and extract skills (text PDF)</td><td>about 10–25 ms</td></tr>
+  <tr><td>Parse a scanned PDF or photo (OCR)</td><td>about 0.5–1 s</td></tr>
+  <tr><td>Recommendations, first stage (BM25 + MiniLM + scoring)</td><td>about 0.13 s</td></tr>
+  <tr><td>Cross-encoder re-ranking of the top 50</td><td>+2.5–6 s</td></tr>
+  <tr><td>Repeated search (cache)</td><td>about 0.02 s</td></tr>
+  <tr><td>"Why this job" text by the local LLM</td><td>10–25 s first time; instant when cached</td></tr>
+</table>
+<h3>6.4 Evaluation design and status</h3>
+<p>Recommendation quality is measured with graded relevance. For each test resume, graders score a pool of jobs from 0 (not relevant) to 3 (very relevant). The pool mixes the top 20 BM25 results, the top 20 embedding results and 20 random jobs of the same family, shown shuffled and without scores to avoid bias. From these grades the evaluation script computes <b>NDCG@10</b> [9], <b>Precision@5</b> and <b>MRR</b> for seven setups: keywords, BM25, MiniLM, hybrid, hybrid + skills, re-rank and the final system. Skill extraction is measured per resume by labelling each skill as correct, wrong or missed, giving skill-level precision, recall and F1. At least two graders rate each resume, and their agreement is reported with Cohen's κ [10].</p>
+<div class="note"><b>Status:</b> the evaluation tools are complete and the team is grading 45 resumes. Final metric values will be reported once grading is finished; no metric values are claimed in this report.</div>
+</section>
+
+<!-- ============ PAGE 8 ============ -->
+<section class="page">
+<h2>7. Conclusion and Future Work</h2>
+<p>CareerAI shows that a useful, explainable career assistant can be built from open data and small pre-trained models without a GPU or paid services. It reads difficult resume layouts, extracts skills from a standard taxonomy, recommends jobs with a transparent hybrid score and a grounded explanation, and turns the result into concrete next steps: missing skills, an ordered roadmap with checked resources, a study plan and a readiness score. The complete system runs offline on a laptop, protects resume data, and a reduced version is available online at no cost.</p>
+<h3>Limitations</h3>
+<ul>
+  <li>The skill dictionary misses skills that are not in O*NET or in the alias list.</li>
+  <li>The ranking weights were chosen by hand and have not yet been tuned on graded data.</li>
+  <li>Job data is a fixed snapshot; the Naukri data may be used only for non-commercial purposes.</li>
+  <li>Only English resumes and postings are supported.</li>
+  <li>On a CPU the first LLM explanation takes 10–25 seconds; the online version uses template explanations.</li>
+</ul>
+<h3>Future work</h3>
+<ul>
+  <li>Complete the graded evaluation and a user study, and report the metrics.</li>
+  <li>Learn the score weights from graded data (learning-to-rank).</li>
+  <li>Add a named-entity recognition model and the ESCO taxonomy to find more skills.</li>
+  <li>Connect live job feeds so the data stays current.</li>
+  <li>Support Indian languages and provide a hosted LLM option for the online version.</li>
+</ul>
+
+<h2>References</h2>
+<ol class="refs">
+  <li>S. Robertson and H. Zaragoza, "The probabilistic relevance framework: BM25 and beyond," <i>Foundations and Trends in Information Retrieval</i>, vol. 3, no. 4, pp. 333–389, 2009.</li>
+  <li>N. Reimers and I. Gurevych, "Sentence-BERT: Sentence embeddings using Siamese BERT-networks," in <i>Proc. EMNLP-IJCNLP</i>, 2019.</li>
+  <li>W. Wang, F. Wei, L. Dong, H. Bao, N. Yang and M. Zhou, "MiniLM: Deep self-attention distillation for task-agnostic compression of pre-trained transformers," in <i>Proc. NeurIPS</i>, 2020.</li>
+  <li>R. Nogueira and K. Cho, "Passage re-ranking with BERT," arXiv:1901.04085, 2019.</li>
+  <li>J. Johnson, M. Douze and H. Jégou, "Billion-scale similarity search with GPUs," <i>IEEE Trans. Big Data</i>, vol. 7, no. 3, pp. 535–547, 2021.</li>
+  <li>Qwen Team, "Qwen2.5 technical report," arXiv:2412.15115, 2024.</li>
+  <li>National Center for O*NET Development, <i>O*NET 31.0 Database</i>, U.S. Department of Labor. https://www.onetcenter.org/database.html</li>
+  <li>R. Smith, "An overview of the Tesseract OCR engine," in <i>Proc. ICDAR</i>, 2007, pp. 629–633.</li>
+  <li>K. Järvelin and J. Kekäläinen, "Cumulated gain-based evaluation of IR techniques," <i>ACM Trans. Information Systems</i>, vol. 20, no. 4, pp. 422–446, 2002.</li>
+  <li>J. Cohen, "A coefficient of agreement for nominal scales," <i>Educational and Psychological Measurement</i>, vol. 20, no. 1, pp. 37–46, 1960.</li>
+  <li>P. Lewis et al., "Retrieval-augmented generation for knowledge-intensive NLP tasks," in <i>Proc. NeurIPS</i>, 2020.</li>
+  <li>makenomistakesllc, "tech-job-postings-9-ats" (dataset), Hugging Face, CC BY 4.0.</li>
+  <li>NextGig-Rocks, "global-job-postings-multi-ats" (dataset), Hugging Face, CC BY 4.0.</li>
+  <li>muhammetakkurt, "naukri-jobs-dataset" (dataset), Hugging Face, CC BY-NC 4.0.</li>
+</ol>
+</section>
+</body>
+</html>

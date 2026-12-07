@@ -152,8 +152,10 @@ GitHub Actions CI · Vercel + Neon (free hosting).
   Each step says why ("asked in 27% of data analysis jobs") and gives a **checked** free resource.
 - **Study plan:** the roadmap split into weeks for the hours you have (2–20 h/week), calendar
   export (.ics) for Google Calendar.
-- **Readiness score:** % of jobs in a role that are a "good match" for you (≥ 50% of the job's
-  skills, IDF-weighted, and level within one step).
+- **Readiness score:** how many of a role's **top 20 most-asked skills** you already have, weighted
+  by how often jobs ask for each one (0–100%).
+- **Good match** (used by the what-if): a job where you have ≥ 50% of its skills (IDF-weighted) and
+  your level is within one step.
 - **What-if simulator:** "If I learn Docker, how many more jobs become good matches?"
 
 ### 6.8 Other features
