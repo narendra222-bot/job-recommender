@@ -5,7 +5,7 @@
 Course project. A student uploads a resume, and the platform:
 
 1. reads the resume (handles two-column layouts),
-2. finds the skills in it (ESCO + O*NET),
+2. finds the skills in it (O*NET 31.0 skill list + our aliases),
 3. recommends matching jobs with a reason for each one,
 4. shows the missing skills for a target role,
 5. gives a learning roadmap with checked links only,
